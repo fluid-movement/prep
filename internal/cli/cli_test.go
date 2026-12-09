@@ -1,20 +1,28 @@
 package cli
 
 import (
+	"archive/tar"
 	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"gopkg.in/yaml.v3"
 	"io/fs"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/setup"
+	"github.com/fluid-movement/prep/internal/update"
 )
 
 // harness runs prep commands in a temporary project with a controllable clock.
@@ -725,6 +733,123 @@ func TestPriorities(t *testing.T) {
 	// Hand edits with unknown levels are reported.
 	h.replace(crit, "issue.md", "priority: critical", "priority: urgent")
 	h.fails("I027", "check")
+}
+
+// TestTreeListNestsChildrenByDepth checks the depth the --tree output
+// indents by, not only which issues it lists.
+func TestTreeListNestsChildrenByDepth(t *testing.T) {
+	h := newHarness(t)
+	root := h.newIssue("--title", "Root", "--kind", "code")
+	child := h.newIssue("--title", "Child", "--kind", "code", "--parent", root)
+	grand := h.newIssue("--title", "Grandchild", "--kind", "code", "--parent", child)
+	var r struct {
+		Issues []summary `json:"issues"`
+	}
+	h.jsonOf(&r, "list", "--tree", "--under", root)
+	want := map[string]int{root: 0, child: 1, grand: 2}
+	if len(r.Issues) != len(want) {
+		t.Fatalf("tree lists %d issues, want %d: %+v", len(r.Issues), len(want), r.Issues)
+	}
+	for _, s := range r.Issues {
+		if s.Depth != want[s.ID] {
+			t.Fatalf("%s depth = %d, want %d", s.ID, s.Depth, want[s.ID])
+		}
+	}
+}
+
+// --json=false must print text, not JSON.
+func TestJSONFlagFalseIsNotJSON(t *testing.T) {
+	h := newHarness(t)
+	id := h.newIssue("--title", "Flag", "--kind", "code")
+	if out := h.ok("show", id, "--json"); !json.Valid([]byte(out)) {
+		t.Fatalf("--json did not print JSON:\n%s", out)
+	}
+	if out := h.ok("show", id, "--json=false"); json.Valid([]byte(out)) {
+		t.Fatalf("--json=false printed JSON:\n%s", out)
+	}
+}
+
+// A conflict exits with code 3 whether or not output is JSON.
+func TestConflictExitsWithCode3(t *testing.T) {
+	err := &domain.Error{Code: domain.ErrConflict, Message: "changed since read"}
+	for _, asJSON := range []bool{false, true} {
+		var out, errb bytes.Buffer
+		a := &app{out: &out, errw: &errb, json: asJSON}
+		if code := a.fail(err); code != 3 {
+			t.Fatalf("json=%v: E_CONFLICT exit = %d, want 3", asJSON, code)
+		}
+	}
+}
+
+// tarGzBinary packs body as the "prep" entry of a release archive.
+func tarGzBinary(t *testing.T, body []byte) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	gz := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(gz)
+	if err := tw.WriteHeader(&tar.Header{Name: "prep", Mode: 0o755, Size: int64(len(body)), Typeflag: tar.TypeReg}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tw.Write(body); err != nil {
+		t.Fatal(err)
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := gz.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+// After installing, prep update runs the new binary's setup --refresh.
+func TestUpdateRunsTheNewBinaryToRefresh(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the new binary in this test is a shell script")
+	}
+	h := newHarness(t)
+	oldVersion := Version
+	Version = "v0.3.0"
+	t.Cleanup(func() { Version = oldVersion })
+	oldUpdater := newUpdater
+	t.Cleanup(func() { newUpdater = oldUpdater })
+
+	ran := filepath.Join(t.TempDir(), "ran")
+	script := []byte("#!/bin/sh\necho \"$@\" >> '" + ran + "'\n")
+	archive := update.ArchiveName("v0.4.0", runtime.GOOS, runtime.GOARCH)
+	data := tarGzBinary(t, script)
+	sum := sha256.Sum256(data)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		base := "http://" + r.Host + "/dl/"
+		fmt.Fprintf(w, `{"tag_name":"v0.4.0","assets":[{"name":%q,"browser_download_url":%q},{"name":"checksums.txt","browser_download_url":%q}]}`,
+			archive, base+archive, base+"checksums.txt")
+	})
+	mux.HandleFunc("/dl/", func(w http.ResponseWriter, r *http.Request) {
+		switch strings.TrimPrefix(r.URL.Path, "/dl/") {
+		case archive:
+			w.Write(data)
+		case "checksums.txt":
+			fmt.Fprintf(w, "%x  %s\n", sum, archive)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+
+	exe := filepath.Join(t.TempDir(), "prep")
+	if err := os.WriteFile(exe, []byte("old binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	newUpdater = func(current string) (*update.Updater, error) {
+		return &update.Updater{API: srv.URL, Client: http.DefaultClient, Current: current, Exe: exe, GOOS: runtime.GOOS, GOARCH: runtime.GOARCH}, nil
+	}
+	out := h.ok("update")
+	b, err := os.ReadFile(ran)
+	if err != nil || string(b) != "setup --refresh\n" {
+		t.Fatalf("the new binary did not run setup --refresh (%v, %q)\noutput:\n%s", err, b, out)
+	}
 }
 
 func TestUpdateRefusesDevelopmentBuilds(t *testing.T) {

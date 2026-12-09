@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -11,14 +12,24 @@ import (
 	"github.com/fluid-movement/prep/internal/projects"
 )
 
-// TestMain points the project registry at a temporary state directory, so
-// the commands the tests run never record into the real one.
+// TestMain points HOME and the XDG state and config directories at
+// temporary ones, so the commands the tests run never touch the real
+// registry, config or harness files. The Go paths are fixed first: a
+// test builds prep, and go must still find its module and build caches.
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "prep-state-")
+	goPaths, _ := exec.Command("go", "env", "GOPATH", "GOMODCACHE", "GOCACHE").Output()
+	for i, v := range strings.Fields(string(goPaths)) {
+		if k := []string{"GOPATH", "GOMODCACHE", "GOCACHE"}[i]; os.Getenv(k) == "" {
+			os.Setenv(k, v)
+		}
+	}
+	dir, err := os.MkdirTemp("", "prep-home-")
 	if err != nil {
 		panic(err)
 	}
-	os.Setenv("XDG_STATE_HOME", dir)
+	for k, sub := range map[string]string{"HOME": "home", "XDG_STATE_HOME": "state", "XDG_CONFIG_HOME": "config"} {
+		os.Setenv(k, filepath.Join(dir, sub))
+	}
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)
