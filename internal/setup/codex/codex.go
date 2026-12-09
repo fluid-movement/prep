@@ -24,6 +24,11 @@ func init() { setup.Register(&Harness{}) }
 // Harness is the Codex integration.
 type Harness struct {
 	Run func(args ...string) (string, error)
+
+	// listed is the plugin listing Installed read last. Install uses it
+	// instead of listing the plugins again, and clears it; nil means Install
+	// lists them itself.
+	listed *[]installedPlugin
 }
 
 func (h *Harness) Name() string  { return "codex" }
@@ -68,17 +73,38 @@ func (h *Harness) plugins() ([]installedPlugin, error) {
 	return result.Installed, nil
 }
 
+// Installed reads the plugin's version from codex plugin list. The listing
+// is kept for the Install that follows it.
 func (h *Harness) Installed() (string, bool, error) {
+	h.listed = nil
 	plugins, err := h.plugins()
 	if err != nil {
 		return "", false, err
 	}
+	h.listed = &plugins
+	v, ok := pluginVersion(plugins)
+	return v, ok, nil
+}
+
+// listing returns the plugin listing Installed read last, consuming it, or
+// lists the plugins when Installed has not.
+func (h *Harness) listing() ([]installedPlugin, error) {
+	if h.listed != nil {
+		ps := *h.listed
+		h.listed = nil
+		return ps, nil
+	}
+	return h.plugins()
+}
+
+// pluginVersion finds the prep plugin in a listing.
+func pluginVersion(plugins []installedPlugin) (string, bool) {
 	for _, p := range plugins {
 		if p.ID == pluginID {
-			return "v" + strings.TrimPrefix(p.Version, "v"), true, nil
+			return "v" + strings.TrimPrefix(p.Version, "v"), true
 		}
 	}
-	return "", false, nil
+	return "", false
 }
 
 // Source returns a release-pinned GitHub source or a local checkout supplied
@@ -118,20 +144,19 @@ func (h *Harness) marketplacePresent() (bool, error) {
 // installed plugins from the prep marketplace are restored after its pin is
 // moved, with warnings if Codex can no longer install one of them.
 func (h *Harness) Install(version string) ([]string, error) {
+	defer func() { h.listed = nil }()
 	source, err := Source(version)
 	if err != nil {
 		return nil, err
 	}
-	if current, ok, err := h.Installed(); err != nil {
-		return nil, err
-	} else if ok && current == version {
-		return nil, nil
-	}
-
-	plugins, err := h.plugins()
+	plugins, err := h.listing()
 	if err != nil {
 		return nil, err
 	}
+	if current, ok := pluginVersion(plugins); ok && current == version {
+		return nil, nil
+	}
+
 	var others []string
 	for _, p := range plugins {
 		if p.Marketplace == marketplace && p.ID != pluginID {

@@ -99,7 +99,14 @@ func cmdSetup(a *app, args []string) error {
 	var results []setup.Result
 	switch {
 	case *refresh:
-		results = setup.Refresh(cfg.Harnesses, Version)
+		// One harness at a time, so each announces itself before its
+		// harness CLI calls start; JSON output stays unchanged.
+		for _, name := range cfg.Harnesses {
+			if !a.json {
+				a.printf("%s: refreshing...\n", name)
+			}
+			results = append(results, setup.Refresh([]string{name}, Version)...)
+		}
 	case len(remove) > 0:
 		names := splitTags(remove)
 		if err := setup.Validate(names); err != nil {

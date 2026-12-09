@@ -29,6 +29,11 @@ func init() { setup.Register(&Harness{}) }
 type Harness struct {
 	// Run executes the claude CLI; nil runs the real one. Tests replace it.
 	Run func(args ...string) (string, error)
+
+	// listed is the plugin listing Installed read last. Install uses it
+	// instead of listing the plugins again, and clears it; nil means Install
+	// lists them itself.
+	listed *[]plugin
 }
 
 func (h *Harness) Name() string  { return "claude-code" }
@@ -72,12 +77,26 @@ func (h *Harness) plugins() ([]plugin, error) {
 	return ps, nil
 }
 
-// Installed reads the plugin's version from claude plugin list.
+// listing returns the plugin listing Installed read last, consuming it, or
+// lists the plugins when Installed has not.
+func (h *Harness) listing() ([]plugin, error) {
+	if h.listed != nil {
+		ps := *h.listed
+		h.listed = nil
+		return ps, nil
+	}
+	return h.plugins()
+}
+
+// Installed reads the plugin's version from claude plugin list. The listing
+// is kept for the Install that follows it.
 func (h *Harness) Installed() (string, bool, error) {
+	h.listed = nil
 	plugins, err := h.plugins()
 	if err != nil {
 		return "", false, err
 	}
+	h.listed = &plugins
 	for _, p := range plugins {
 		if p.ID == pluginID && p.Scope == "user" {
 			return "v" + strings.TrimPrefix(p.Version, "v"), true, nil
@@ -105,6 +124,7 @@ func Source(version string) (string, error) {
 // again afterwards. Those that fail, and those at other scopes, which it
 // cannot restore, come back as warnings.
 func (h *Harness) Install(version string) ([]string, error) {
+	defer func() { h.listed = nil }()
 	src, err := Source(version)
 	if err != nil {
 		return nil, err
@@ -115,7 +135,7 @@ func (h *Harness) Install(version string) ([]string, error) {
 		return nil, err
 	}
 	if present {
-		plugins, err := h.plugins()
+		plugins, err := h.listing()
 		if err != nil {
 			return nil, err
 		}
@@ -186,6 +206,7 @@ func (h *Harness) restore(prev string, others []string, failed error) error {
 
 // Remove uninstalls the plugin and removes the marketplace.
 func (h *Harness) Remove() error {
+	defer func() { h.listed = nil }()
 	if _, ok, err := h.Installed(); err != nil {
 		return err
 	} else if ok {

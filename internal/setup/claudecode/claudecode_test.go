@@ -90,12 +90,13 @@ func TestInstallUpdateRemove(t *testing.T) {
 		t.Fatalf("installed = %s %v", v, ok)
 	}
 
-	// Updating re-pins the marketplace.
+	// Updating re-pins the marketplace. The plugin listing Installed read
+	// serves the update, so only the marketplace listing is read again.
 	f.calls = nil
 	if _, err := h.Install("v0.3.0"); err != nil {
 		t.Fatal(err)
 	}
-	if f.calls[2] != "plugin marketplace remove prep" || f.marketplace != "fluid-movement/prep#v0.3.0" {
+	if f.calls[1] != "plugin marketplace remove prep" || f.marketplace != "fluid-movement/prep#v0.3.0" {
 		t.Fatalf("update calls %v, pin %q", f.calls, f.marketplace)
 	}
 
@@ -157,5 +158,45 @@ func TestFailedUpdateRestoresTheMarketplace(t *testing.T) {
 	}
 	if f.marketplace != "fluid-movement/prep#v0.2.0" || f.installed != "0.2.0" || f.others["token-ledger@prep"] != "user" {
 		t.Fatalf("not restored: %+v", f)
+	}
+}
+
+// TestInstallReusesTheListingInstalledRead checks that the plugin listing
+// Installed reads is not read again by the Install that follows it, and that
+// no listing runs twice in one status-then-install pass.
+func TestInstallReusesTheListingInstalledRead(t *testing.T) {
+	t.Setenv(SourceEnv, "")
+	f := &fakeClaude{marketplace: "fluid-movement/prep#v0.2.0", installed: "0.2.0",
+		others: map[string]string{"token-ledger@prep": "user"}}
+	h := &Harness{Run: f.run}
+	if _, _, err := h.Installed(); err != nil {
+		t.Fatal(err)
+	}
+	f.calls = nil
+	if _, err := h.Install("v0.3.0"); err != nil {
+		t.Fatal(err)
+	}
+	counts := map[string]int{}
+	for _, c := range f.calls {
+		counts[c]++
+	}
+	for _, c := range []string{"plugin list --json", "plugin marketplace list --json"} {
+		if counts[c] > 1 {
+			t.Fatalf("%s ran %d times in Install: %v", c, counts[c], f.calls)
+		}
+	}
+	if counts["plugin list --json"] != 0 || counts["plugin marketplace list --json"] != 1 {
+		t.Fatalf("install listings: %v", f.calls)
+	}
+	if f.installed != "0.3.0" || f.others["token-ledger@prep"] != "user" {
+		t.Fatalf("install did not use the listing: %+v", f)
+	}
+	// A listing is used once: the next Install lists the plugins itself.
+	f.calls = nil
+	if _, err := h.Install("v0.4.0"); err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(strings.Join(f.calls, "\n"), "plugin list --json"); n != 1 {
+		t.Fatalf("second install listed plugins %d times: %v", n, f.calls)
 	}
 }

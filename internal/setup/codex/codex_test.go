@@ -105,3 +105,36 @@ func TestCodexLocalDevelopmentSourceAndNoopRefresh(t *testing.T) {
 		t.Fatalf("noop: %v %v %v", warnings, err, f.calls)
 	}
 }
+
+// TestInstallReusesTheListingInstalledRead checks that a status-then-install
+// pass reads the plugin listing once: Install uses the one Installed read.
+func TestInstallReusesTheListingInstalledRead(t *testing.T) {
+	t.Setenv(SourceEnv, "")
+	sibling := installedPlugin{ID: "sibling@prep", Marketplace: "prep", Version: "0.2.0"}
+	f := &fakeCodex{marketplace: true, version: "0.2.0", plugins: map[string]installedPlugin{
+		pluginID: {ID: pluginID, Marketplace: "prep", Version: "0.2.0"}, sibling.ID: sibling,
+	}}
+	h := &Harness{Run: f.run}
+	if _, ok, err := h.Installed(); err != nil || !ok {
+		t.Fatalf("installed: %v %v", ok, err)
+	}
+	f.calls = nil
+	if warnings, err := h.Install("v0.3.0"); err != nil || len(warnings) != 1 {
+		t.Fatalf("install: %v %v", warnings, err)
+	}
+	counts := map[string]int{}
+	for _, c := range f.calls {
+		counts[c]++
+	}
+	for c, n := range counts {
+		if n > 1 {
+			t.Fatalf("%s ran %d times in Install: %v", c, n, f.calls)
+		}
+	}
+	if counts["plugin list --json"] != 0 {
+		t.Fatalf("install listed plugins again: %v", f.calls)
+	}
+	if v, ok, err := h.Installed(); err != nil || !ok || v != "v0.3.0" {
+		t.Fatalf("installed after install: %s %v %v", v, ok, err)
+	}
+}

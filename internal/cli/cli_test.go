@@ -1337,3 +1337,44 @@ func (h *harness) entry(path, typ, title, desc, body string, scope ...string) {
 	}
 	h.ok("fmt")
 }
+
+// TestSetupRefreshAnnouncesEachHarness checks that the text output of
+// setup --refresh names each harness before its result line, and that JSON
+// output carries no progress lines.
+func TestSetupRefreshAnnouncesEachHarness(t *testing.T) {
+	h := newHarness(t)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	old := Version
+	Version = "v0.3.0"
+	t.Cleanup(func() { Version = old })
+	for _, name := range []string{"claude-code", "codex"} {
+		if real, ok := setup.Get(name); ok {
+			setup.Unregister(name)
+			t.Cleanup(func() { setup.Register(real) })
+		}
+	}
+	var log []string
+	alpha := &fakeHarness{name: "alpha", detected: true, log: &log}
+	beta := &fakeHarness{name: "beta", detected: true, log: &log}
+	setup.Register(alpha)
+	setup.Register(beta)
+	t.Cleanup(func() { setup.Unregister("alpha"); setup.Unregister("beta") })
+	h.ok("setup", "--harness", "alpha,beta")
+
+	Version = "v0.4.0"
+	out := h.ok("setup", "--refresh")
+	a := strings.Index(out, "alpha: refreshing...\n")
+	b := strings.Index(out, "beta: refreshing...\n")
+	ra := strings.Index(out, "alpha        updated")
+	rb := strings.Index(out, "beta         updated")
+	if a < 0 || b < 0 || ra < 0 || rb < 0 || !(a < b && b < ra && ra < rb) {
+		t.Fatalf("refresh output:\n%s", out)
+	}
+	var r struct {
+		Results []setup.Result `json:"results"`
+	}
+	h.jsonOf(&r, "setup", "--refresh")
+	if len(r.Results) != 2 || r.Results[0].Action != "up to date" || r.Results[1].Action != "up to date" {
+		t.Fatalf("refresh json: %+v", r.Results)
+	}
+}
