@@ -81,3 +81,6 @@
 * [Gallery and overview screenshots](/findings/01M9DX2R5J7RJGD1151MTF4ZHH.md) - Taken with Zen headless from the worktree binary on port 9263 (temp HOME/XDG, prep projects add of the main checkout), light and dark: /Users/andre/coding/tooling/prep/.prep/local/design/serve-ux2/after/overview-light.png, overview-dark.png, gallery-light.png, gallery-dark.png.
 * [Tests](/findings/01M9DX2R5N7NDJY69K92D0AZA8.md) - Updated TestEveryPageUsesTheSharedFrame to the new header markup (crumbs and live dot inside the header bar).
 * [An existing test contradicted the knowledge-line requirement](/findings/01M9DX6ZMHJ4C8SWJ66M4ESN73.md) - TestRowsHaveNoPermanentCopyButtonAndShareOneRowShape asserted that the knowledge list renders c-row.
+* [Leftovers removed](/findings/01M9DXQP63M2ZCWR7C1JFFBWPM.md) - - `.nowrap` in `utilities.css` was unused.
+* [Heading structure was already sound](/findings/01M9DXQP66CW0758WBVN468TX4.md) - No page had a skipped heading level or a missing label.
+* [I checked the tests catch violations](/findings/01M9DXQP69ZYQ2K876Q9EKPEEX.md) - Temporary mutations (reverted afterwards) were flagged: a dead class, a `--p-*` use, a literal weight and stroke, an unused token, a skipped heading plus a second h1, and a dropped import in `prep.js`.

@@ -494,3 +494,10 @@
 * [Knowledge page gets Decisions and Findings tabs](/decisions/01M9DX6ZMAJZTTP4QN0XJWTXFK.md) - ?type=decision and ?type=finding narrow the same KnowledgePaths query.
 * [The issue rail shows priority only when set explicitly](/decisions/01M9DX6ZMDTXY4QSEAGCZ8H3T8.md) - An unset priority is not shown, so medium does not appear on every issue.
 * [Knowledge lists use the one-line c-entry, not the issue row](/decisions/01M9DXABCZ2J1AFWVGKSV3E73V.md) - Knowledge entries render as one line (kind glyph, title, tags, age, muted description); issue rows keep c-row
+* [Tone roles and component tokens](/decisions/01M9DXQP5BBN6BTC6A6DSQXTTM.md) - `tokens.css` gets `--tone-open/defined/ready/in-progress/done/dropped` (from `--state-*`) as tier-2 roles.
+* [What the token test checks](/decisions/01M9DXQP5FP7BP7RM2VSJRX4T5.md) - `TestComponentsUseRoleAndComponentTokensOnly` scans every stylesheet except `tokens.css`.
+* [Dead-CSS test](/decisions/01M9DXQP5JF806RECT33BXZBG9.md) - A small CSS scanner (`cssParts`) splits rules and nested rules into preludes and declarations.
+* [Gallery variant test](/decisions/01M9DXQP5P0V60Z2G8CS17RH2M.md) - Every `data-c` a template emits must be in the gallery.
+* [Record headings are demoted one level](/decisions/01M9DXQP5S4BP8Y95XC5XHRSVZ.md) - A knowledge or issue body containing `# X` rendered an `h1` inside `.prose`.
+* [Structure test](/decisions/01M9DXQP5WXJKWGMCEN6G6X520.md) - Routes rendered: overview, project list (and `?tree=1`), two issues, the knowledge list, two entries, the gallery, an unknown path and an unknown project.
+* [prep.js import test](/decisions/01M9DXQP5ZMZ98RSXGWQPZ9MXC.md) - Each `static/js/*.js` file containing `customElements.define(` must be imported by `prep.js`.
