@@ -97,7 +97,7 @@ func TestOverviewActiveNowListsEveryInProgressIssueWithItsProject(t *testing.T) 
 	if len(page.Active) != 2 {
 		t.Fatalf("active rows %d, want 2", len(page.Active))
 	}
-	if page.Active[0].Title != "Newer" || page.Active[0].Label != "two" || page.Active[1].Title != "Older" || page.Active[1].Label != "one" {
+	if page.Active[0].Title != "Newer" || page.Active[0].Project != "two" || page.Active[1].Title != "Older" || page.Active[1].Project != "one" {
 		t.Errorf("active rows are not newest claim first with their project: %+v", page.Active)
 	}
 	if page.Active[0].Href != "/p/two/i/b" {

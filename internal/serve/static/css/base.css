@@ -9,7 +9,7 @@ h1 { font-size: var(--text-xl); line-height: var(--leading-tight); }
 h2 { font-size: var(--text-lg); margin-block: var(--space-6) var(--space-2); }
 h3 { font-size: var(--text-md); color: var(--text-muted); margin-block: var(--space-4) var(--space-2); }
 
-a { text-underline-offset: 0.2em; }
+a { text-underline-offset: var(--underline-offset); }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
 	outline: var(--stroke-thick) solid var(--focus);
 	outline-offset: var(--stroke-thick);
@@ -28,6 +28,6 @@ prep-live { display: block; }
 	padding-inline: var(--page-gutter);
 }
 
-/* Text keeps a readable measure; lists, tables of rows and cards use the
-   whole frame. */
+/* Text keeps a readable measure; lists, and tables of rows use the whole
+   frame. */
 .prose, .section { max-inline-size: var(--measure); }

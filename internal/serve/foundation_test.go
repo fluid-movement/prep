@@ -3,7 +3,6 @@ package serve
 import (
 	"bytes"
 	"io/fs"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -16,37 +15,6 @@ func execComponent(t *testing.T, s *Server, name string, data any) string {
 		t.Fatal(err)
 	}
 	return buf.String()
-}
-
-// Only a card without data is an error; a card showing the last good data
-// with a load error is not drawn with the error border.
-func TestFailedCardHasNoErrorBorderOnlyACardWithoutDataDoes(t *testing.T) {
-	s, _ := newServer(t)
-	cases := map[string]struct {
-		c    card
-		want string
-	}{
-		"ok":     {card{Name: "a", Total: 1}, "ok"},
-		"failed": {card{Name: "a", Total: 1, Failed: "disk on fire"}, "failed"},
-		"error":  {card{Name: "a", Err: "not found"}, "error"},
-	}
-	for name, tc := range cases {
-		html := execComponent(t, s, "c-card", tc.c)
-		if !strings.Contains(html, `data-state="`+tc.want+`"`) {
-			t.Errorf("%s card lacks data-state=%q:\n%s", name, tc.want, html)
-		}
-	}
-	css, err := fs.ReadFile(assets, "static/css/components/card.css")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(css), ":has(") {
-		t.Error("the card border still depends on its contents")
-	}
-	m := regexp.MustCompile(`(?s)&\[data-state="(\w+)"\]\s*\{[^}]*--card-border: var\(--danger\)`).FindAllStringSubmatch(string(css), -1)
-	if len(m) != 1 || m[0][1] != "error" {
-		t.Errorf("the error border must be set for data-state=error only, got %v", m)
-	}
 }
 
 func TestCrumbsAreAnOrderedListWithTheCurrentPageMarked(t *testing.T) {

@@ -9,11 +9,21 @@ import (
 )
 
 type galleryTheme struct {
-	Name    string
-	Rows    []rowData
-	Entries []entryRow
+	Name string
+	Rows []rowData
 	// List block: the issue list's groups.
 	Groups []group
+	// Detail is the rail, the checklist, the timeline and the knowledge
+	// entry line.
+	Detail galleryDetail
+}
+
+// galleryDetail is the sample data of the detail and knowledge components.
+type galleryDetail struct {
+	Rail        rail
+	Checklist   checklist
+	Timeline    timeline
+	KnowEntries []knowEntry
 }
 
 type galleryPage struct {
@@ -26,7 +36,6 @@ type galleryPage struct {
 	Notes    []note
 	Progress []progress
 	Tabs     []tab
-	Cards    []card
 	Section  section
 	Sections []section
 	Filter   projectPage
@@ -37,22 +46,13 @@ type galleryPage struct {
 	Prose     string
 	// List block: every glyph of the sprite.
 	Glyphs []glyph
-	// Overview and header (wave 1): the site header, the project switch,
-	// the project table and its segmented bars.
+	// The site header, the project switch, the project table and its
+	// segmented bars.
 	Header   headerBar
 	Switch   []tab
 	Projects []projectRow
 	Bars     []tableBar
-	// detail+knowledge (round 2)
-	Rail        rail
-	Checklist   checklist
-	Timeline    timeline
-	KnowEntries []knowEntry
-	// end detail+knowledge
 }
-
-// crumbs is the trail of the page frame; the gallery cell shows the same.
-func (galleryPage) crumbs() []crumb { return []crumb{{"Projects", "/"}, {"Gallery", ""}} }
 
 func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	var g galleryPage
@@ -85,10 +85,6 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	hover.Preview = "hover"
 	done := sample("01GALLERYDONE0000000000000", "A done issue", 1, false, "done")
 	ctx := sample("01GALLERYCONTEXT000000000000", "A context row", 0, true, "done")
-	entries := []entryRow{
-		{Title: "A decision", Href: "#", Description: "Why it was made.", Kind: badge{"decision", "kind"}, Note: &note{"superseded", "muted"}},
-		{Label: "Supersedes", Title: "A finding", Href: "#", Description: "What was found.", Kind: badge{"finding", "kind"}},
-	}
 	// Each theme gets its own rows, so the page has no duplicate IDs.
 	for _, th := range []string{"light", "dark"} {
 		var rows []rowData
@@ -96,12 +92,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 			r.ID += "-" + th
 			rows = append(rows, r)
 		}
-		var ents []entryRow
-		for _, e := range entries {
-			e.Href += th // distinct k-<hash> ids per theme
-			ents = append(ents, e)
-		}
-		g.Themes = append(g.Themes, galleryTheme{Name: th, Rows: rows, Entries: ents})
+		g.Themes = append(g.Themes, galleryTheme{Name: th, Rows: rows})
 	}
 	// List block: the glyphs and the board's rows and groups, per theme.
 	for _, st := range stateNames {
@@ -136,18 +127,12 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 		g.Themes[i].Groups = grouped
 	}
 	g.Tabs = []tab{{"All", "#", true}, {"Actionable", "#", false}}
-	g.Cards = []card{
-		{Name: "prep", Root: "/work/prep", Href: "#", Total: 12, Counts: []badgeCount{{badge{"open", "open"}, 4}, {badge{"done", "done"}, 8}}},
-		{Name: "stale", Root: "/work/stale", Href: "#", Total: 3, Failed: "not found at /work/stale", Counts: []badgeCount{{badge{"open", "open"}, 3}}},
-		{Name: "broken", Root: "/work/gone", Href: "#", Err: "not found at /work/gone"},
-	}
 	g.Section = section{"Requirement", markdown("Text of a section with a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).\n\n- [x] A task.", links{base: "/p/gallery/"})}
 	g.Filter = projectPage{View: "All", Q: "web"}
 	g.Prose = strings.Repeat("Prose keeps a readable line length however wide the window is. ", 6)
 	g.Time = time.Date(2026, 1, 2, 9, 30, 0, 0, time.UTC)
 	g.CopyShort = copyID{ID: "01GALLERYCOPYSHORT0000000", Head: "01GALLERYCOPYSHORT0", Tail: "000000"}
 	g.Alerts = []note{{"Something failed to load.", "error"}, {"Heads up.", "warning"}}
-	// Overview and header (wave 1).
 	g.Switch = []tab{{"Issues", "#", true}, {"Knowledge", "#", false}}
 	g.Header = headerBar{Crumbs: []crumb{{"Projects", "/"}, {"prep", "#"}, {"Issues", ""}}, Switch: g.Switch}
 	g.Projects = []projectRow{
@@ -157,18 +142,18 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 		{Name: "broken", Href: "#", Root: "/work/gone", Err: "not found at /work/gone"},
 	}
 	g.Bars = []tableBar{barFor(3, 1, 2), barFor(5, 0, 0), barFor(0, 0, 0)}
-	g.Crumbs = g.crumbs()
-	// detail+knowledge (round 2)
-	galleryDetail(&g)
-	// end detail+knowledge
+	g.Crumbs = []crumb{{"Projects", "/"}, {"Gallery", ""}}
+	for i, th := range []string{"light", "dark"} {
+		g.Themes[i].Detail = galleryDetailFor("-"+th, g.Time)
+	}
 	s.render(w, http.StatusOK, "gallery", "Gallery", g)
 }
 
-// detail+knowledge (round 2): the sample data of the rail, the checklist,
-// the timeline and the knowledge entry line.
-func galleryDetail(g *galleryPage) {
-	at := g.Time
-	g.Rail = rail{
+// galleryDetailFor builds the sample data of the rail, the checklist, the
+// timeline and the knowledge entry line; suffix keeps their ids unique per
+// theme.
+func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
+	d.Rail = rail{
 		Facts: []railFact{
 			{Meta: true, Label: "State", Badges: []badge{{"in-progress", "in-progress"}}},
 			{Meta: true, Label: "Kind", Badges: []badge{{"code", "kind"}}},
@@ -192,7 +177,7 @@ func galleryDetail(g *galleryPage) {
 			{Title: "Knowledge", Links: []railLink{{Title: "A decision", Href: "#"}}},
 		},
 	}
-	g.Checklist = checklist{Title: "Acceptance", Progress: progress{1, 3}, Items: []checkItem{
+	d.Checklist = checklist{IDSuffix: suffix, Title: "Acceptance", Progress: progress{1, 3}, Items: []checkItem{
 		{Text: inlineMarkdown("**1.** A met criterion with `code`.", links{base: "/p/gallery/"}), Checked: true},
 		{Text: inlineMarkdown("**2.** A criterion not yet met.", links{base: "/p/gallery/"})},
 		{Text: inlineMarkdown("**3.** A third criterion, with a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).", links{base: "/p/gallery/"})},
@@ -201,12 +186,14 @@ func galleryDetail(g *galleryPage) {
 	for k := range 7 {
 		events = append(events, timeEvent{At: at.Add(-time.Duration(k) * time.Hour), Text: inlineMarkdown("An event with `code` in its text, number "+string(rune('1'+k))+".", links{base: "/p/gallery/"})})
 	}
-	g.Timeline = timeline{Recent: events[:recentEvents], Older: events[recentEvents:]}
-	g.KnowEntries = []knowEntry{
-		{ID: "k-gallery-decision", Href: "#", Title: "A decision", Kind: badge{"decision", "kind"}, Glyph: kindGlyph("decision"),
+	events[1] = timeEvent{At: events[1].At, Block: true, Text: markdown("An event of several lines:\n\n- first\n- second", links{base: "/p/gallery/"})}
+	d.Timeline = timeline{IDSuffix: suffix, Preamble: markdown("Text before the first dated event.", links{base: "/p/gallery/"}), Recent: events[:recentEvents], Older: events[recentEvents:]}
+	d.KnowEntries = []knowEntry{
+		{ID: "k-gallery-decision" + suffix, Href: "#", Title: "A decision", Kind: badge{"decision", "kind"}, Glyph: kindGlyph("decision"),
 			Desc: inlineMarkdown("Why it was made, with `code` in the text.", links{base: "/p/gallery/"}), Tags: []string{"web"},
 			Note: &note{"superseded", "muted"}, Date: &at},
-		{ID: "k-gallery-finding", Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Glyph: kindGlyph("finding"),
+		{ID: "k-gallery-finding" + suffix, Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Glyph: kindGlyph("finding"),
 			Desc: inlineMarkdown("What was found.", links{base: "/p/gallery/"})},
 	}
+	return d
 }

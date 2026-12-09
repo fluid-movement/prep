@@ -119,3 +119,13 @@ func TestMarkdownShowsRawHTMLAsText(t *testing.T) {
 		t.Errorf("raw markup reached the page: %s", got)
 	}
 }
+
+// BenchmarkMarkdown measures one render of a short entry-description-sized
+// text, which is what a knowledge list does once per entry.
+func BenchmarkMarkdown(b *testing.B) {
+	src := "Use `/p/<key>/i/<id>` for issues, see [the entry](/decisions/01M5AAAAAAAAAAAAAAAAAAAAAA.md) and https://example.com.\n\n- one\n- two\n"
+	l := links{base: "/p/key/", from: "/"}
+	for b.Loop() {
+		markdown(src, l)
+	}
+}

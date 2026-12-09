@@ -90,11 +90,13 @@ func buildOverview(loads []overviewLoad) overviewPage {
 			st := t.State(id)
 			counts[st]++
 			pr.Issues++
-			pr.Last = latest(pr.Last, activity(i))
+			if at := lastActivity(i, false); at.After(pr.Last) {
+				pr.Last = at
+			}
 			switch st {
 			case domain.StateInProgress:
 				row := rowFor(t, base, id, 0, false)
-				row.Label = l.Name
+				row.Project = l.Name
 				running = append(running, activeIssue{claimed: claimTime(i), project: l.Name, row: row})
 			case domain.StateReady:
 				pr.Ready++
@@ -167,29 +169,6 @@ func claimTime(i *domain.Issue) time.Time {
 		return time.Time{}
 	}
 	return i.Claim.At
-}
-
-// activity is the newest stored time of an issue's claim, resolution or
-// ready sign-off.
-func activity(i *domain.Issue) time.Time {
-	var at time.Time
-	if i.Claim != nil {
-		at = latest(at, i.Claim.At)
-	}
-	if i.Resolution != nil {
-		at = latest(at, i.Resolution.At)
-	}
-	if i.Ready != nil {
-		at = latest(at, i.Ready.At)
-	}
-	return at
-}
-
-func latest(a, b time.Time) time.Time {
-	if b.After(a) {
-		return b
-	}
-	return a
 }
 
 // barFor lays out the done, active and open counts of a project as one

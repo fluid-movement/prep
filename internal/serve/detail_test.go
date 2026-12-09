@@ -1,6 +1,7 @@
 package serve
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -123,5 +124,79 @@ func TestDropHeadingRemovesOnlyARepeatedTitle(t *testing.T) {
 func TestInlineMarkdownUnwrapsOneParagraph(t *testing.T) {
 	if got := inlineMarkdown("A `b` c.", links{}); got != "A <code>b</code> c." {
 		t.Errorf("got %q", got)
+	}
+}
+
+func TestHistoryTimelineKeepsAllText(t *testing.T) {
+	l := links{base: "/p/x/", from: "/"}
+	cases := map[string]struct {
+		src          string
+		preamble     string
+		events       int
+		block        []bool // per event, newest first
+		wantInEvents []string
+		none         bool
+	}{
+		"preamble": {src: "Intro text.\n\n- 2026-01-01T09:00:00Z agent: one\n", preamble: "Intro text.", events: 1, block: []bool{false}},
+		"nested list": {src: "- 2026-01-01T09:00:00Z agent: one\n  - nested a\n  - nested b\n- 2026-01-02T09:00:00Z agent: two\n",
+			events: 2, block: []bool{false, true}, wantInEvents: []string{"two", "<li>nested a</li>"}},
+		"undated note":       {src: "- 2026-01-01T09:00:00Z agent: one\n- note without a date\n", events: 1, block: []bool{true}, wantInEvents: []string{"note without a date"}},
+		"fractional seconds": {src: "- 2026-01-01T09:00:00.123456Z agent: one\n", events: 1, block: []bool{false}},
+		"no dates":           {src: "Intro only.\n- note\n", none: true},
+	}
+	for name, tc := range cases {
+		tl := historyTimeline(tc.src, l)
+		if tc.none {
+			if tl != nil {
+				t.Errorf("%s: an undated log is a timeline", name)
+			}
+			continue
+		}
+		if tl == nil {
+			t.Errorf("%s: not a timeline", name)
+			continue
+		}
+		all := append(slices.Clone(tl.Recent), tl.Older...)
+		if len(all) != tc.events {
+			t.Errorf("%s: %d events, want %d", name, len(all), tc.events)
+			continue
+		}
+		if tc.preamble != "" && !strings.Contains(string(tl.Preamble), tc.preamble) {
+			t.Errorf("%s: preamble %q lacks %q", name, tl.Preamble, tc.preamble)
+		}
+		if tc.preamble == "" && tl.Preamble != "" {
+			t.Errorf("%s: unexpected preamble %q", name, tl.Preamble)
+		}
+		for i, e := range all {
+			if e.Block != tc.block[i] {
+				t.Errorf("%s: event %d Block=%v, want %v", name, i, e.Block, tc.block[i])
+			}
+			if !e.Block && (strings.Contains(string(e.Text), "<ul>") || strings.Contains(string(e.Text), "<p>")) {
+				t.Errorf("%s: block markup in an inline event: %s", name, e.Text)
+			}
+		}
+		var joined string
+		for _, e := range all {
+			joined += string(e.Text)
+		}
+		for _, w := range tc.wantInEvents {
+			if !strings.Contains(joined, w) {
+				t.Errorf("%s: events lack %q: %s", name, w, joined)
+			}
+		}
+	}
+	if tl := historyTimeline("- 2026-01-01T09:00:00.5Z a: x\n", l); tl == nil || tl.Recent[0].At.Nanosecond() != 500000000 {
+		t.Errorf("fractional seconds lost: %+v", tl)
+	}
+}
+
+func TestDropHeadingNeedsHashesAndASpace(t *testing.T) {
+	for _, src := range []string{"#Requirement\n\nText.", "####### Requirement\n\nText.", "Requirement\n===\n\nText."} {
+		if got := dropHeading(src, "Requirement"); got != src {
+			t.Errorf("%q: dropped as a heading: %q", src, got)
+		}
+	}
+	if got := dropHeading("###### Requirement ##\nText.", "Requirement"); got != "Text." {
+		t.Errorf("h6 not dropped: %q", got)
 	}
 }

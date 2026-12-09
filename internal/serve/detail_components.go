@@ -79,6 +79,8 @@ type checkItem struct {
 
 // checklist is the acceptance criteria with their progress.
 type checklist struct {
+	// IDSuffix keeps the heading id unique where a page shows two.
+	IDSuffix string
 	Title    string
 	Progress progress
 	Items    []checkItem
@@ -88,11 +90,18 @@ type checklist struct {
 type timeEvent struct {
 	At   time.Time
 	Text template.HTML
+	// Block is an event of more than one line: its Text is block markdown
+	// (paragraphs, lists) and goes in a div, not a span.
+	Block bool
 }
 
 // timeline is a history, newest first: the recent events, then the older
 // ones, which are folded away.
 type timeline struct {
+	// IDSuffix keeps the heading id unique where a page shows two.
+	IDSuffix string
+	// Preamble is the text before the first dated event, rendered.
+	Preamble      template.HTML
 	Recent, Older []timeEvent
 }
 
@@ -158,10 +167,11 @@ func flattenInline(src string, l links) template.HTML {
 func dropHeading(src, title string) string {
 	s := strings.TrimLeft(src, " \t\r\n")
 	line, rest, _ := strings.Cut(s, "\n")
-	if !strings.HasPrefix(line, "#") {
+	hashes := len(line) - len(strings.TrimLeft(line, "#"))
+	if hashes < 1 || hashes > 6 || !strings.HasPrefix(line[hashes:], " ") {
 		return src
 	}
-	h := strings.TrimSpace(strings.TrimRight(strings.TrimLeft(line, "#"), "# \t\r"))
+	h := strings.TrimSpace(strings.TrimRight(line[hashes:], "# \t\r"))
 	if !strings.EqualFold(h, strings.TrimSpace(title)) {
 		return src
 	}

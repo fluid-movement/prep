@@ -10,7 +10,9 @@ import (
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer"
+	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
 
 	"github.com/fluid-movement/prep/internal/domain"
@@ -31,30 +33,89 @@ type links struct {
 // through links.resolve. The output is safe to print unescaped: every node a
 // record can carry markup in is written here.
 func markdown(src string, l links) template.HTML {
-	md := goldmark.New(
-		goldmark.WithExtensions(
-			extension.Strikethrough,
-			extension.Linkify,
-			extension.TaskList,
-			// Alignment as an align attribute, not an inline style.
-			extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
-		),
-		// goldmark's HTML renderer is at priority 1000 and a lower value
-		// registers later, so this one replaces its functions.
-		goldmark.WithRendererOptions(renderer.WithNodeRenderers(
-			util.Prioritized(&mdRenderer{l}, 0),
-		)),
-	)
+	pc := parser.NewContext()
+	pc.Set(linksKey, l)
 	var b bytes.Buffer
-	if err := md.Convert([]byte(src), &b); err != nil {
+	if err := mdEngine.Convert([]byte(src), &b, parser.WithContext(pc)); err != nil {
 		return template.HTML(template.HTMLEscapeString(src))
 	}
 	return template.HTML(b.String())
 }
 
+// mdEngine is the one goldmark instance: it holds no per-text state. The
+// links of a text travel in the parse context; resolveLinks (an AST
+// transformer) resolves every destination and leaves the result on the node,
+// which the renderer reads. BenchmarkMarkdown: one shared instance renders a
+// short text in about half the time and a fifth of the allocations of an
+// instance built per call.
+var mdEngine = goldmark.New(
+	goldmark.WithExtensions(
+		extension.Strikethrough,
+		extension.Linkify,
+		extension.TaskList,
+		// Alignment as an align attribute, not an inline style.
+		extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
+	),
+	goldmark.WithParserOptions(parser.WithASTTransformers(util.Prioritized(resolveLinks{}, 100))),
+	// goldmark's HTML renderer is at priority 1000 and a lower value
+	// registers later, so this one replaces its functions.
+	goldmark.WithRendererOptions(renderer.WithNodeRenderers(
+		util.Prioritized(&mdRenderer{}, 0),
+	)),
+)
+
+var linksKey = parser.NewContextKey()
+
+// The attributes resolveLinks leaves on a link node: the resolved href
+// (absent when the link is not a link) and "ext" for an external one.
+const (
+	attrHref = "prep-href"
+	attrExt  = "prep-ext"
+)
+
+// resolveLinks resolves the destination of every link and autolink with the
+// links of the text being parsed.
+type resolveLinks struct{}
+
+func (resolveLinks) Transform(doc *ast.Document, reader text.Reader, pc parser.Context) {
+	l, _ := pc.Get(linksKey).(links)
+	src := reader.Source()
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		var dest string
+		switch n := n.(type) {
+		case *ast.Link:
+			dest = string(n.Destination)
+		case *ast.AutoLink:
+			dest = string(n.URL(src))
+		default:
+			return ast.WalkContinue, nil
+		}
+		if href, ext, ok := l.resolve(dest); ok {
+			n.SetAttributeString(attrHref, href)
+			n.SetAttributeString(attrExt, ext)
+		}
+		return ast.WalkContinue, nil
+	})
+}
+
+// resolved is the href resolveLinks left on a node.
+func resolved(n ast.Node) (href string, ext, ok bool) {
+	v, ok := n.AttributeString(attrHref)
+	if !ok {
+		return "", false, false
+	}
+	e, _ := n.AttributeString(attrExt)
+	href, _ = v.(string)
+	ext, _ = e.(bool)
+	return href, ext, true
+}
+
 // mdRenderer overrides the HTML renderer for the nodes that carry links or
 // raw markup. Everything else renders as goldmark's default.
-type mdRenderer struct{ l links }
+type mdRenderer struct{}
 
 func (r *mdRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 	reg.Register(ast.KindHeading, r.heading)
@@ -79,7 +140,7 @@ func (r *mdRenderer) heading(w util.BufWriter, _ []byte, n ast.Node, entering bo
 
 func (r *mdRenderer) link(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
 	ln := n.(*ast.Link)
-	href, ext, ok := r.l.resolve(string(ln.Destination))
+	href, ext, ok := resolved(ln)
 	if !ok {
 		// Plain text: the children still render, without the anchor.
 		return ast.WalkContinue, nil
@@ -98,7 +159,7 @@ func (r *mdRenderer) autoLink(w util.BufWriter, src []byte, n ast.Node, entering
 	}
 	an := n.(*ast.AutoLink)
 	label := util.EscapeHTML(an.Label(src))
-	href, ext, ok := r.l.resolve(string(an.URL(src)))
+	href, ext, ok := resolved(an)
 	if !ok {
 		_, _ = w.Write(label)
 		return ast.WalkContinue, nil

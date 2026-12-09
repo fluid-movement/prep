@@ -105,15 +105,12 @@ func TestStableIDs(t *testing.T) {
 	if !strings.Contains(get(h, p).Body.String(), `id="`+ids["alpha"]+`"`) {
 		t.Error("issue rows lack their ID as id")
 	}
-	body := get(h, p+"k/").Body.String()
-	k := regexp.MustCompile(`<li class="row" id="(k-[0-9a-f]{12})"`)
+	kh, _, _ := knowledgeServer(t)
+	body := get(kh, p+"k/").Body.String()
+	k := regexp.MustCompile(`<li class="entry" data-c="entry" id="(k-[0-9a-f]{12})"`)
 	found := k.FindAllStringSubmatch(body, -1)
 	if len(found) == 0 {
-		// The fixture has no knowledge entries; the gallery shows some.
-		found = k.FindAllStringSubmatch(get(h, "/_prep/gallery").Body.String(), -1)
-		if len(found) == 0 {
-			t.Fatal("no knowledge row carries a k-<hash> id")
-		}
+		t.Fatal("no knowledge entry carries a k-<hash> id")
 	}
 	seen := map[string]bool{}
 	for _, m := range found {

@@ -1,5 +1,5 @@
 {{/* The one row of every list: an issue (with ID and copy action) or a
-knowledge entry (with a description and no ID). The title leads; the rest
+project name on the overview (with no ID). The title leads; the rest
 is quiet. A board row keeps its kind, priority and age in columns of fixed
 width, so they line up from row to row. */}}
 {{define "c-row"}}<li class="row"{{with .DomID}} id="{{.}}"{{end}} data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}"{{with .State.Text}} data-state="{{.}}"{{end}}{{if .Board}} data-board="true"{{end}}{{with .Preview}} data-preview="{{.}}"{{end}}>
@@ -11,7 +11,7 @@ width, so they line up from row to row. */}}
 {{with .Progress}}{{template "c-progress" .}}{{end}}
 </div>
 <div class="row-side">
-{{with .Label}}<span class="row-label">{{.}}</span>{{end}}
+{{with .Project}}<span class="row-project">{{.}}</span>{{end}}
 {{if .Board}}<span class="row-col row-kind">{{template "c-badge" .Kind}}</span>
 <span class="row-col row-priority">{{with .PriorityGlyph}}{{template "c-glyph" .}}{{end}}</span>
 <span class="row-col row-age">{{if not .Age.IsZero}}{{template "c-time" .Age}}{{end}}</span>
@@ -20,5 +20,4 @@ width, so they line up from row to row. */}}
 {{with .Priority}}{{template "c-badge" .}}{{end}}
 {{with .ID}}{{template "c-copy" (copyid .)}}{{end}}{{end}}
 </div>
-{{with .Description}}<p class="row-description">{{.}}</p>{{end}}
 </li>{{end}}

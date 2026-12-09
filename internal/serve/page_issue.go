@@ -144,12 +144,14 @@ func progressOf(t *domain.Tree, id string) *progress {
 
 // historyTimeline reads the work log as a timeline, newest first. A log
 // with no dated lines is not a timeline: it returns nil and shows as text.
+// Text before the first dated line is kept as the timeline's preamble.
 func historyTimeline(src string, l links) *timeline {
 	type raw struct {
 		at    time.Time
 		lines []string
 	}
 	var events []*raw
+	var preamble []string
 	for _, line := range strings.Split(src, "\n") {
 		if rest, ok := strings.CutPrefix(line, "- "); ok {
 			if stamp, text, ok := strings.Cut(rest, " "); ok {
@@ -159,8 +161,13 @@ func historyTimeline(src string, l links) *timeline {
 				}
 			}
 		}
-		if n := len(events); n > 0 && strings.TrimSpace(line) != "" {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		if n := len(events); n > 0 {
 			events[n-1].lines = append(events[n-1].lines, line)
+		} else {
+			preamble = append(preamble, line)
 		}
 	}
 	if len(events) == 0 {
@@ -169,9 +176,18 @@ func historyTimeline(src string, l links) *timeline {
 	var all []timeEvent
 	for k := len(events) - 1; k >= 0; k-- {
 		ev := events[k]
-		all = append(all, timeEvent{At: ev.at, Text: inlineMarkdown(strings.Join(ev.lines, "\n"), l)})
+		te := timeEvent{At: ev.at, Block: len(ev.lines) > 1}
+		if te.Block {
+			te.Text = markdown(strings.Join(ev.lines, "\n"), l)
+		} else {
+			te.Text = inlineMarkdown(ev.lines[0], l)
+		}
+		all = append(all, te)
 	}
 	tl := &timeline{Recent: all}
+	if len(preamble) > 0 {
+		tl.Preamble = markdown(strings.Join(preamble, "\n"), l)
+	}
 	if len(all) > recentEvents {
 		tl.Recent, tl.Older = all[:recentEvents], all[recentEvents:]
 	}

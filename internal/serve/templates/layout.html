@@ -11,6 +11,10 @@ used by the gallery, so it is a template of its own. */}}
 <button type="button" class="keys-hint" data-keys-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
 </div></header>{{end}}
 
+{{define "page-head"}}<header class="page-head" data-frame="head">
+{{template "head" .}}
+</header>{{end}}
+
 {{define "layout"}}<!doctype html>
 <html lang="en">
 <head>
@@ -29,9 +33,7 @@ used by the gallery, so it is a template of its own. */}}
 <p class="live-notice" role="status" hidden></p>
 </div>
 <main class="frame page" data-frame="page">
-<header class="page-head" data-frame="head">
-{{template "head" .Body}}
-</header>
+{{if not .HeadInContent}}{{template "page-head" .Body}}{{end}}
 {{template "content" .Body}}
 </main>
 </prep-live>

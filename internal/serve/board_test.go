@@ -97,7 +97,7 @@ func TestListIsGroupedByStateWithGlyphsShortIDsAndAge(t *testing.T) {
 	if strings.Contains(body, `data-state="ready"`) || strings.Contains(body, `data-state="done"`) {
 		t.Error("an empty group is rendered")
 	}
-	if !regexp.MustCompile(`<details class="group" id="g-dropped" data-c="group" data-state="dropped">\s*<summary class="group-head">`).MatchString(body) || strings.Contains(body, "<details class=\"group\" id=\"g-dropped\" open") {
+	if !regexp.MustCompile(`<details class="group" id="group-dropped" data-c="group" data-state="dropped">\s*<summary class="group-head">`).MatchString(body) || strings.Contains(body, "<details class=\"group\" id=\"g-dropped\" open") {
 		t.Error("the dropped group is not a closed <details>")
 	}
 	if !regexp.MustCompile(`<h2 class="group-head">[^\n]*<span class="group-name">open</span><span class="group-count">1</span>`).MatchString(body) {
@@ -125,7 +125,7 @@ func TestListIsGroupedByStateWithGlyphsShortIDsAndAge(t *testing.T) {
 			t.Errorf("%s row shows a priority glyph for a medium issue", name)
 		}
 	}
-	for _, id := range []string{`id="g-in-progress"`, `<symbol id="g-blocked"`, `<symbol id="g-priority-high"`} {
+	for _, id := range []string{`id="group-in-progress"`, `<symbol id="g-blocked"`, `<symbol id="g-priority-high"`} {
 		if !strings.Contains(body, id) {
 			t.Errorf("page lacks %s", id)
 		}

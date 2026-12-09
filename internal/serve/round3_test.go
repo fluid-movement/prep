@@ -72,7 +72,7 @@ func TestResolvedIssuesShowNoPriority(t *testing.T) {
 
 func TestCollapsedGroupSummaryNamesItsAction(t *testing.T) {
 	s, _ := newServer(t)
-	html := execComponent(t, s, "c-group", group{ID: "g-done", State: "done", Name: "done", Glyph: glyph{"done", "done"}, Count: 258, Collapsed: true})
+	html := execComponent(t, s, "c-group", group{ID: "group-done", State: "done", Name: "done", Glyph: glyph{"done", "done"}, Count: 258, Collapsed: true})
 	if !strings.Contains(html, "Show 258 done") || !strings.Contains(html, "group-chevron") {
 		t.Errorf("summary: %s", html)
 	}

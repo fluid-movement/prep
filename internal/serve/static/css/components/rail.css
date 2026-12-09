@@ -5,7 +5,7 @@
 	flex-direction: column;
 	gap: var(--space-3);
 	min-inline-size: 0;
-	padding-block: var(--space-1);
+	padding-block-end: var(--space-1);
 	font-size: var(--text-sm);
 	color: var(--text-muted);
 	& .rail-facts { display: grid; gap: var(--space-2); margin: 0; }
@@ -41,8 +41,12 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		& li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-		& a { color: var(--text); overflow-wrap: anywhere; }
+		/* The glyph stays on the title's line: the title takes the rest of
+		   the line and wraps inside it. */
+		& li { display: flex; align-items: flex-start; gap: var(--space-2); }
+		& .glyph, & [data-c="progress"] { flex: none; }
+		& .glyph { margin-block-start: calc((1lh - var(--icon-size)) / 2); }
+		& a { flex: 1 1 0; min-inline-size: 0; color: var(--text); overflow-wrap: anywhere; }
 		& li[data-state="dropped"] a { color: var(--text-subtle); text-decoration: line-through; }
 	}
 }

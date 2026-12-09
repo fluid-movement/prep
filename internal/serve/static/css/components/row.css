@@ -39,14 +39,13 @@ copy action sit on the right. One line on a wide row. */
 	& .row-title:hover { text-decoration: underline; }
 	/* A dropped issue is struck through and quiet. */
 	&[data-state="dropped"] .row-title { color: var(--text-subtle); font-weight: var(--weight-normal); text-decoration: line-through; }
-	& .row-label { color: var(--text-muted); }
+	& .row-project { color: var(--text-muted); }
 	/* The columns of a board row have a fixed width: kind and age line up
 	   from row to row, whatever is in them. */
 	& .row-col { display: flex; align-items: center; flex: none; }
 	& .row-kind { inline-size: var(--col-kind); justify-content: center; }
 	& .row-priority { inline-size: var(--icon-size); }
 	& .row-age { inline-size: var(--col-age); justify-content: flex-end; }
-	& .row-description { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 	/* The copy icon shows on hover and on keyboard focus within the row; a
 	   device without hover shows it always. */
 	& prep-copy .copy-button { opacity: 0; }

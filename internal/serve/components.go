@@ -1,8 +1,6 @@
 package serve
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"html/template"
 	"net/url"
 	"strings"
@@ -32,9 +30,9 @@ type crumb struct{ Label, Href string }
 
 type rowData struct {
 	ID, Href, Title string
-	// Label and Description belong to knowledge entries (a relation's
-	// label, the entry's summary); issue rows leave them empty.
-	Label, Description string
+	// Project names the project of an issue on the overview's Active strip;
+	// other lists leave it empty.
+	Project string
 	// Preview forces a row state in the gallery ("hover").
 	Preview  string
 	Depth    int
@@ -87,34 +85,8 @@ type group struct {
 	Rows            []rowData
 }
 
-// DomID is the element id of the row: the issue's ID, or k-<hash> of the
-// entry (page, relation label and title) for a knowledge row.
-func (r rowData) DomID() string {
-	if r.ID != "" {
-		return r.ID
-	}
-	if r.Href == "" {
-		return ""
-	}
-	sum := sha256.Sum256([]byte(r.Href + "\x00" + r.Label + "\x00" + r.Title))
-	return "k-" + hex.EncodeToString(sum[:])[:12]
-}
-
-type card struct {
-	Key, Name, Root, Href, Err string
-	// Failed is the error of the last load when older data is shown.
-	Failed string
-	Total  int
-	Counts []badgeCount
-}
-
-// DomID is the element id of the card: p-<key>.
-func (c card) DomID() string {
-	if c.Key == "" {
-		return ""
-	}
-	return "p-" + c.Key
-}
+// DomID is the element id of the row: the issue's ID.
+func (r rowData) DomID() string { return r.ID }
 
 // DomID is the element id of the project's table row: p-<key>, stable across
 // loads so a live morph keeps the row.
@@ -175,17 +147,6 @@ type section struct {
 	Body  template.HTML
 }
 
-// timeFact is a stored time shown as an absolute timestamp; the browser
-// formats it as a relative time.
-type timeFact struct {
-	Label string
-	At    time.Time
-}
-
-// entryRow is a knowledge entry as a row of a list: the shared row, without
-// an ID.
-type entryRow = rowData
-
 // rowFor builds an issue's row from the domain's facts.
 func rowFor(t *domain.Tree, base, id string, depth int, context bool) rowData {
 	i := t.Issues[id]
@@ -220,21 +181,14 @@ func entryHref(base, bpath string) string {
 	return base + "k/" + strings.Join(segs, "/")
 }
 
-func entryRowFor(base string, e *domain.Entry, label string) entryRow {
-	r := entryRow{Label: label, Title: e.Title, Href: entryHref(base, e.Path), Description: e.Description, Kind: badge{e.Type, "kind"}}
-	if e.Superseded {
-		r.Note = &note{"superseded", "muted"}
-	}
-	return r
-}
-
 // shortIDLen is how many trailing characters of an ID the board shows.
 const shortIDLen = 6
 
 // lastActivity is the time of an issue's newest record: its claim,
-// resolution, ready sign-off or newest baseline; an issue with none was last
-// touched when it was created, which its ID (a ULID) records.
-func lastActivity(i *domain.Issue) time.Time {
+// resolution, ready sign-off or newest baseline. With fromID, an issue with
+// none was last touched when it was created, which its ID (a ULID) records;
+// without, the time is zero.
+func lastActivity(i *domain.Issue, fromID bool) time.Time {
 	var at time.Time
 	later := func(t time.Time) {
 		if t.After(at) {
@@ -253,7 +207,7 @@ func lastActivity(i *domain.Issue) time.Time {
 	if b := i.LatestBaseline(); b != nil {
 		later(b.At)
 	}
-	if at.IsZero() {
+	if at.IsZero() && fromID {
 		return ulidTime(i.ID)
 	}
 	return at
@@ -291,7 +245,7 @@ func boardRow(t *domain.Tree, base, id string, depth int, context bool) rowData 
 	if r.Priority != nil && r.Priority.Text != string(domain.PriorityMedium) {
 		r.PriorityGlyph = &glyph{"priority-" + r.Priority.Text, r.Priority.Text + " priority"}
 	}
-	r.Age = lastActivity(t.Issues[id])
+	r.Age = lastActivity(t.Issues[id], true)
 	cut := max(len(id)-shortIDLen, 0)
 	r.IDHead, r.IDTail = id[:cut], id[cut:]
 	return r
@@ -306,7 +260,7 @@ var groupOrder = []domain.State{domain.StateInProgress, domain.StateReady, domai
 func groupRows(rows []rowData, idSuffix string) []group {
 	var out []group
 	for _, st := range groupOrder {
-		g := group{ID: "g-" + string(st) + idSuffix, State: string(st), Name: string(st), Glyph: glyph{string(st), string(st)}, Collapsed: st == domain.StateDone || st == domain.StateDropped}
+		g := group{ID: "group-" + string(st) + idSuffix, State: string(st), Name: strings.ReplaceAll(string(st), "-", " "), Glyph: glyph{string(st), string(st)}, Collapsed: st == domain.StateDone || st == domain.StateDropped}
 		for _, r := range rows {
 			if r.State.Text == string(st) {
 				g.Rows = append(g.Rows, r)

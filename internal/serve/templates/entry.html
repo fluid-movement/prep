@@ -4,11 +4,12 @@ the issues that cite it in the rail. */}}
 
 {{define "content"}}
 {{template "glyph-sprite"}}
-{{template "c-failed" .Failed}}
 <div class="detail">
-<div class="detail-meta">{{range .Meta}}{{template "c-badge" .}}{{end}}</div>
 <div class="detail-grid">
 <div class="detail-main">
+{{template "page-head" .}}
+<div class="detail-meta">{{range .Meta}}{{template "c-badge" .}}{{end}}</div>
+{{template "c-failed" .Failed}}
 {{with .Lede}}<p class="lede">{{.}}</p>{{end}}
 {{if .Relations}}<h2>Records</h2><ol class="entries">{{range .Relations}}{{template "c-entry" .}}{{end}}</ol>{{end}}
 {{with .Body}}<div class="prose">{{.}}</div>{{end}}

@@ -20,14 +20,17 @@ type pageDef struct {
 	// Section is the project section the header's switch marks current:
 	// "issues" or "knowledge". Empty for pages outside a project.
 	Section string
+	// HeadInContent places the title block at the top of the content's main
+	// column (the detail pages), so the title and the rail share a top line.
+	HeadInContent bool
 }
 
 var pageDefs = []pageDef{
 	{Name: "overview"},
 	{Name: "project", Section: "issues"},
-	{Name: "issue", Section: "issues"},
+	{Name: "issue", Section: "issues", HeadInContent: true},
 	{Name: "knowledge", Section: "knowledge"},
-	{Name: "entry", Section: "knowledge"},
+	{Name: "entry", Section: "knowledge", HeadInContent: true},
 	{Name: "notfound", Static: true},
 	{Name: "gallery", Static: true, Sheets: []string{"gallery"}},
 }
@@ -66,6 +69,8 @@ type page struct {
 	Header headerBar
 	Static bool
 	Sheets []string
+	// HeadInContent: the content places the title block (pageDef).
+	HeadInContent bool
 }
 
 // projectSwitch is the Issues / Knowledge switch of a project page. The
@@ -92,7 +97,7 @@ type crumbed interface{ crumbs() []crumb }
 // and never a half-written page.
 func (s *Server) render(w http.ResponseWriter, status int, name, title string, body any) {
 	ps := s.pages[name]
-	p := page{Title: title, Build: s.cfg.Build, Body: body, Static: ps.def.Static, Sheets: ps.def.Sheets}
+	p := page{Title: title, Build: s.cfg.Build, Body: body, Static: ps.def.Static, Sheets: ps.def.Sheets, HeadInContent: ps.def.HeadInContent}
 	var trail []crumb
 	if c, ok := body.(crumbed); ok {
 		trail = c.crumbs()

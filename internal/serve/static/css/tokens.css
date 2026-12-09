@@ -27,6 +27,7 @@
 	--stroke-thick: 2px;
 	--icon-size: 0.875rem;
 	--mark-size: 0.5rem;
+	--underline-offset: 0.2em;
 }
 
 /* Tier 2, semantic roles: what the interface means, drawn from the
@@ -65,9 +66,6 @@
 	--row-gap: var(--space-3);
 	--row-indent: 1.25rem;
 	--row-hover: color-mix(in oklab, var(--page-bg), var(--surface-selected) 55%);
-	--card-bg: var(--surface-raised);
-	--card-border: var(--border);
-	--card-radius: var(--radius-2);
 	--alert-color: var(--danger);
 	--tab-current: var(--accent);
 	--button-bg: var(--surface-raised);
@@ -86,7 +84,6 @@
 	--entry-glyph: 1rem;
 	--mark-text: 0.6875rem;
 	--crumb-max: 28ch;
-	--card-min: 18rem;
 	--row-main-basis: 24rem;
 	--filter-min: 16rem;
 	--dialog-max: 28rem;

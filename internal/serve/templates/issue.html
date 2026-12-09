@@ -5,11 +5,12 @@ detail the state, kind and priority sit in one line under the title. */}}
 
 {{define "content"}}
 {{template "glyph-sprite"}}
-{{template "c-failed" .Failed}}
 <div class="detail">
-<div class="detail-meta">{{range .Meta}}{{template "c-badge" .}}{{end}}</div>
 <div class="detail-grid">
 <div class="detail-main">
+{{template "page-head" .}}
+<div class="detail-meta">{{range .Meta}}{{template "c-badge" .}}{{end}}</div>
+{{template "c-failed" .Failed}}
 {{range .Main}}{{with .Section}}{{template "c-section" .}}{{end}}{{with .Checklist}}{{template "c-checklist" .}}{{end}}{{with .Timeline}}{{template "c-timeline" .}}{{end}}{{end}}
 </div>
 {{template "c-rail" .Rail}}

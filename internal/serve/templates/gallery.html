@@ -70,19 +70,12 @@
 <h3>section</h3>
 {{template "c-section" $g.Section}}
 
-<h3>entry</h3>
-<ol class="rows">{{range .Entries}}{{template "c-row" .}}{{end}}</ol>
-
 <h3>glyph (the state glyphs, blocked and the priority glyphs; medium has none)</h3>
 <p class="gallery-line">{{range $g.Glyphs}}{{template "c-glyph" .}} {{end}}</p>
 
 <h3>group (header with glyph, name and count; the resolved groups collapse)</h3>
 {{range .Groups}}{{template "c-group" .}}{{end}}
 
-<h3>card</h3>
-<div class="cards">{{range $g.Cards}}{{template "c-card" .}}{{end}}</div>
-
-{{/* Overview and header (wave 1). */}}
 <h3>site header (the crumbs, the project switch and the live indicator)</h3>
 {{template "site-header" $g.Header}}
 
@@ -94,19 +87,17 @@
 
 <h3>table bar (done, in progress, open)</h3>
 <p class="gallery-line">{{range $g.Bars}}{{template "c-table-bar" .}} {{end}}</p>
-<!-- detail+knowledge (round 2): begin -->
 <h3>rail (the properties beside a detail)</h3>
-<div class="detail"><div class="detail-grid"><div class="detail-main"><p class="lede">The main column holds the text at the measure.</p></div>{{template "c-rail" $g.Rail}}</div></div>
+<div class="detail"><div class="detail-grid"><div class="detail-main"><p class="lede">The main column holds the text at the measure.</p></div>{{template "c-rail" .Detail.Rail}}</div></div>
 
 <h3>checklist (acceptance, with the n/m count)</h3>
-{{template "c-checklist" $g.Checklist}}
+{{template "c-checklist" .Detail.Checklist}}
 
 <h3>timeline (history, the older events folded)</h3>
-{{template "c-timeline" $g.Timeline}}
+{{template "c-timeline" .Detail.Timeline}}
 
-<h3>knowledge entry (one line, its description muted below)</h3>
-<ol class="entries">{{range $g.KnowEntries}}{{template "c-entry" .}}{{end}}</ol>
-<!-- detail+knowledge (round 2): end -->
+<h3>entry (a knowledge entry on one line, its description muted below)</h3>
+<ol class="entries">{{range .Detail.KnowEntries}}{{template "c-entry" .}}{{end}}</ol>
 </section>
 {{end}}
 {{end}}
