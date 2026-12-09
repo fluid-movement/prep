@@ -21,7 +21,7 @@
 @container (inline-size >= 56rem) {
 	.detail-grid {
 		grid-template-columns: minmax(0, var(--measure)) var(--rail-w);
-		justify-content: space-between;
+		justify-content: start;
 		align-items: start;
 	}
 	.rail {
