@@ -26,7 +26,7 @@ install: build
         && echo "harness integrations refreshed from this checkout; restart the harness and review any new Codex hooks in /hooks" \
         || echo "note: prep setup --refresh failed; the binary is installed"
     @# A running prep serve daemon runs the new build; none running is a no-op.
-    @'{{bindir}}/prep' serve restart --if-running || echo "note: the running prep serve was not restarted; run prep serve"
+    @'{{bindir}}/prep' serve restart --if-running || echo "note: the running prep serve was not restarted; run prep serve start"
 
 # Remove the installed binary
 uninstall:

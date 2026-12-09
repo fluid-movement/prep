@@ -54,7 +54,7 @@ func TestServeCommandsNeedNoProject(t *testing.T) {
 	var e struct {
 		Error struct{ Code, Next string }
 	}
-	if err := json.Unmarshal([]byte(out), &e); err != nil || e.Error.Code != "E_NOT_FOUND" || e.Error.Next != "prep serve" {
+	if err := json.Unmarshal([]byte(out), &e); err != nil || e.Error.Code != "E_NOT_FOUND" || e.Error.Next != "prep serve start" {
 		t.Fatalf("open error = %s (%v)", out, err)
 	}
 }
@@ -63,9 +63,9 @@ func TestServeUsageErrors(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	for _, args := range [][]string{
 		{"serve", "bogus"},
-		{"serve", "--port", "70000"},
-		{"serve", "--port", "0"},
-		{"serve", "--port", "x"},
+		{"serve", "start", "--port", "70000"},
+		{"serve", "start", "--port", "0"},
+		{"serve", "start", "--port", "x"},
 		{"serve", "stop", "--port", "9000"},
 		{"serve", "status", "extra"},
 		{"serve", "restart"},
@@ -78,7 +78,7 @@ func TestServeUsageErrors(t *testing.T) {
 
 func TestHelpListsServe(t *testing.T) {
 	_, out, _ := runServe(t, "help", "--root", t.TempDir())
-	for _, want := range []string{"serve [--port N]", "stop", "status", "open", "restart --if-running"} {
+	for _, want := range []string{"serve start [--port N]", "stop", "status", "open", "restart --if-running"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help does not mention %q", want)
 		}

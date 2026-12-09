@@ -870,7 +870,7 @@ func TestUpdateSaysWhenTheDaemonIsNotRestarted(t *testing.T) {
 	t.Cleanup(func() { Version = oldVersion })
 	fakeRelease(t, "#!/bin/sh\nif [ \"$1\" = serve ]; then echo 'prep: port 9239 is in use' >&2; exit 3; fi\n")
 	out := h.ok("update")
-	if !strings.Contains(out, "updated; daemon not restarted: port 9239 is in use; run prep serve") {
+	if !strings.Contains(out, "updated; daemon not restarted: port 9239 is in use; run prep serve start") {
 		t.Fatalf("the failed restart is not said:\n%s", out)
 	}
 }

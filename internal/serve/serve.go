@@ -185,7 +185,7 @@ func listen(port int) (net.Listener, error) {
 			return nil, &domain.Error{
 				Code:    domain.ErrConflict,
 				Message: fmt.Sprintf("port %d is in use by another program", port),
-				Next:    "prep serve --port <other port>",
+				Next:    "prep serve start --port <other port>",
 			}
 		}
 		return nil, fmt.Errorf("port %d: %w", port, err)

@@ -73,7 +73,7 @@ func cmdUpdate(a *app, args []string) error {
 		if err := restartDaemon(u.Exe, a); err != nil {
 			result["restart_error"] = err.Error()
 			if !a.json {
-				a.printf("updated; daemon not restarted: %v; run prep serve\n", err)
+				a.printf("updated; daemon not restarted: %v; run prep serve start\n", err)
 			}
 		}
 	}

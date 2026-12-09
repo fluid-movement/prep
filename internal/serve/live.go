@@ -44,7 +44,7 @@ const (
 )
 
 // updatedMessage is what a page shows once the executable has a new build.
-const updatedMessage = "prep was updated; run prep serve"
+const updatedMessage = "prep was updated; run prep serve start"
 
 // buildChanged reports whether the executable now has another build ID than
 // the one this daemon runs. The executable is read at most every buildEvery,

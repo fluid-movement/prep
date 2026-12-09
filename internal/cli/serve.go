@@ -15,14 +15,29 @@ import (
 	"github.com/fluid-movement/prep/internal/serve"
 )
 
-const serveUsage = "serve [--port N] | stop | status | open | restart --if-running  web UI: start the background server (default port 9239; one per user), stop it, show its status and URL, open it in the browser, or replace a running one with this build; works in any directory"
+const serveUsage = "serve start [--port N] | stop | status | open | restart --if-running  web UI: start the background server (default port 9239; one per user), stop it, show its status and URL, open it in the browser, or replace a running one with this build; works in any directory"
 
 // cmdServe is `prep serve`. Main dispatches it before project resolution:
 // the daemon serves every registered project, and none of its commands needs
-// the current directory to be one. Nothing but `prep serve` starts a daemon.
+// the current directory to be one. Nothing but `prep serve start` starts a
+// daemon; bare `prep serve` lists the subcommands.
+// serveHelp is what bare `prep serve` prints.
+const serveHelp = `prep serve: the local web UI for every prep project on this machine
+
+  prep serve start [--port N]      start the background server (default port 9239; one per user)
+  prep serve stop                  stop it
+  prep serve status [--json]       show whether it runs, its URL, pid, version and build
+  prep serve open                  open it in the browser
+  prep serve restart --if-running  replace a running server with this build; none running: do nothing
+`
+
 func cmdServe(a *app, args []string) error {
 	if !serve.Supported {
 		return &domain.Error{Code: domain.ErrIO, Message: "prep serve is not supported on Windows"}
+	}
+	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
+		a.printf("%s", serveHelp)
+		return nil
 	}
 	sub, rest := "", args
 	if len(args) > 0 && len(args[0]) > 0 && args[0][0] != '-' {
@@ -30,7 +45,7 @@ func cmdServe(a *app, args []string) error {
 	}
 	fs := flag.NewFlagSet("serve "+sub, flag.ContinueOnError)
 	port := serve.DefaultPort
-	if sub == "" || sub == "run" {
+	if sub == "start" || sub == "run" {
 		fs.IntVar(&port, "port", serve.DefaultPort, "port to listen on, on 127.0.0.1")
 	}
 	ifRunning := false
@@ -44,7 +59,7 @@ func cmdServe(a *app, args []string) error {
 	if len(pos) > 0 {
 		return usageErr("serve %s: unexpected argument %q", sub, pos[0])
 	}
-	if port < 0 || port > 65535 || (port == 0 && sub == "") {
+	if port < 0 || port > 65535 || (port == 0 && sub == "start") {
 		return usageErr("serve: --port %d is not a port", port)
 	}
 	dir, err := projects.StateDir()
@@ -53,7 +68,7 @@ func cmdServe(a *app, args []string) error {
 	}
 	ctl := &serve.Controller{Dir: dir, Version: Version, Err: a.errw}
 	switch sub {
-	case "":
+	case "start":
 		return a.serveStart(ctl, port)
 	case "run":
 		return a.serveRun(dir, port)
@@ -65,11 +80,11 @@ func cmdServe(a *app, args []string) error {
 		return a.serveOpen(ctl)
 	case "restart":
 		if !ifRunning {
-			return usageErr("serve restart: needs --if-running; only prep serve starts a daemon")
+			return usageErr("serve restart: needs --if-running; only prep serve start starts a daemon")
 		}
 		return a.serveRestart(ctl)
 	}
-	return usageErr("serve: unknown subcommand %q; usage: prep serve [--port N] | stop | status | open | restart --if-running", sub)
+	return usageErr("serve: unknown subcommand %q; run prep serve to list them", sub)
 }
 
 func (a *app) serveStart(ctl *serve.Controller, port int) error {
@@ -155,7 +170,7 @@ func (a *app) serveStatus(ctl *serve.Controller) error {
 	default:
 		match := "yes"
 		if !st.BuildMatch {
-			match = "no; run prep serve to restart it on this build"
+			match = "no; run prep serve start to restart it on this build"
 		}
 		a.printf("prep serve: running at %s\n  pid %d, version %s, build %s\n  build matches this prep: %s\n", in.URL(), in.PID, in.Version, in.Build, match)
 	}

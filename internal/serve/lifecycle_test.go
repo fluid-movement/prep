@@ -573,7 +573,7 @@ func TestStatusAndOpen(t *testing.T) {
 		t.Fatal("open succeeded without a daemon")
 	} else {
 		var de *domain.Error
-		if !errors.As(err, &de) || de.Code != domain.ErrNotFound || de.Next != "prep serve" {
+		if !errors.As(err, &de) || de.Code != domain.ErrNotFound || de.Next != "prep serve start" {
 			t.Fatalf("err = %v", err)
 		}
 	}

@@ -273,7 +273,7 @@ func (c *Controller) afterExit(port, code int) (string, error) {
 		return "", &domain.Error{
 			Code:    domain.ErrConflict,
 			Message: fmt.Sprintf("port %d is in use by another program", port),
-			Next:    "prep serve --port <other port>",
+			Next:    "prep serve start --port <other port>",
 		}
 	}
 	return "", &domain.Error{Code: domain.ErrIO, Message: fmt.Sprintf("the daemon exited with status %d; log: %s", code, c.path(logName))}
@@ -357,7 +357,7 @@ func (c *Controller) Restart() (url string, restarted bool, err error) {
 	}
 	in, err := c.infoWait(durOr(c.StartWait, 3*time.Second))
 	if err != nil {
-		return "", false, &domain.Error{Code: domain.ErrIO, Message: err.Error(), Next: "prep serve stop, then prep serve"}
+		return "", false, &domain.Error{Code: domain.ErrIO, Message: err.Error(), Next: "prep serve stop, then prep serve start"}
 	}
 	if _, err := c.Stop(); err != nil {
 		return "", false, err
@@ -375,7 +375,7 @@ func (c *Controller) Open() (url string, opened bool, err error) {
 		return "", false, err
 	}
 	if !st.Running || st.Info.Port == 0 {
-		return "", false, &domain.Error{Code: domain.ErrNotFound, Message: "prep serve is not running", Next: "prep serve"}
+		return "", false, &domain.Error{Code: domain.ErrNotFound, Message: "prep serve is not running", Next: "prep serve start"}
 	}
 	opener := c.Opener
 	if opener == nil {
