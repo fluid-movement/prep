@@ -9,7 +9,6 @@
 	--space-8: 2rem;
 	--radius-1: 0.25rem;
 	--radius-2: 0.5rem;
-	--radius-round: 999px;
 	--font-sans: system-ui, sans-serif;
 	--font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 	--text-sm: 0.8125rem;
@@ -19,6 +18,15 @@
 	--page-max: 144rem;
 	--page-gutter: var(--space-6);
 	--measure: 75ch;
+	--weight-normal: 400;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+	--leading-tight: 1.25;
+	--leading-body: 1.5;
+	--stroke: 1px;
+	--stroke-thick: 2px;
+	--icon-size: 0.875rem;
+	--mark-size: 0.5rem;
 }
 
 /* Tier 2, semantic roles: what the interface means, drawn from the
@@ -38,6 +46,13 @@
 	--danger: var(--p-error);
 	--border: color-mix(in oklab, var(--page-bg), var(--p-subtle) 45%);
 	--focus: var(--p-accent);
+	/* Tone roles: what a state means, for badges, glyphs and bars. */
+	--tone-open: var(--state-open);
+	--tone-defined: var(--state-defined);
+	--tone-ready: var(--state-ready);
+	--tone-in-progress: var(--state-in-progress);
+	--tone-done: var(--state-done);
+	--tone-dropped: var(--state-dropped);
 }
 
 /* Tier 3, components: each component's knobs, set from the roles. */
@@ -47,7 +62,7 @@
 	--badge-radius: var(--radius-1);
 	--row-gap: var(--space-3);
 	--row-indent: 1.25rem;
-	--row-hover: color-mix(in oklab, var(--page-bg), var(--p-selection) 55%);
+	--row-hover: color-mix(in oklab, var(--page-bg), var(--surface-selected) 55%);
 	--card-bg: var(--surface-raised);
 	--card-border: var(--border);
 	--card-radius: var(--radius-2);
@@ -61,13 +76,22 @@
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
 
-/* List: group headers, glyphs and rows (the board). */
+/* Sizes of the components' fixed parts. */
 :root {
-	--glyph-size: 0.875rem;
+	--card-min: 18rem;
+	--row-main-basis: 24rem;
+	--filter-min: 16rem;
+	--dialog-max: 28rem;
+	--rail-width: 18rem;
+	--meter-width: 4rem;
+	--bar-width: 10rem;
+	--swatch-label: 6rem;
 	--group-sticky-top: 0px;  /* a header above the list sets where group headers stick */
-/* Overview and header (wave 1): the segments of the project table's bar.
-   They are graphics, not text, so they may use the decorative subtle tone:
-   done fades, open is the quiet track and active is the accent. */
+}
+
+/* The segments of the project table's bar. They are graphics, not text, so
+   they may use the decorative subtle tone: done fades, open is the quiet
+   track and active is the accent. */
 :root {
 	--bar-done: var(--p-subtle);
 	--bar-open: color-mix(in oklab, var(--page-bg), var(--text-muted) 35%);

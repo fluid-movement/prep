@@ -2,16 +2,16 @@
 	display: inline-block;
 	vertical-align: middle;
 	flex: none;
-	inline-size: var(--glyph-size);
-	block-size: var(--glyph-size);
+	inline-size: var(--icon-size);
+	block-size: var(--icon-size);
 	color: var(--text-muted);
 	align-self: center;
-	&[data-glyph="open"] { color: var(--state-open); }
-	&[data-glyph="defined"] { color: var(--state-defined); }
-	&[data-glyph="ready"] { color: var(--state-ready); }
-	&[data-glyph="in-progress"] { color: var(--state-in-progress); }
-	&[data-glyph="done"] { color: var(--state-done); }
-	&[data-glyph="dropped"] { color: var(--state-dropped); }
+	&[data-glyph="open"] { color: var(--tone-open); }
+	&[data-glyph="defined"] { color: var(--tone-defined); }
+	&[data-glyph="ready"] { color: var(--tone-ready); }
+	&[data-glyph="in-progress"] { color: var(--tone-in-progress); }
+	&[data-glyph="done"] { color: var(--tone-done); }
+	&[data-glyph="dropped"] { color: var(--tone-dropped); }
 	&[data-glyph="blocked"] { color: var(--warning); }
 	&[data-glyph="priority-critical"] { color: var(--danger); }
 	&[data-glyph="priority-high"] { color: var(--warning); }

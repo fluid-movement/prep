@@ -21,9 +21,9 @@
 	& .check-mark {
 		flex: none;
 		align-self: center;
-		inline-size: 0.875rem;
-		block-size: 0.875rem;
-		border: 1.5px solid var(--text-muted);
+		inline-size: var(--icon-size);
+		block-size: var(--icon-size);
+		border: var(--stroke-thick) solid var(--text-muted);
 		border-radius: var(--radius-1);
 	}
 	& .check[data-checked="true"] {

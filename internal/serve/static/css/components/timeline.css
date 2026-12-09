@@ -9,7 +9,7 @@
 		gap: var(--space-2);
 		margin: 0;
 		padding: 0 0 0 var(--space-4);
-		border-inline-start: 1px solid var(--border);
+		border-inline-start: var(--stroke) solid var(--border);
 		list-style: none;
 	}
 	& .timeline-event {
@@ -22,8 +22,8 @@
 			position: absolute;
 			inset-inline-start: calc(-1 * var(--space-4) - 0.25rem);
 			inset-block-start: 0.4em;
-			inline-size: 0.5rem;
-			block-size: 0.5rem;
+			inline-size: var(--mark-size);
+			block-size: var(--mark-size);
 			border-radius: 50%;
 			background: var(--text-subtle);
 		}

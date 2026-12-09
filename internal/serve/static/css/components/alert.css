@@ -1,6 +1,6 @@
 .alert {
 	padding: var(--space-3) var(--space-4);
-	border: 1px solid var(--alert-color);
+	border: var(--stroke) solid var(--alert-color);
 	border-radius: var(--radius-2);
 	background: color-mix(in oklab, var(--alert-color) var(--tint-strength), transparent);
 	&[data-tone="warning"] { --alert-color: var(--warning); }

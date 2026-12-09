@@ -2,6 +2,7 @@ package serve
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"net/url"
 	"strings"
@@ -56,11 +57,24 @@ func markdown(src string, l links) template.HTML {
 type mdRenderer struct{ l links }
 
 func (r *mdRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
+	reg.Register(ast.KindHeading, r.heading)
 	reg.Register(ast.KindLink, r.link)
 	reg.Register(ast.KindAutoLink, r.autoLink)
 	reg.Register(ast.KindImage, r.image)
 	reg.Register(ast.KindRawHTML, r.rawHTML)
 	reg.Register(ast.KindHTMLBlock, r.htmlBlock)
+}
+
+// heading renders a heading one level lower than written (at most h6): the
+// page's title is the h1, so text from a record never adds another.
+func (r *mdRenderer) heading(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	level := min(n.(*ast.Heading).Level+1, 6)
+	if entering {
+		_, _ = fmt.Fprintf(w, "<h%d>", level)
+	} else {
+		_, _ = fmt.Fprintf(w, "</h%d>\n", level)
+	}
+	return ast.WalkContinue, nil
 }
 
 func (r *mdRenderer) link(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {

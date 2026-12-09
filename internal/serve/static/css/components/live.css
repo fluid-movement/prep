@@ -1,7 +1,7 @@
 .live-notice {
 	margin: 0;
 	padding: var(--space-1) var(--space-3);
-	border: 1px solid var(--accent);
+	border: var(--stroke) solid var(--accent);
 	border-radius: var(--radius-2);
 	background: color-mix(in oklab, var(--accent) var(--tint-strength), var(--page-bg));
 	color: var(--text);
@@ -12,7 +12,7 @@
 .live-status {
 	margin: 0;
 	padding: var(--space-1) var(--space-3);
-	border: 1px solid var(--danger);
+	border: var(--stroke) solid var(--danger);
 	border-radius: var(--radius-2);
 	background: color-mix(in oklab, var(--danger) var(--tint-strength), var(--page-bg));
 	color: var(--danger);
@@ -24,8 +24,8 @@
    re-established (reconnecting). Without a state it is a quiet grey. */
 [data-live-dot] {
 	display: inline-block;
-	inline-size: 0.5rem;
-	block-size: 0.5rem;
+	inline-size: var(--mark-size);
+	block-size: var(--mark-size);
 	border-radius: 50%;
 	background: var(--text-subtle);
 	&[data-state="live"] { background: var(--success); }
@@ -51,7 +51,7 @@
 	inset-block-end: var(--space-4);
 	inset-inline-end: var(--space-4);
 	padding: var(--space-1) var(--space-3);
-	border: 1px solid var(--success);
+	border: var(--stroke) solid var(--success);
 	border-radius: var(--radius-2);
 	background: var(--page-bg);
 	color: var(--success);

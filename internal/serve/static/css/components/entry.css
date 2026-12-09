@@ -10,7 +10,7 @@
 .entry {
 	padding-block: var(--space-2);
 	padding-inline: var(--space-2);
-	border-block-end: 1px solid var(--border);
+	border-block-end: var(--stroke) solid var(--border);
 	&:hover { background: var(--row-hover); }
 	& .entry-line {
 		display: flex;
@@ -22,7 +22,7 @@
 	& .entry-glyph { inline-size: 1em; text-align: center; color: var(--text-subtle); }
 	& .entry-title {
 		color: var(--text);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		text-decoration: none;
 		overflow-wrap: anywhere;
 		&:hover { text-decoration: underline; }
@@ -31,7 +31,7 @@
 	& .entry-age { margin-inline-start: auto; font-size: var(--text-sm); color: var(--text-subtle); }
 	& .entry-desc {
 		margin: 0;
-		padding-inline-start: 1.25rem;
+		padding-inline-start: var(--row-indent);
 		font-size: var(--text-sm);
 		color: var(--text-muted);
 		white-space: nowrap;

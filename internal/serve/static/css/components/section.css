@@ -1,12 +1,12 @@
 .section {
 	margin-block: var(--space-3);
-	border: 1px solid var(--border);
+	border: var(--stroke) solid var(--border);
 	border-radius: var(--radius-2);
-	& summary { padding: var(--space-2) var(--space-4); cursor: pointer; font-weight: 600; }
+	& summary { padding: var(--space-2) var(--space-4); cursor: pointer; font-weight: var(--weight-semibold); }
 	& .section-body {
 		margin: 0;
 		padding: var(--space-3) var(--space-4);
-		border-block-start: 1px solid var(--border);
+		border-block-start: var(--stroke) solid var(--border);
 		font-family: var(--font-sans);
 	}
 }

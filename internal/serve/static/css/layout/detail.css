@@ -3,7 +3,7 @@
    side by side, the rail sticks beside the content. Below it, the rail
    follows the content in one column. */
 .detail {
-	--rail-w: 18rem;
+	--rail-w: var(--rail-width);
 	container-type: inline-size;
 }
 .detail-grid {

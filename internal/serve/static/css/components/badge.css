@@ -7,12 +7,12 @@
 	color: var(--badge-color);
 	font-size: var(--text-sm);
 	white-space: nowrap;
-	&[data-tone="ready"] { --badge-color: var(--state-ready); }
-	&[data-tone="in-progress"] { --badge-color: var(--state-in-progress); }
-	&[data-tone="open"] { --badge-color: var(--state-open); }
-	&[data-tone="defined"] { --badge-color: var(--state-defined); }
-	&[data-tone="done"] { --badge-color: var(--state-done); }
-	&[data-tone="dropped"] { --badge-color: var(--state-dropped); }
+	&[data-tone="ready"] { --badge-color: var(--tone-ready); }
+	&[data-tone="in-progress"] { --badge-color: var(--tone-in-progress); }
+	&[data-tone="open"] { --badge-color: var(--tone-open); }
+	&[data-tone="defined"] { --badge-color: var(--tone-defined); }
+	&[data-tone="done"] { --badge-color: var(--tone-done); }
+	&[data-tone="dropped"] { --badge-color: var(--tone-dropped); }
 	&[data-tone="kind"] { --badge-color: var(--text-subtle); }
 	&[data-tone="priority-critical"] { --badge-color: var(--danger); }
 	&[data-tone="priority-high"] { --badge-color: var(--warning); }

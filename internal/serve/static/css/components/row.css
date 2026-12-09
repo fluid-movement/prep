@@ -13,7 +13,7 @@ copy action sit on the right. One line on a wide row. */
 	padding-block: var(--space-1);
 	padding-inline: var(--space-2);
 	padding-inline-start: calc(var(--space-2) + var(--depth) * var(--row-indent));
-	border-block-end: 1px solid var(--border);
+	border-block-end: var(--stroke) solid var(--border);
 	&:hover, &:focus-within, &[data-preview="hover"] { background: var(--row-hover); }
 	&[data-context="true"] { color: var(--text-subtle); }
 	&[data-depth="1"] { --depth: 1; }
@@ -32,10 +32,10 @@ copy action sit on the right. One line on a wide row. */
 		gap: 0 var(--row-gap);
 		min-inline-size: 0;
 	}
-	& .row-main { flex: 1 1 24rem; }
+	& .row-main { flex: 1 1 var(--row-main-basis); }
 	& .row-side { font-size: var(--text-sm); color: var(--text-subtle); }
-	& .row-title { color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
-	&[data-context="true"] .row-title { font-weight: 400; color: var(--text-subtle); }
+	& .row-title { color: var(--text); font-weight: var(--weight-semibold); text-decoration: none; overflow-wrap: anywhere; }
+	&[data-context="true"] .row-title { font-weight: var(--weight-normal); color: var(--text-subtle); }
 	& .row-title:hover { text-decoration: underline; }
 	& .row-label { color: var(--text-muted); }
 	& .row-description { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
