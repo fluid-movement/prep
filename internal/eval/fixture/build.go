@@ -94,6 +94,18 @@ func BuildWorkspace(ws *WorkspaceSpec, dir string, opts Options) (*Workspace, er
 	if opts.Actor == "" {
 		opts.Actor = "fixture"
 	}
+	// Validate a private copy: ws is shared by parallel builds of one case,
+	// and Validate fills in names and missing projects in place.
+	private := &WorkspaceSpec{Primary: ws.Primary, Projects: make(map[string]*Spec, len(ws.Projects))}
+	for name, s := range ws.Projects {
+		if s != nil {
+			cp := *s
+			private.Projects[name] = &cp
+		} else {
+			private.Projects[name] = nil
+		}
+	}
+	ws = private
 	if err := ws.Validate(); err != nil {
 		return nil, err
 	}
@@ -562,7 +574,9 @@ func (p *Project) reach(run func(...string) (string, error), is IssueSpec, id, s
 	if kind == "" {
 		kind = "code"
 	}
-	crit := is.Criteria
+	// Copy: the spec is shared by parallel builds, and expanding in place
+	// would write into its backing array.
+	crit := append([]string(nil), is.Criteria...)
 	var err error
 	for i := range crit {
 		if crit[i], err = p.Expand(crit[i]); err != nil {
