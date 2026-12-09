@@ -179,6 +179,8 @@ type Model struct {
 	vp       viewport.Model
 	docKey   string  // issue, width and generation of the rendered detail
 	gen      int     // increases on every successful load
+	loads    int     // reloads requested
+	applied  int     // request number of the newest load applied
 	back     []place // where the person was, for backspace
 	// childView is the parent whose children the transient children view
 	// shows ("" when it is closed); childFrom the view it was opened from.
@@ -256,6 +258,12 @@ type loadedMsg struct {
 	tree *domain.Tree
 	err  error
 }
+
+// loadMsg is a reload's result with its request number.
+type loadMsg struct {
+	seq int
+	loadedMsg
+}
 type changedMsg struct{ watch.Change }
 type clearNoticeMsg struct{ notice string }
 type checkedMsg struct {
@@ -320,9 +328,13 @@ func (m *Model) waitForChange() tea.Cmd {
 }
 
 func (m *Model) reload() tea.Cmd {
+	// The number is taken here, in request order, so a load that finishes
+	// late cannot replace a newer tree.
+	m.loads++
+	seq := m.loads
 	return func() tea.Msg {
 		t, err := m.opts.Load()
-		return loadedMsg{t, err}
+		return loadMsg{seq, loadedMsg{t, err}}
 	}
 }
 
@@ -334,6 +346,16 @@ func (m *Model) runCheck() tea.Cmd {
 		ds, err := m.opts.Check()
 		return checkedMsg{ds, err}
 	}
+}
+
+// loaded installs a load result and returns the checks it triggers.
+func (m *Model) loaded(msg loadedMsg) tea.Cmd {
+	m.apply(msg.tree, msg.err)
+	var cmds []tea.Cmd
+	if (m.screen == screenCheck || m.screen == screenKnowledge) && msg.err == nil {
+		cmds = append(cmds, m.runCheck())
+	}
+	return tea.Batch(cmds...)
 }
 
 // apply installs a load result; a failed load keeps the last good tree.
@@ -475,13 +497,16 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.agentTicked()
 	case agentFadeMsg:
 		return m, nil
-	case loadedMsg:
-		m.apply(msg.tree, msg.err)
-		var cmds []tea.Cmd
-		if (m.screen == screenCheck || m.screen == screenKnowledge) && msg.err == nil {
-			cmds = append(cmds, m.runCheck())
+	case loadMsg:
+		// Overlapping reloads can finish out of order; a result older than
+		// the newest applied one is dropped.
+		if msg.seq < m.applied {
+			return m, nil
 		}
-		return m, tea.Batch(cmds...)
+		m.applied = msg.seq
+		return m, m.loaded(msg.loadedMsg)
+	case loadedMsg:
+		return m, m.loaded(msg)
 	case checkedMsg:
 		m.diags, m.diagErr, m.diagDone = msg.diags, msg.err, true
 		return m, nil

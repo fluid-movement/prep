@@ -493,6 +493,39 @@ func TestLoadErrorKeepsData(t *testing.T) {
 	}
 }
 
+// Two reloads overlap and the older one finishes last: the newer tree stays.
+func TestOlderLoadDoesNotReplaceNewer(t *testing.T) {
+	p := newProject(t)
+	p.issue("First", domain.KindCode, "One issue.", "")
+	older, err := p.load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.issue("Second", domain.KindCode, "A second issue.", "")
+	newer, err := p.load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Each load returns the next tree of the queue when it runs, so the
+	// first load to run gets the newer tree.
+	var queue []*domain.Tree
+	m := NewModel(testTheme(), Options{Load: func() (*domain.Tree, error) {
+		if len(queue) == 0 {
+			return p.load()
+		}
+		tr := queue[0]
+		queue = queue[1:]
+		return tr, nil
+	}})
+	queue = []*domain.Tree{newer, older}
+	first, second := m.reload(), m.reload()
+	m.Update(second()) // the newer load finishes first
+	m.Update(first())  // the older one finishes last
+	if got := len(m.tree.Issues); got != len(newer.Issues) {
+		t.Fatalf("older load replaced the newer tree: %d issues, want %d", got, len(newer.Issues))
+	}
+}
+
 func golden(t *testing.T, name, got string) {
 	t.Helper()
 	path := filepath.Join("testdata", name+".golden")
