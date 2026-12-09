@@ -747,13 +747,13 @@ func TestRowsHaveNoPermanentCopyButtonAndShareOneRowShape(t *testing.T) {
 	kh, _, _ := knowledgeServer(t)
 	k := get(kh, "/p/"+fixtureID+"/k/").Body.String()
 	list = get(kh, "/p/"+fixtureID+"/").Body.String()
-	for name, body := range map[string]string{"issues": list, "knowledge": k} {
-		if !strings.Contains(body, `<li class="row"`) || !strings.Contains(body, `data-c="row"`) || strings.Contains(body, `data-c="entry"`) {
-			t.Errorf("the %s list does not render the shared row", name)
-		}
-		if strings.Contains(body, `class="row entry"`) {
-			t.Errorf("the %s list renders a separate entry row", name)
-		}
+	// Issues render the shared row; knowledge renders the one-line entry
+	// (kind glyph, age, muted description), which c-row cannot show.
+	if !strings.Contains(list, `<li class="row"`) || !strings.Contains(list, `data-c="row"`) {
+		t.Error("the issues list does not render the shared row")
+	}
+	if !strings.Contains(k, `data-c="entry"`) || strings.Contains(k, `data-c="row"`) {
+		t.Error("the knowledge list does not render the one-line entry")
 	}
 	if strings.Contains(k, "<prep-copy") {
 		t.Error("a knowledge row has a copy action")
