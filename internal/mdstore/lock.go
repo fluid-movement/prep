@@ -5,6 +5,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+
+	"github.com/fluid-movement/prep/internal/flock"
 )
 
 const lockFile = Dir + "/local/write.lock"
@@ -34,7 +36,7 @@ func (s *Store) lock(create bool) (func(), error) {
 	if err != nil {
 		return nil, err
 	}
-	unlock, err := lockFileHandle(f)
+	unlock, err := flock.Lock(f)
 	if err != nil {
 		f.Close()
 		return nil, err
@@ -52,7 +54,7 @@ func (s *Store) lockExisting(lockPath string) (func(), error) {
 	if err != nil {
 		return nil, err
 	}
-	unlock, err := lockFileHandle(f)
+	unlock, err := flock.Lock(f)
 	if err != nil {
 		f.Close()
 		return nil, err

@@ -30,6 +30,9 @@ import (
 
 func TestMain(m *testing.M) {
 	testguard.Main()
+	if helperMain() {
+		return
+	}
 	os.Exit(m.Run())
 }
 

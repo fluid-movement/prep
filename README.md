@@ -50,3 +50,4 @@ Browse the docs at **[fluid-movement.github.io/prep](https://fluid-movement.gith
 | [Cloud sessions](docs/cloud-sessions.md) | Set up and run Claude Code cloud sessions |
 | [Knowledge base](docs/knowledge-base.md) | Decisions and findings |
 | [TUI](docs/tui.md) | Navigation, views and themes |
+| [Web UI](docs/serve.md) | The `prep serve` daemon, stop, status and open |

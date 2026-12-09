@@ -18,8 +18,10 @@ import (
 	"os"
 	"runtime/debug"
 	"strconv"
+	"syscall"
 	"time"
 
+	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/projects"
 )
 
@@ -32,6 +34,8 @@ type Config struct {
 	Projects func() ([]projects.Project, error)
 	// Build identifies this build in asset URLs; default BuildID().
 	Build string
+	// Version is the prep version /_prep/status reports.
+	Version string
 	// Log receives panics and server errors; default discards.
 	Log *log.Logger
 }
@@ -75,6 +79,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /p/{key}/i/{id}", s.issuePage)
 	s.mux.HandleFunc("GET /p/{key}/k/{$}", s.knowledgeList)
 	s.mux.HandleFunc("GET /p/{key}/k/{path...}", s.entryView)
+	s.mux.HandleFunc("GET /_prep/status", s.status)
 	s.mux.HandleFunc("GET /_prep/gallery", s.gallery)
 	s.mux.HandleFunc("GET /_prep/static/prep.css", s.serveCSS)
 	s.mux.Handle("GET /_prep/static/js/", http.StripPrefix("/_prep/static/js/", s.staticJS()))
@@ -129,13 +134,34 @@ func Run(ctx context.Context, port int, out io.Writer, cfg Config) error {
 	if err != nil {
 		return err
 	}
+	ln, err := listen(port)
+	if err != nil {
+		return err
+	}
+	return s.serve(ctx, ln, out)
+}
+
+// listen binds 127.0.0.1:port. A port another program holds is E_CONFLICT
+// with a next step naming --port.
+func listen(port int) (net.Listener, error) {
 	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
 	if err != nil {
-		return fmt.Errorf("port %d: %w; use --port to choose another", port, err)
+		if errors.Is(err, syscall.EADDRINUSE) {
+			return nil, &domain.Error{
+				Code:    domain.ErrConflict,
+				Message: fmt.Sprintf("port %d is in use by another program", port),
+				Next:    "prep serve --port <other port>",
+			}
+		}
+		return nil, fmt.Errorf("port %d: %w", port, err)
 	}
-	if port == 0 {
-		port = ln.Addr().(*net.TCPAddr).Port
-	}
+	return ln, nil
+}
+
+// serve serves on ln until ctx ends, then shuts down: open connections get
+// a deadline, after which they are closed.
+func (s *Server) serve(ctx context.Context, ln net.Listener, out io.Writer) error {
+	port := ln.Addr().(*net.TCPAddr).Port
 	srv := &http.Server{Handler: s.Handler(port), ReadHeaderTimeout: 10 * time.Second, ErrorLog: s.cfg.Log}
 	fmt.Fprintf(out, "prep serve: http://127.0.0.1:%d/\n", port)
 	done := make(chan error, 1)
@@ -145,16 +171,19 @@ func Run(ctx context.Context, port int, out io.Writer, cfg Config) error {
 		return err
 	case <-ctx.Done():
 	}
-	shutdown, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	shutdown, cancel := context.WithTimeout(context.Background(), shutdownGrace)
 	defer cancel()
 	if err := srv.Shutdown(shutdown); err != nil {
-		return err
+		_ = srv.Close()
 	}
 	if err := <-done; !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 	return nil
 }
+
+// shutdownGrace is how long open responses (streams) get to end on shutdown.
+const shutdownGrace = time.Second
 
 // BuildID identifies this build: a hash of the executable, so development
 // builds with one version string still differ. Without a readable

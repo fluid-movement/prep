@@ -21,6 +21,7 @@ Read commands:
   knowledge list|find|show  read knowledge entries
   views                      saved views from config.yaml (else config.yaml.dist)
   projects [add <dir> | remove <dir|name|id>]  prep projects on this machine, most recently used first (recorded by every command run in one): name, ID suffix, last use, root, remote
+  serve [--port N] | stop | status | open  web UI: start the background server (default port 9239; one per user) or stop it, show its status and URL, or open it in the browser; works in any directory
   tui [--agent|--gallery]    terminal UI next to the harness (--agent: open on what the agent is doing; --gallery: every component, t/T switch themes)
   cloud script              print the cloud environment setup script for this version (paste it into the environment dialog)
   eval run|list|doctor|report|compare|models|errors|check|judge-check|prune|clean  agent behavior tests: run prompts against fake projects and report how agents used prep (see the eval knowledge entry)

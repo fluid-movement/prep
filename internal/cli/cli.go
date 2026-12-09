@@ -128,6 +128,7 @@ func init() {
 		{"drop", true, "drop <id> --reason <text>  drop an issue in any unresolved state", opCmd(domain.OpDrop)},
 		{"fmt", true, "fmt [--check]              rewrite files in canonical format (--check: report only, exit 1 on changes)", cmdFmt},
 		{"fix", true, "fix                        safe auto-fixes from check", cmdFix},
+		{"serve", false, serveUsage, cmdServe},
 		{"tui", false, "tui [--agent|--gallery]    terminal UI next to the harness (--agent: open on what the agent is doing; --gallery: every component, t/T switch themes)", cmdTUI},
 		{"setup", true, "setup [--harness h,...|--remove h|--refresh]  install harness integrations (skill, hooks, commands)", cmdSetup},
 		{"cloud", false, "cloud script              print the cloud environment setup script for this version (paste it into the environment dialog)", cmdCloud},
@@ -164,8 +165,8 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		return exitOK
 	}
-	// The web server serves every registered project, not the one here; the
-	// command is hidden from help for now.
+	// The web server serves every registered project, not the one here, and
+	// works in any directory.
 	if len(rest) > 0 && rest[0] == "serve" {
 		if err := cmdServe(a, rest[1:]); err != nil {
 			return a.fail(err)

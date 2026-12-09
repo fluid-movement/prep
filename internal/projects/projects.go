@@ -62,8 +62,9 @@ type file struct {
 // writes nothing, so a burst of commands costs one write.
 const fresh = time.Minute
 
-// Path returns the registry location.
-func Path() (string, error) {
+// StateDir returns prep's per-user state directory, $XDG_STATE_HOME/prep
+// (default ~/.local/state/prep).
+func StateDir() (string, error) {
 	dir := os.Getenv("XDG_STATE_HOME")
 	if dir == "" {
 		home, err := os.UserHomeDir()
@@ -72,7 +73,16 @@ func Path() (string, error) {
 		}
 		dir = filepath.Join(home, ".local", "state")
 	}
-	return filepath.Join(dir, "prep", "projects.json"), nil
+	return filepath.Join(dir, "prep"), nil
+}
+
+// Path returns the registry location.
+func Path() (string, error) {
+	dir, err := StateDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "projects.json"), nil
 }
 
 // Touch records root as used at at.
