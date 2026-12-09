@@ -1,0 +1,1 @@
+Run: `go test -race -run TestEvalRunDoctorAndJudgeCheck ./internal/cli` with HOME, XDG_STATE_HOME and XDG_CONFIG_HOME in temp dirs. Race stack points at internal/cli/cli_test.go ~50-56 (test helper) and internal/cli/eval_test.go ~151.

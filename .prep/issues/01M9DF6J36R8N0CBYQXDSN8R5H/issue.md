@@ -7,13 +7,6 @@ tags:
 
 ## Requirement
 
-`just install` stalls with no output for a long time after "installed ..." while `prep setup --refresh` refreshes the Claude Code and Codex integrations; its output appears only at the end (user, 2026-12-09). Either the refresh is made fast or it shows progress as it goes, so the user can see it is not stuck.
+`just install` runs silently for a long time after "installed ..." while `prep setup --refresh` refreshes the Claude Code and Codex integrations; its output appears only at the end (user, 2026-12-09). Measured: about 5 s in the dev path, no network, about seven serial harness CLI calls of about 0.5 s each, with Install repeating the plugin list calls Installed already made. setup --refresh shows progress as it goes, so the user can see it is working, and drops the duplicate list calls.
 
 ## Open questions
-
-- Which step of setup --refresh takes the time (plugin install commands of the harness CLIs, network)? Measure before choosing faster versus progress output.
-
-## Context
-
-justfile install recipe lines 23-29; internal/setup.
-Related observation, same session: a running prep serve daemon was found stopped (graceful, serve.json removed, nothing in serve.log) before just install's `serve restart --if-running` step ran; neither the test suite nor the restart step reproduced it. Cause unknown.

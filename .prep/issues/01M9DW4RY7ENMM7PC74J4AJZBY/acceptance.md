@@ -1,0 +1,4 @@
+- [ ] The overview is a table with one row per project: name, in-progress count with up to two titles, ready count, a segmented done/active/open bar, last activity; sorted by last activity; tested
+- [ ] An 'Active now' section lists every in-progress issue across projects as rows with the project name; empty state 'Nothing in progress. N ready.'; tested
+- [ ] The header bar carries the crumbs, an Issues/Knowledge switch on project pages and a live indicator slot; the separate crumb line and path line are gone (path in a title); tested
+- [ ] Gallery shows the project table row, the segmented bar and the header; after-screenshots in /Users/andre/coding/tooling/prep/.prep/local/design/serve-ux2/after/

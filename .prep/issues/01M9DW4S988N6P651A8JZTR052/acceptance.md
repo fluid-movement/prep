@@ -1,0 +1,4 @@
+- [ ] Keyboard: j/k and arrows move a visible selection over rows (aria-current), Enter opens, / focuses the filter, c copies the selected ID, g p / g i / g k navigate, ? opens a help <dialog>; keys are ignored while typing in inputs; tested on the JS source and markup
+- [ ] prep-live: JSON.parse and morph failures show the disconnected state and reload at most once (sessionStorage guard); relative times tick every 60 s; morphs keep formatted <time> and copy feedback; pageshow re-runs the visibility handling
+- [ ] Live affordances: a header live dot (live, reconnecting) and a 2 s background fade on changed rows; copy feedback goes through one polite live region; copy buttons are labelled 'Copy ID of <title>'
+- [ ] Knowledge rows and project cards carry stable ids (k-<hash>, p-<key>)

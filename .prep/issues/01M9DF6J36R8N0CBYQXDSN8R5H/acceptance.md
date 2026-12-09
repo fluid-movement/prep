@@ -1,0 +1,3 @@
+- [x] prep setup --refresh prints a line for each harness before it starts working on it (e.g. 'claude-code: refreshing...'), so just install never runs silently for more than one harness step; text output only, --json output unchanged; tested
+- [x] Install reuses the plugin and marketplace listings that Installed already read instead of calling the harness CLIs' list commands again; a test with a fake harness CLI counts the list calls per harness and fails if any listing runs twice
+- [x] Existing setup tests pass; tests never run a real harness CLI or touch the real HOME/XDG dirs

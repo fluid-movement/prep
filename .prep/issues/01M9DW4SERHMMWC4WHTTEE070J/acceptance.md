@@ -1,0 +1,4 @@
+- [ ] No component CSS uses --p-* or --state-* (tone roles instead); font weights, line heights, fixed widths and strokes are tokens; unused tokens are removed; a test enforces the first rule
+- [ ] A test fails when a CSS class or data-c selector has no template emitting it (dead CSS) and when a template emits a data-c without a gallery cell for each variant Go lists
+- [ ] A test renders every route and checks one h1, no skipped heading levels, no h1 inside prose, one main landmark and labelled navs
+- [ ] A test fails when a custom element file in static/js is not imported by prep.js

@@ -67,3 +67,6 @@
 * [Frame width is the same on every page](/findings/01M9DT9NWN88BC6Y79RJPV8M3W.md) - In the screenshots every page, including the knowledge list that used to collapse to about 310px, has its content starting at x=222 and ending at x=2338 at 2560 wide (2160px frame with gutters).
 * [The not-found page shows "disconnected" in the screenshot](/findings/01M9DT9NWRHBK94XCPPKPRA6QR.md) - notfound-2560.png shows the red "disconnected" banner.
 * [Zen headless screenshots](/findings/01M9DTGPBFFAC4PN21WK4T6C6Q.md) - Zen's `--screenshot` works with `--headless --no-remote --profile <tmpdir>`.
+* [Relative issue links from issue text](/findings/01M9DVS8F7GNHHR0GNQD24XRBB.md) - Issue text is rendered with `from` set to "/".
+* [Listing cost per harness before the change](/findings/01M9DW120BGN9Q4E42ARH8AESF.md) - Claude Code listed plugins twice per pass, Codex three times.
+* [Existing Claude Code test asserted a call index](/findings/01M9DW120FDQD7DBMHMAJC9NEZ.md) - TestInstallUpdateRemove checked `f.calls[2]` for the marketplace remove; with the duplicate listing gone it is `f.calls[1]`.

@@ -1,0 +1,2 @@
+- [x] Links to an issue's files or folder in any of the forms .prep/issues/<id>/..., relative ../issues/<id>/... and bundle-relative /issues/<id>/... resolve to /p/<key>/i/<id>; one test per form
+- [x] An issue link to an unknown ID still renders as a link to the issue route, which shows not-found; existing link tests pass

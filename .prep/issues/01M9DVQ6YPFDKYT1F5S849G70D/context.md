@@ -1,0 +1,1 @@
+Code: `internal/serve/markdown.go` (links.resolve; knowledge-bundle links use okf's resolution rule), `internal/serve/knowledge.go`. Issue pages are /p/<key>/i/<id>. Keep: external links rel=noopener, unsafe schemes as plain text, existing markdown tests.
