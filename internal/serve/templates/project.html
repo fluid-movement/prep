@@ -13,8 +13,9 @@
 </div>
 {{if .FilterErr}}{{template "c-alert" (note .FilterErr "error")}}{{end}}
 <p class="count-line">{{.Shown}} shown, {{.Count}} in the view</p>
-<ol class="rows">
+{{template "glyph-sprite"}}
+{{if .Tree}}<ol class="rows">
 {{range .Rows}}{{template "c-row" .}}{{end}}
-</ol>
+</ol>{{else}}{{range .Groups}}{{template "c-group" .}}{{end}}{{end}}
 {{end}}
 {{end}}

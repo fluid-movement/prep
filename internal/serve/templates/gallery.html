@@ -3,6 +3,7 @@
 
 {{define "content"}}
 {{$g := .}}
+{{template "glyph-sprite"}}
 {{range .Themes}}
 <section class="gallery-theme" data-theme="{{.Name}}">
 <h2>{{.Name}} theme</h2>
@@ -71,6 +72,12 @@
 
 <h3>entry</h3>
 <ol class="rows">{{range .Entries}}{{template "c-row" .}}{{end}}</ol>
+
+<h3>glyph (the state glyphs, blocked and the priority glyphs; medium has none)</h3>
+<p class="gallery-line">{{range $g.Glyphs}}{{template "c-glyph" .}} {{end}}</p>
+
+<h3>group (header with glyph, name and count; the resolved groups collapse)</h3>
+{{range .Groups}}{{template "c-group" .}}{{end}}
 
 <h3>card</h3>
 <div class="cards">{{range $g.Cards}}{{template "c-card" .}}{{end}}</div>

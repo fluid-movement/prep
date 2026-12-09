@@ -1,8 +1,9 @@
 {{/* The one row of every list: an issue (with ID and copy action) or a
 knowledge entry (with a description and no ID). The title leads; the rest
 is quiet. */}}
-{{define "c-row"}}<li class="row"{{with .DomID}} id="{{.}}"{{end}} data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}"{{with .Preview}} data-preview="{{.}}"{{end}}>
+{{define "c-row"}}<li class="row"{{with .DomID}} id="{{.}}"{{end}} data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}"{{if .Board}} data-board="true"{{end}}{{with .Preview}} data-preview="{{.}}"{{end}}>
 <div class="row-main">
+{{if .Board}}{{template "c-glyph" .StateGlyph}}{{end}}
 <a class="row-title" href="{{.Href}}">{{.Title}}</a>
 {{range .Tags}}{{template "c-tag" .}}{{end}}
 {{with .Note}}{{template "c-note" .}}{{end}}
@@ -10,10 +11,18 @@ is quiet. */}}
 </div>
 <div class="row-side">
 {{with .Label}}<span class="row-label">{{.}}</span>{{end}}
-{{with .State.Text}}{{template "c-badge" $.State}}{{end}}
+{{if .Board}}{{template "c-badge" .Kind}}
+{{with .PriorityGlyph}}{{template "c-glyph" .}}{{end}}
+{{if not .Age.IsZero}}{{template "c-time" .Age}}{{end}}
+{{template "row-id" .}}{{else}}{{with .State.Text}}{{template "c-badge" $.State}}{{end}}
 {{template "c-badge" .Kind}}
 {{with .Priority}}{{template "c-badge" .}}{{end}}
-{{with .ID}}{{template "c-copy" .}}{{end}}
+{{with .ID}}{{template "c-copy" .}}{{end}}{{end}}
 </div>
 {{with .Description}}<p class="row-description">{{.}}</p>{{end}}
 </li>{{end}}
+
+
+{{/* A board row's ID: the last six characters show, the full ID is in the
+title and is what the copy action copies (the hidden head is still text). */}}
+{{define "row-id"}}<prep-copy data-c="copy"><code class="id" title="{{.ID}}"><span class="id-head">{{.IDHead}}</span>{{.IDTail}}</code><button type="button" class="copy-button" aria-label="Copy ID" title="Copy ID"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg></button><span class="copy-status" role="status"></span></prep-copy>{{end}}

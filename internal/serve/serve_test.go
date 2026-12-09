@@ -246,11 +246,11 @@ func TestIssueListMatchesView(t *testing.T) {
 		name, path string
 		q          view.Query
 	}{
-		{"default view as a tree", base, view.Query{Tree: true}},
-		{"flat", base + "?flat=1", view.Query{}},
-		{"second view", base + "?view=Parents", view.Query{Flags: "--text parent", Tree: true}},
-		{"view plus filter", base + "?view=Parents&q=alpha", view.Query{Flags: "--text parent", Filter: "alpha", Tree: true}},
-		{"filter alone", base + "?q=lone", view.Query{Filter: "lone", Tree: true}},
+		{"default view grouped", base, view.Query{}},
+		{"tree", base + "?tree=1", view.Query{Tree: true}},
+		{"second view", base + "?view=Parents&tree=1", view.Query{Flags: "--text parent", Tree: true}},
+		{"view plus filter", base + "?view=Parents&q=alpha&tree=1", view.Query{Flags: "--text parent", Filter: "alpha", Tree: true}},
+		{"filter alone", base + "?q=lone&tree=1", view.Query{Filter: "lone", Tree: true}},
 	}
 	for _, c := range cases {
 		got := listedIDs(get(h, c.path).Body.String())
@@ -472,7 +472,7 @@ func TestPagesHaveNoInlineStylesOrScriptAndSendCSP(t *testing.T) {
 		projects.Project{Root: root, ID: fixtureID, Name: "fixture"},
 		projects.Project{Root: "/does/not/exist", ID: "01M4CCCCCCCCCCCCCCCCCCCCCC", Name: "gone"},
 	)
-	for _, p := range []string{"/", "/p/" + fixtureID + "/", "/p/" + fixtureID + "/?flat=1&q=zzz", "/p/" + fixtureID + "/i/" + ids["parent"], "/p/nope/", "/_prep/gallery", "/nowhere"} {
+	for _, p := range []string{"/", "/p/" + fixtureID + "/", "/p/" + fixtureID + "/?q=zzz", "/p/" + fixtureID + "/?tree=1", "/p/" + fixtureID + "/i/" + ids["parent"], "/p/nope/", "/_prep/gallery", "/nowhere"} {
 		w := get(h, p)
 		body := w.Body.String()
 		if inlineStyle.MatchString(body) {
@@ -533,12 +533,12 @@ func TestGalleryShowsEveryComponentInBothThemes(t *testing.T) {
 
 func TestEveryIssueRowAndDetailHaveACopyElement(t *testing.T) {
 	h, ids := fixtureServer(t)
-	list := get(h, "/p/"+fixtureID+"/?flat=1").Body.String()
+	list := get(h, "/p/"+fixtureID+"/").Body.String()
 	if got, rows := strings.Count(list, "<prep-copy"), len(listedIDs(list)); got != rows || rows == 0 {
 		t.Errorf("%d copy elements for %d rows", got, rows)
 	}
 	for _, id := range ids {
-		if !strings.Contains(list, "<code class=\"id\">"+id+"</code>") {
+		if !strings.Contains(list, `<code class="id" title="`+id+`"><span class="id-head">`+id[:len(id)-shortIDLen]+`</span>`+id[len(id)-shortIDLen:]+`</code>`) {
 			t.Errorf("row of %s does not carry its own ID to copy", id)
 		}
 	}
@@ -721,7 +721,7 @@ func TestOnlyTheFrameSetsThePageWidth(t *testing.T) {
 
 func TestRowsHaveNoPermanentCopyButtonAndShareOneRowShape(t *testing.T) {
 	h, _ := fixtureServer(t)
-	list := get(h, "/p/"+fixtureID+"/?flat=1").Body.String()
+	list := get(h, "/p/"+fixtureID+"/").Body.String()
 	if strings.Contains(list, ">Copy ID<") {
 		t.Error("a row shows a visible Copy ID button")
 	}
@@ -741,7 +741,7 @@ func TestRowsHaveNoPermanentCopyButtonAndShareOneRowShape(t *testing.T) {
 	}
 	kh, _, _ := knowledgeServer(t)
 	k := get(kh, "/p/"+fixtureID+"/k/").Body.String()
-	list = get(kh, "/p/"+fixtureID+"/?flat=1").Body.String()
+	list = get(kh, "/p/"+fixtureID+"/").Body.String()
 	for name, body := range map[string]string{"issues": list, "knowledge": k} {
 		if !strings.Contains(body, `<li class="row"`) || !strings.Contains(body, `data-c="row"`) || strings.Contains(body, `data-c="entry"`) {
 			t.Errorf("the %s list does not render the shared row", name)

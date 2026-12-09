@@ -13,14 +13,18 @@ import (
 type projectPage struct {
 	Name, Root, Err string
 	// Failed is the error of the last load when the last good data is shown.
-	Failed       string
-	Tabs         []tab
-	View, Q      string
-	Flat         bool
+	Failed  string
+	Tabs    []tab
+	View, Q string
+	// Tree lays the issues out as a tree and turns grouping off; otherwise
+	// they are grouped by state.
+	Tree         bool
 	LayoutToggle tab
 	Count, Shown int
-	Rows         []rowData
-	FilterErr    string
+	// Groups holds the rows by state; Rows holds them as a tree. One is set.
+	Groups    []group
+	Rows      []rowData
+	FilterErr string
 }
 
 func (projectPage) crumbs() []crumb { return []crumb{{"Projects", "/"}} }
@@ -43,33 +47,39 @@ func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 			cur = v
 		}
 	}
-	data.View, data.Q, data.Flat = cur.Name, strings.TrimSpace(q.Get("q")), q.Get("flat") == "1"
-	href := func(view string, flat bool) string {
+	data.View, data.Q, data.Tree = cur.Name, strings.TrimSpace(q.Get("q")), q.Get("tree") == "1"
+	href := func(view string, tree bool) string {
 		v := url.Values{"view": {view}}
 		if data.Q != "" {
 			v.Set("q", data.Q)
 		}
-		if flat {
-			v.Set("flat", "1")
+		if tree {
+			v.Set("tree", "1")
 		}
 		return base + "?" + v.Encode()
 	}
 	for _, v := range views {
-		data.Tabs = append(data.Tabs, tab{Label: v.Name, Href: href(v.Name, data.Flat), Current: v.Name == cur.Name})
+		data.Tabs = append(data.Tabs, tab{Label: v.Name, Href: href(v.Name, data.Tree), Current: v.Name == cur.Name})
 	}
-	if data.Flat {
-		data.LayoutToggle = tab{Label: "Show as tree", Href: href(cur.Name, false)}
+	if data.Tree {
+		data.LayoutToggle = tab{Label: "Group by state", Href: href(cur.Name, false)}
 	} else {
-		data.LayoutToggle = tab{Label: "Show flat", Href: href(cur.Name, true)}
+		data.LayoutToggle = tab{Label: "Show as tree", Href: href(cur.Name, true)}
 	}
-	res, err := view.Rows(t, view.Query{Flags: cur.Flags, Filter: data.Q, Tree: !data.Flat})
+	res, err := view.Rows(t, view.Query{Flags: cur.Flags, Filter: data.Q, Tree: data.Tree})
 	data.Count = res.Count
 	if err != nil {
 		data.FilterErr = err.Error()
 	}
+	var rows []rowData
 	for _, row := range res.Rows {
-		data.Rows = append(data.Rows, rowFor(t, base, row.ID, row.Depth, row.Context))
+		rows = append(rows, boardRow(t, base, row.ID, row.Depth, row.Context))
 	}
-	data.Shown = len(data.Rows)
+	data.Shown = len(rows)
+	if data.Tree {
+		data.Rows = rows
+	} else {
+		data.Groups = groupRows(rows, "")
+	}
 	s.render(w, http.StatusOK, "project", e.Name, data)
 }

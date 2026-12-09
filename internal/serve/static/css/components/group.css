@@ -1,0 +1,27 @@
+.group {
+	margin-block-end: var(--space-3);
+	/* The header sticks below whatever the page keeps fixed at the top. */
+	& .group-head {
+		position: sticky;
+		inset-block-start: var(--group-sticky-top);
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin: 0;
+		padding-block: var(--space-2);
+		padding-inline: var(--space-2);
+		background: var(--page-bg);
+		border-block-end: 1px solid var(--border);
+		font-size: var(--text-md);
+		font-weight: 600;
+		color: var(--text);
+		list-style: none;
+	}
+	& .group-count { color: var(--text-muted); font-weight: 400; font-size: var(--text-sm); }
+	& .group-toggle { margin-inline-start: auto; font-weight: 400; font-size: var(--text-sm); color: var(--text-muted); }
+}
+/* A resolved group is a closed <details>: the summary is the header. */
+details.group > summary { cursor: pointer; }
+details.group > summary .group-toggle::before { content: "Show"; }
+details.group[open] > summary .group-toggle::before { content: "Hide"; }

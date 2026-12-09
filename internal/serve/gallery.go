@@ -12,6 +12,8 @@ type galleryTheme struct {
 	Name    string
 	Rows    []rowData
 	Entries []entryRow
+	// List block: the issue list's groups.
+	Groups []group
 }
 
 type galleryPage struct {
@@ -31,6 +33,8 @@ type galleryPage struct {
 	Alerts   []note
 	Time     time.Time
 	Prose    string
+	// List block: every glyph of the sprite.
+	Glyphs []glyph
 }
 
 // crumbs is the trail of the page frame; the gallery cell shows the same.
@@ -83,7 +87,39 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 			e.Href += th // distinct k-<hash> ids per theme
 			ents = append(ents, e)
 		}
-		g.Themes = append(g.Themes, galleryTheme{th, rows, ents})
+		g.Themes = append(g.Themes, galleryTheme{Name: th, Rows: rows, Entries: ents})
+	}
+	// List block: the glyphs and the board's rows and groups, per theme.
+	for _, st := range stateNames {
+		g.Glyphs = append(g.Glyphs, glyph{string(st), string(st)})
+	}
+	g.Glyphs = append(g.Glyphs, glyph{"blocked", "blocked"}, glyph{"priority-critical", "critical priority"}, glyph{"priority-high", "high priority"}, glyph{"priority-low", "low priority"})
+	board := func(r rowData, st string, age time.Duration) rowData {
+		r.Board, r.State = true, badge{st, st}
+		r.StateGlyph = glyph{st, st}
+		r.Age = time.Now().Add(-age)
+		r.IDHead, r.IDTail = r.ID[:len(r.ID)-shortIDLen], r.ID[len(r.ID)-shortIDLen:]
+		return r
+	}
+	for i, th := range []string{"light", "dark"} {
+		mk := func(id, title, st string, age time.Duration) rowData {
+			return board(sample(id+"-"+th, title, 0, false, st), st, age)
+		}
+		blocked := mk("01GALLERYBLOCKED00000000000", "A blocked issue", "open", 26*time.Hour)
+		blocked.StateGlyph = glyph{"blocked", "blocked"}
+		crit := mk("01GALLERYCRITICAL0000000000", "A critical issue", "in-progress", 5*time.Minute)
+		crit.PriorityGlyph = &glyph{"priority-critical", "critical priority"}
+		crit.Progress = &progress{1, 3}
+		low := mk("01GALLERYLOW0000000000000", "A low priority issue", "ready", 3*24*time.Hour)
+		low.PriorityGlyph = &glyph{"priority-low", "low priority"}
+		high := mk("01GALLERYHIGHBOARD00000000", "A high priority issue", "defined", 40*24*time.Hour)
+		high.PriorityGlyph = &glyph{"priority-high", "high priority"}
+		open := mk("01GALLERYOPENBOARD00000000", "An open issue", "open", 9*time.Hour)
+		doneRow := mk("01GALLERYDONEBOARD00000000", "A done issue", "done", 400*time.Hour)
+		dropped := mk("01GALLERYDROPPED000000000", "A dropped issue", "dropped", 900*time.Hour)
+		grouped := groupRows([]rowData{crit, low, high, open, blocked, doneRow, dropped}, "-"+th)
+		grouped[len(grouped)-2].Collapsed = false // one resolved group shown open
+		g.Themes[i].Groups = grouped
 	}
 	g.Tabs = []tab{{"All", "#", true}, {"Actionable", "#", false}}
 	g.Cards = []card{

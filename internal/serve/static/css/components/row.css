@@ -46,6 +46,11 @@ copy action sit on the right. One line on a wide row. */
 	@media (hover: none) {
 		& prep-copy .copy-button { opacity: 1; }
 	}
+	/* A board row: the short ID is quiet and mono; the head of the ID stays
+	   in the text (it is copied) but out of sight. */
+	& .id { font-family: var(--font-mono); }
+	& .id-head { display: none; }
+	& time { white-space: nowrap; }
 	/* A narrow row drops the kind to stay on few lines. */
 	@container (inline-size < 36rem) {
 		& .row-side .badge[data-tone="kind"] { display: none; }

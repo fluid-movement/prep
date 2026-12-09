@@ -1,6 +1,6 @@
 {{define "c-filter"}}<form class="filter" data-c="filter" method="get">
 <input type="hidden" name="view" value="{{.View}}">
-{{if .Flat}}<input type="hidden" name="flat" value="1">{{end}}
+{{if .Tree}}<input type="hidden" name="tree" value="1">{{end}}
 <input class="filter-input" type="search" name="q" value="{{.Q}}" placeholder="Filter: words or flags such as --state open" aria-label="Filter">
 <button type="submit">Filter</button>
 </form>{{end}}

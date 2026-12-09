@@ -1,0 +1,14 @@
+{{/* The issues of one state under a header (glyph, name, count) that sticks
+while the group scrolls. A resolved group is a native <details>, closed,
+that opens without script. */}}
+{{define "c-group"}}{{if .Collapsed}}<details class="group" id="{{.ID}}" data-c="group" data-state="{{.State}}">
+<summary class="group-head">{{template "c-glyph" .Glyph}}<span class="group-name">{{.Name}}</span><span class="group-count">{{.Count}}</span><span class="group-toggle"></span></summary>
+<ol class="rows">
+{{range .Rows}}{{template "c-row" .}}{{end}}
+</ol>
+</details>{{else}}<section class="group" id="{{.ID}}" data-c="group" data-state="{{.State}}">
+<h2 class="group-head">{{template "c-glyph" .Glyph}}<span class="group-name">{{.Name}}</span><span class="group-count">{{.Count}}</span></h2>
+<ol class="rows">
+{{range .Rows}}{{template "c-row" .}}{{end}}
+</ol>
+</section>{{end}}{{end}}

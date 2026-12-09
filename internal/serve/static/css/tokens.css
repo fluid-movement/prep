@@ -60,3 +60,9 @@
 /* The gallery shows both themes side by side by forcing the scheme. */
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
+
+/* List: group headers, glyphs and rows (the board). */
+:root {
+	--glyph-size: 0.875rem;
+	--group-sticky-top: 0px;  /* a header above the list sets where group headers stick */
+}

@@ -1,0 +1,17 @@
+{{/* An icon from the inline sprite below: a state, blocked, or a priority.
+The sprite is part of the page (glyph-sprite), once; the icons colour
+themselves from data-glyph in glyph.css. */}}
+{{define "c-glyph"}}<svg class="glyph" data-c="glyph" data-glyph="{{.Name}}" role="img" aria-label="{{.Label}}" viewBox="0 0 16 16" width="14" height="14"><use href="#g-{{.Name}}"/></svg>{{end}}
+
+{{define "glyph-sprite"}}<svg class="glyph-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<symbol id="g-open" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="g-defined" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".35"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="g-ready" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1.6 2.2"/></symbol>
+<symbol id="g-in-progress" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5a3.5 3.5 0 0 1 0 7z" fill="currentColor"/></symbol>
+<symbol id="g-done" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="currentColor"/><path class="g-cut" d="M5.2 8.2l2 2 3.6-4" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-dropped" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".5"/><path d="M5.5 8h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="g-blocked" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.1 11.9l7.8-7.8" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="g-priority-critical" viewBox="0 0 16 16"><rect x="2" y="9" width="3" height="5" rx=".6" fill="currentColor"/><rect x="6.5" y="6" width="3" height="8" rx=".6" fill="currentColor"/><rect x="11" y="2" width="3" height="12" rx=".6" fill="currentColor"/></symbol>
+<symbol id="g-priority-high" viewBox="0 0 16 16"><rect x="2" y="9" width="3" height="5" rx=".6" fill="currentColor"/><rect x="6.5" y="6" width="3" height="8" rx=".6" fill="currentColor"/><rect x="11" y="2" width="3" height="12" rx=".6" fill="currentColor" fill-opacity=".3"/></symbol>
+<symbol id="g-priority-low" viewBox="0 0 16 16"><rect x="2" y="9" width="3" height="5" rx=".6" fill="currentColor"/><rect x="6.5" y="6" width="3" height="8" rx=".6" fill="currentColor" fill-opacity=".3"/><rect x="11" y="2" width="3" height="12" rx=".6" fill="currentColor" fill-opacity=".3"/></symbol>
+</defs></svg>{{end}}
