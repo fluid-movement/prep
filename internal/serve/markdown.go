@@ -156,6 +156,12 @@ func (l links) resolve(dest string) (href string, ext, ok bool) {
 		return "", false, false // a scheme-relative URL, //host/...
 	}
 	p := u.Path
+	if id, inIssues := l.issueRef(p); inIssues {
+		if id == "" {
+			return "", false, false // under issues/ but not an issue ID
+		}
+		return l.base + "i/" + url.PathEscape(id), false, true
+	}
 	switch {
 	case domain.ValidID(p):
 		return l.base + "i/" + url.PathEscape(p), false, true
@@ -163,4 +169,24 @@ func (l links) resolve(dest string) (href string, ext, ok bool) {
 		return entryHref(l.base, okf.ResolveLink(l.from, p)), false, true
 	}
 	return "", false, false
+}
+
+// issueRef says whether a link path is in the issues folder: the repository
+// form .prep/issues/<id>/..., or a bundle path /issues/<id>/... (a relative
+// path is resolved from the text as okf resolves it). It returns the issue ID
+// when the path names one, and "" when it is under issues/ without a valid ID.
+func (l links) issueRef(p string) (id string, inIssues bool) {
+	bp := okf.ResolveLink(l.from, p)
+	if rest, ok := strings.CutPrefix(p, ".prep/"); ok {
+		bp = "/" + rest
+	}
+	rest, ok := strings.CutPrefix(bp, "/issues/")
+	if !ok {
+		return "", false
+	}
+	seg, _, _ := strings.Cut(rest, "/")
+	if domain.ValidID(seg) {
+		return seg, true
+	}
+	return "", true
 }

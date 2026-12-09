@@ -33,6 +33,49 @@ func TestLinkIssueIDGoesToTheIssuePage(t *testing.T) {
 	}
 }
 
+func TestLinkRepositoryIssuePathGoesToTheIssuePage(t *testing.T) {
+	const id = "01M4AAAAAAAAAAAAAAAAAAAAAA"
+	for _, dest := range []string{".prep/issues/" + id + "/issue.md", ".prep/issues/" + id + "/"} {
+		got := linkHTML(t, dest, "/")
+		if want := `<a href="/p/key/i/` + id + `">text</a>`; !strings.Contains(got, want) {
+			t.Fatalf("%s: got %s, want %s", dest, got, want)
+		}
+	}
+}
+
+func TestLinkRelativeIssuePathGoesToTheIssuePage(t *testing.T) {
+	const id = "01M4AAAAAAAAAAAAAAAAAAAAAA"
+	got := linkHTML(t, "../issues/"+id+"/", "/decisions/01M5AAAAAAAAAAAAAAAAAAAAAA.md")
+	if want := `<a href="/p/key/i/` + id + `">text</a>`; !strings.Contains(got, want) {
+		t.Fatalf("got %s, want %s", got, want)
+	}
+}
+
+func TestLinkBundleIssuePathGoesToTheIssuePage(t *testing.T) {
+	const id = "01M4AAAAAAAAAAAAAAAAAAAAAA"
+	got := linkHTML(t, "/issues/"+id+"/context.md", "/decisions/01M5AAAAAAAAAAAAAAAAAAAAAA.md")
+	if want := `<a href="/p/key/i/` + id + `">text</a>`; !strings.Contains(got, want) {
+		t.Fatalf("got %s, want %s", got, want)
+	}
+}
+
+func TestLinkIssuePathToUnknownIDStillGoesToTheIssueRoute(t *testing.T) {
+	const id = "01M9AAAAAAAAAAAAAAAAAAAAAA"
+	got := linkHTML(t, ".prep/issues/"+id+"/issue.md", "/")
+	if want := `<a href="/p/key/i/` + id + `">text</a>`; !strings.Contains(got, want) {
+		t.Fatalf("got %s, want %s", got, want)
+	}
+}
+
+func TestLinkIssuesFolderWithoutValidIDIsPlainText(t *testing.T) {
+	for _, dest := range []string{".prep/issues/notanid/issue.md", "/issues/x.md"} {
+		got := linkHTML(t, dest, "/")
+		if strings.Contains(got, "<a ") || !strings.Contains(got, "text") {
+			t.Fatalf("%s: got %s, want the text without a link", dest, got)
+		}
+	}
+}
+
 func TestLinkHTTPAndHTTPSStayExternal(t *testing.T) {
 	for _, dest := range []string{"https://example.com/a?b=c", "http://example.com/"} {
 		got := linkHTML(t, dest, "/")
