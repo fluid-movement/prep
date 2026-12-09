@@ -8,6 +8,7 @@ used by the gallery, so it is a template of its own. */}}
 <nav class="crumbs" data-frame="crumbs" aria-label="Breadcrumb">{{template "c-crumbs" .Crumbs}}</nav>
 {{with .Switch}}{{template "c-switch" .}}{{end}}
 <span class="live-dot" data-live-dot aria-hidden="true"></span>
+<button type="button" class="keys-hint" data-keys-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
 </div></header>{{end}}
 
 {{define "layout"}}<!doctype html>

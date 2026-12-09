@@ -1,21 +1,20 @@
 // Pages carry absolute times as <time datetime="...">; the browser shows
-// them relative to now, with the absolute time as the tooltip.
-const units = [
-	["year", 365 * 24 * 3600],
-	["month", 30 * 24 * 3600],
-	["day", 24 * 3600],
-	["hour", 3600],
-	["minute", 60],
-];
-
-const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+// them short and relative to now ("now", "5m", "3h", "2d" under seven
+// days, then "Dec 9", or "Dec 9, 2025" in another year), with the absolute
+// time as the tooltip.
+const minute = 60;
+const hour = 3600;
+const day = 24 * hour;
 
 export function relativeText(then, now = Date.now()) {
-	const seconds = Math.round((then - now) / 1000);
-	for (const [unit, size] of units) {
-		if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
-	}
-	return relative.format(0, "second");
+	const seconds = Math.round(Math.abs(now - then) / 1000);
+	if (seconds < minute) return "now";
+	if (seconds < hour) return `${Math.floor(seconds / minute)}m`;
+	if (seconds < day) return `${Math.floor(seconds / hour)}h`;
+	if (seconds < 7 * day) return `${Math.floor(seconds / day)}d`;
+	const date = new Date(then);
+	const sameYear = date.getFullYear() === new Date(now).getFullYear();
+	return date.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function formatTimes(root) {

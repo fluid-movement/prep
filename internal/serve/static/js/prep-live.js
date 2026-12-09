@@ -13,6 +13,7 @@
 import { Idiomorph } from "./vendor/idiomorph.esm.js";
 import { formatTimes } from "./prep-time.js";
 import { labelCopies } from "./prep-copy.js";
+import { RowChanges, rowSelector, snapshot } from "./prep-rows.js";
 
 const retryMin = 1000;
 const retryMax = 15000;
@@ -37,9 +38,12 @@ export class PrepLive extends HTMLElement {
 	#retry = 0;
 	#delay = retryMin;
 	#ticker = 0;
-	#rows = null;
+	#rows;
 
 	connectedCallback() {
+		// The baseline for the first change: the page as rendered, before
+		// scripts rewrite times and labels.
+		this.#rows ??= new RowChanges(snapshot(this));
 		formatTimes(this);
 		labelCopies(this);
 		document.addEventListener("visibilitychange", this.#visibility);
@@ -146,20 +150,12 @@ export class PrepLive extends HTMLElement {
 		dot.title = state === "live" ? "Live" : "Reconnecting";
 	}
 
-	// Rows by id, as the server rendered them: the baseline for what changed.
-	static #snapshot(root) {
-		const rows = new Map();
-		for (const row of root.querySelectorAll('[data-c="row"][id]')) rows.set(row.id, row.outerHTML);
-		return rows;
-	}
-
 	#morph(html) {
 		const next = new DOMParser().parseFromString(html, "text/html");
 		const main = this.querySelector("main");
 		const incoming = next.querySelector("main");
 		if (!main || !incoming) throw new Error("no <main> in the view");
-		const before = this.#rows;
-		const after = PrepLive.#snapshot(incoming);
+		const changed = this.#rows.update(snapshot(incoming));
 		document.title = next.title;
 		Idiomorph.morph(main, incoming, {
 			morphStyle: "innerHTML",
@@ -177,23 +173,17 @@ export class PrepLive extends HTMLElement {
 				beforeAttributeUpdated: (name, node) => !(name === "open" && node.localName === "details"),
 			},
 		});
-		this.#rows = after;
 		formatTimes(main);
 		labelCopies(main);
-		if (before) this.#flash(main, before, after);
+		this.#flash(main, changed);
 		document.dispatchEvent(new CustomEvent("prep:morphed"));
 		return true;
 	}
 
-	#flash(main, before, after) {
-		const changed = [];
-		for (const [id, html] of after) {
-			if (before.get(id) === html) continue;
-			const row = main.querySelector(`[data-c="row"][id="${CSS.escape(id)}"]`);
-			if (row) changed.push(row);
-		}
-		for (const row of changed) row.dataset.changed = "";
-		if (changed.length) setTimeout(() => changed.forEach((row) => row.removeAttribute("data-changed")), changedFor);
+	#flash(main, ids) {
+		const rows = ids.map((id) => main.querySelector(`[id="${CSS.escape(id)}"]`)).filter((row) => row?.matches(rowSelector));
+		for (const row of rows) row.dataset.changed = "";
+		if (rows.length) setTimeout(() => rows.forEach((row) => row.removeAttribute("data-changed")), changedFor);
 	}
 }
 

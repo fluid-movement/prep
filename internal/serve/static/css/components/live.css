@@ -37,11 +37,13 @@
 	from { background: color-mix(in oklab, var(--accent) 28%, var(--page-bg)); }
 	to { background: transparent; }
 }
-[data-c="row"][data-changed] {
+[data-c="row"][data-changed],
+[data-c="entry"][data-changed] {
 	animation: row-changed 2s ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-	[data-c="row"][data-changed] { animation: none; background: color-mix(in oklab, var(--accent) 18%, var(--page-bg)); }
+	[data-c="row"][data-changed],
+	[data-c="entry"][data-changed] { animation: none; background: color-mix(in oklab, var(--accent) 18%, var(--page-bg)); }
 }
 
 /* Copy feedback: one polite live region, shown as a small toast while it
