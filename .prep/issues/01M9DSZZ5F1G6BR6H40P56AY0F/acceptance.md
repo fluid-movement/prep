@@ -1,0 +1,3 @@
+- [x] A test computes WCAG contrast for every text-colour token against each background token it is used on, in light and dark, and fails below 4.5:1 (3:1 for large or non-text UI); the mutation 'restore the old subtle value' fails it
+- [x] All text tokens pass that test; done state, IDs and tree context rows stay visually quieter than primary text
+- [x] The gallery shows every text token on its backgrounds in both themes

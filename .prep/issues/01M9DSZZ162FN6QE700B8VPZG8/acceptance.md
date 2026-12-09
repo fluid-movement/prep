@@ -1,0 +1,5 @@
+- [x] One token (--page-max) sets the page width; prep-live is display:block and the page frame has inline-size min(100%, var(--page-max)); no template or component sets its own page width (grep test over CSS and templates)
+- [x] A test renders every route and asserts each page uses the shared frame (layout template with header, breadcrumb and title block); the mutation 'remove the frame from the knowledge list' fails it
+- [x] Prose (issue sections, knowledge entries) is limited to a readable measure token of about 70-80ch while lists use the full frame width
+- [x] Screenshots at 1440 and 2560 wide of overview, issue list, issue, knowledge list, entry and not-found show the same frame width for every page; saved to .prep/local/design/serve-look/after/ and listed in the report
+- [x] The gallery shows the frame and the measure

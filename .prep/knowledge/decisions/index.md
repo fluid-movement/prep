@@ -426,3 +426,20 @@
 * [Parsed filter handed to view.Rows](/decisions/01M9DS5AW25ZZJD758CW0ZC1SD.md) - Added `Query.Match *domain.Filter`, used instead of the `Filter` text when set.
 * [Superseded knowledge entries stay behind current ones in the CLI list](/decisions/01M9DS5AW5Y6SDP0WPZ3TNG3J1.md) - The list is sorted with view.SortKnowledge, then stably partitioned so superseded entries come last.
 * [Text default view](/decisions/01M9DS5AW8EDXPSMRW5E84JC1Q.md) - `prep list` in text mode with no --view and no state filter uses view.DefaultView (first saved view, or All when none).
+* [Web UI copy-ID action: an icon on row hover and focus; the ID itself also copies](/decisions/01M9DT0J1PCRECCZQ1S108H7AP.md) - Rows show no permanent Copy ID button; a small copy icon appears on hover and keyboard focus, and clicking the ID copies it
+* [Web UI design direction: a dense, calm developer tool](/decisions/01M9DT1CTQEWQDA2E4GYM033EV.md) - prep serve's look follows Linear and the GitHub issue list: tight rows, strong type hierarchy, little chrome, good use of wide screens
+* [Quiet text is drawn from muted, not from the palette's subtle tone](/decisions/01M9DT7JHPF7Z8NSMTCY9ZDB1X.md) - The palette's subtle token is a decoration tone (2.38:1 light, 2.90:1 dark against the page).
+* [Done and dropped badges now draw in muted, the same tone as open](/decisions/01M9DT7JHTAYY4YWH8ZVNYFXPW.md) - Done and dropped used the subtle state token, which is now text-safe only as muted.
+* [Status tints are 6%, from one token](/decisions/01M9DT7JHXP3N29RGPJ3ARAP3F.md) - `--tint-strength: 6%` replaces the 16% badge tint and the 12% alert, notice and status tints.
+* [The contrast test reads the served stylesheet](/decisions/01M9DT7JJ0AF53MPVDMH9BV1NS.md) - The test parses the generated primitives, `--page-bg`, `--text-subtle`, the state tokens and `--tint-strength` from the stylesheet that `New` builds.
+* [The gallery gets a text token section per theme](/decisions/01M9DT7JJ3QCPDG5GJ82TYZER0.md) - Each theme shows seven text roles, each on the page, the raised surface, a row hover and a tint.
+* [The layout owns header, breadcrumb and title block](/decisions/01M9DT9NW36P3P7BXQ7RXMT2BA.md) - `layout.html` emits `<nav class="crumbs" data-frame="crumbs">` and `<header class="page-head" data-frame="head">` and calls three templates each page must define: `crumbs`, `head` (the h1 and facts) and `content`.
+* [One `.frame` class for header, banners and page](/decisions/01M9DT9NW6SWE787XSGZVTEFPH.md) - `.frame` is `inline-size: min(100%, var(--page-max))`, `margin-inline: auto`, `padding-inline: var(--page-gutter)`.
+* [Tokens: `--page-max: 144rem`, `--page-gutter: space-6`, `--measure: 75ch`](/decisions/01M9DT9NW9RGRA5K10SBQKA2S2.md) - I kept 144rem.
+* [The measure applies to `.prose` and `.section`](/decisions/01M9DT9NWCHB9504ZR7Z03NMZ5.md) - Rule `.prose, .section { max-inline-size: var(--measure) }` in base.css, not in components.css.
+* [Gallery shows the frame and the measure](/decisions/01M9DT9NWF8MEDNPE104RAZ225.md) - A `frame-ruler` (`data-c="frame"`) fills the frame, and a prose paragraph (`data-c="measure"`, text from `galleryPage.Prose`) shows the measure.
+* [The width tests](/decisions/01M9DT9NWJ5VJF2Q9XTK3C5K8K.md) - TestEveryPageUsesTheSharedFrame renders overview, project, issue, knowledge list, entry, not-found (two routes) and the gallery.
+* [One row template for issues and entries](/decisions/01M9DTGPB3N8AAP0ZAZMHXW5NV.md) - `c-entry` is removed.
+* [Copy action](/decisions/01M9DTGPB6R0SBJF5P47S5F9WJ.md) - The button is an inline-SVG icon (aria-label "Copy ID"), hidden by opacity (not display) so it stays focusable and appears on `:hover` and `:focus-within`; `@media (hover: none)` shows it always.
+* [Gallery hover state](/decisions/01M9DTGPB95KF6MMKBAHYFFPBX.md) - A `data-preview="hover"` attribute (rowData.Preview) forces the hover/focus look so the gallery can show it statically.
+* [Static pages](/decisions/01M9DTGPBCK59F3NV56F4WPAGA.md) - `page.Static` (true for notfound and gallery) renders `<prep-live ...

@@ -1,0 +1,5 @@
+- [x] Issue rows: the title is the most prominent element; ID, state badge and metadata are subdued; rows are dense (one line on wide screens) and tree depth stays visible
+- [x] No permanent Copy ID button: a copy icon appears on row hover and on keyboard focus within the row; clicking the ID also copies; the clipboard-rejected fallback still works; tested on the rendered markup and the custom element's behaviour
+- [x] Knowledge-entry rows use the same row component as issue rows; a test asserts both lists render the shared row markup
+- [x] Row ids stay equal to the issue ID (live morph matching); existing live tests pass
+- [x] Gallery shows the row states (normal, hover/focus, done, context row) in both themes; after-screenshots saved to .prep/local/design/serve-look/after/

@@ -61,3 +61,9 @@
 * [Running daemon left alone](/findings/01M9DEDN3FHJ8JBNP29CH1X9HB.md) - pgrep shows a real daemon `/Users/andre/.local/bin/prep serve run --port 9239` running before and after my work.
 * [Mutation check](/findings/01M9DS5AWB9K3P0AVMJX5RETR7.md) - Changing the intersection in view.Rows to a union made TestListViewAndFiltersIntersect and TestListTextDefaultIsTheFirstView fail.
 * [Tests that relied on the old order or default](/findings/01M9DS5AWEMZE21QWS640E2893.md) - TestListHidesResolvedByDefault was replaced by TestListTextDefaultIsTheFirstView.
+* [Mutation: restoring the old subtle value fails the test](/findings/01M9DT7JJ6H9ANDEEVJJM4D4EJ.md) - Setting `--text-subtle: var(--p-subtle)` in tokens.css makes TestTextTokensMeetContrastOnTheirBackgrounds fail (light 2.16:1 on raised, dark 2.90:1 on page) and TestTextTokensAreNotDecorationTones fail too.
+* [Test results](/findings/01M9DT7JJ989TF258HXRJ8BDDX.md) - `go vet ./internal/serve/` clean, `gofmt -l internal/serve` empty, `go test ./internal/serve/` passes with temp HOME and XDG dirs.
+* [Border colour is not text and was not changed](/findings/01M9DT7JJCF8ET9NW7AQECAPDJ.md) - `--border` is still a 45% mix of `--p-subtle` over the page (about 1.5:1).
+* [Frame width is the same on every page](/findings/01M9DT9NWN88BC6Y79RJPV8M3W.md) - In the screenshots every page, including the knowledge list that used to collapse to about 310px, has its content starting at x=222 and ending at x=2338 at 2560 wide (2160px frame with gutters).
+* [The not-found page shows "disconnected" in the screenshot](/findings/01M9DT9NWRHBK94XCPPKPRA6QR.md) - notfound-2560.png shows the red "disconnected" banner.
+* [Zen headless screenshots](/findings/01M9DTGPBFFAC4PN21WK4T6C6Q.md) - Zen's `--screenshot` works with `--headless --no-remote --profile <tmpdir>`.
