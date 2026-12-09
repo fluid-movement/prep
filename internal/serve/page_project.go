@@ -27,7 +27,7 @@ type projectPage struct {
 	FilterErr string
 }
 
-func (projectPage) crumbs() []crumb { return []crumb{{"Projects", "/"}} }
+func (p projectPage) crumbs() []crumb { return []crumb{{"Projects", "/"}, {p.Name, ""}} }
 
 func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 	e, t, loadErr, ok := s.lookup(w, r.PathValue("key"))

@@ -1,4 +1,4 @@
-- [ ] Issue and entry pages render two columns above a container breakpoint (content at --measure, sticky rail about 18rem with state, kind, priority, tags, ID with copy, claim, parent with progress, children, linked knowledge or referenced-by) and one column below; tested on markup
-- [ ] Acceptance renders as a checklist with n/m in its header; section headings are not duplicated; history is a timeline with relative times showing the newest 5 and the rest in <details>; tested
-- [ ] The knowledge list renders one line per entry (kind glyph, title, tags, age) with the description muted on a second line; inline code in descriptions renders as <code>; tested
-- [ ] Gallery shows rail, checklist, timeline and the entry row; after-screenshots in /Users/andre/coding/tooling/prep/.prep/local/design/serve-ux2/after/
+- [x] Issue and entry pages render two columns above a container breakpoint (content at --measure, sticky rail about 18rem with state, kind, priority, tags, ID with copy, claim, parent with progress, children, linked knowledge or referenced-by) and one column below; tested on markup
+- [x] Acceptance renders as a checklist with n/m in its header; section headings are not duplicated; history is a timeline with relative times showing the newest 5 and the rest in <details>; tested
+- [x] The knowledge list renders one line per entry (kind glyph, title, tags, age) with the description muted on a second line; inline code in descriptions renders as <code>; tested
+- [x] Gallery shows rail, checklist, timeline and the entry row; after-screenshots in /Users/andre/coding/tooling/prep/.prep/local/design/serve-ux2/after/

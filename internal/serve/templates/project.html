@@ -1,5 +1,4 @@
-{{define "head"}}<h1>{{.Name}}</h1>
-<p class="subtle">{{.Root}}</p>{{end}}
+{{define "head"}}<h1 title="{{.Root}}">{{.Name}}</h1>{{end}}
 
 {{define "content"}}
 {{if .Err}}

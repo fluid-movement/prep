@@ -1,5 +1,5 @@
-- [ ] Each component is templates/c/<name>.html defining c-<name> and css/components/<name>.css; layout classes live in css/layout/; assets.go concatenates each layer's files in sorted order; gallery CSS is served only to the gallery page
-- [ ] View models live per page (page_<name>.go) with component inputs in components.go; 'project unavailable' handling is one path in lookup; the page registry carries the Static flag
-- [ ] Crumbs are []crumb built in Go and rendered as an <ol> with aria-current=page on the last item
-- [ ] A failed card (last good data with a load error) has no error border; only a card without data does; tested
-- [ ] Apart from crumbs markup and the failed-card fix, every route renders the same visible content as before (existing tests pass unchanged except for crumb markup assertions)
+- [x] Each component is templates/c/<name>.html defining c-<name> and css/components/<name>.css; layout classes live in css/layout/; assets.go concatenates each layer's files in sorted order; gallery CSS is served only to the gallery page
+- [x] View models live per page (page_<name>.go) with component inputs in components.go; 'project unavailable' handling is one path in lookup; the page registry carries the Static flag
+- [x] Crumbs are []crumb built in Go and rendered as an <ol> with aria-current=page on the last item
+- [x] A failed card (last good data with a load error) has no error border; only a card without data does; tested
+- [x] Apart from crumbs markup and the failed-card fix, every route renders the same visible content as before (existing tests pass unchanged except for crumb markup assertions)

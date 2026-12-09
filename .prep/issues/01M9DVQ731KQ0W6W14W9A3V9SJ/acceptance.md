@@ -1,2 +1,2 @@
-- [ ] go test -race ./internal/cli passes (run three times)
-- [ ] The report names the racing accesses and why the fix removes the race
+- [x] go test -race ./internal/cli passes (run three times)
+- [x] The report names the racing accesses and why the fix removes the race

@@ -1,4 +1,4 @@
-- [ ] Issues are grouped by state in lifecycle order with a header per group (glyph, name, count) that sticks while scrolling; done and dropped groups are collapsed <details> that open without JS; tested on the rendered list
-- [ ] Each row shows a state glyph (inline SVG sprite, one symbol per state plus blocked), a priority glyph only when the priority is not medium, a short ID (last 6 characters, full ID in title and copied) and the relative age of last activity; tested
-- [ ] Tree mode keeps grouping off, keeps depth and shows done/total progress on parents
-- [ ] Gallery shows every glyph and the group header in both themes; after-screenshots light and dark of the prep project list in /Users/andre/coding/tooling/prep/.prep/local/design/serve-ux2/after/
+- [x] Issues are grouped by state in lifecycle order with a header per group (glyph, name, count) that sticks while scrolling; done and dropped groups are collapsed <details> that open without JS; tested on the rendered list
+- [x] Each row shows a state glyph (inline SVG sprite, one symbol per state plus blocked), a priority glyph only when the priority is not medium, a short ID (last 6 characters, full ID in title and copied) and the relative age of last activity; tested
+- [x] Tree mode keeps grouping off, keeps depth and shows done/total progress on parents
+- [x] Gallery shows every glyph and the group header in both themes; after-screenshots light and dark of the prep project list in /Users/andre/coding/tooling/prep/.prep/local/design/serve-ux2/after/

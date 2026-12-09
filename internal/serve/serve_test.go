@@ -678,7 +678,7 @@ func TestEveryPageUsesTheSharedFrame(t *testing.T) {
 			t.Errorf("%s: the crumbs are not inside the site header", p)
 		}
 		head := body[strings.Index(body, `data-frame="head"`):]
-		if !strings.Contains(head[:strings.Index(head, "</header>")], "<h1>") {
+		if !strings.Contains(head[:strings.Index(head, "</header>")], "<h1") {
 			t.Errorf("%s: the title block has no h1", p)
 		}
 	}
