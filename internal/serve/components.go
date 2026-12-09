@@ -111,6 +111,46 @@ type badgeCount struct {
 	N     int
 }
 
+// headerBar is the site header: the crumbs and, on a project page, the
+// Issues / Knowledge switch.
+type headerBar struct {
+	Crumbs []crumb
+	Switch []tab
+}
+
+// projectRow is one project in the overview table. Err is a project that
+// cannot be read at all; Failed is the error of the last load when older
+// data is shown.
+type projectRow struct {
+	Name, Href, Root, Err, Failed string
+	Issues, InProgress, Ready     int
+	// Running are up to two of the project's in-progress issues; More counts
+	// the rest.
+	Running []titleLink
+	More    int
+	Bar     tableBar
+	// Last is the newest claim, resolution or ready sign-off; zero when the
+	// project has none.
+	Last time.Time
+}
+
+// titleLink is an issue's title and its page.
+type titleLink struct{ Text, Href string }
+
+// tableBar is a segmented bar of issue counts: each segment's X and W are in
+// issue units, so the SVG viewBox is the total and no widths are computed in
+// the browser.
+type tableBar struct {
+	Label string
+	Total int
+	Segs  []barSeg
+}
+
+type barSeg struct {
+	Tone string
+	X, W int
+}
+
 type section struct {
 	Title string
 	Body  template.HTML

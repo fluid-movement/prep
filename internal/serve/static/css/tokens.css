@@ -65,4 +65,10 @@
 :root {
 	--glyph-size: 0.875rem;
 	--group-sticky-top: 0px;  /* a header above the list sets where group headers stick */
+/* Overview and header (wave 1): the segments of the project table's bar.
+   They are graphics, not text, so they may use the decorative subtle tone:
+   done fades, open is the quiet track and active is the accent. */
+:root {
+	--bar-done: var(--p-subtle);
+	--bar-open: color-mix(in oklab, var(--page-bg), var(--text-muted) 35%);
 }

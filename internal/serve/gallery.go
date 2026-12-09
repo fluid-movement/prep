@@ -35,6 +35,12 @@ type galleryPage struct {
 	Prose    string
 	// List block: every glyph of the sprite.
 	Glyphs []glyph
+	// Overview and header (wave 1): the site header, the project switch,
+	// the project table and its segmented bars.
+	Header   headerBar
+	Switch   []tab
+	Projects []projectRow
+	Bars     []tableBar
 }
 
 // crumbs is the trail of the page frame; the gallery cell shows the same.
@@ -132,6 +138,16 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	g.Prose = strings.Repeat("Prose keeps a readable line length however wide the window is. ", 6)
 	g.Time = time.Date(2026, 1, 2, 9, 30, 0, 0, time.UTC)
 	g.Alerts = []note{{"Something failed to load.", "error"}, {"Heads up.", "warning"}}
+	// Overview and header (wave 1).
+	g.Switch = []tab{{"Issues", "#", true}, {"Knowledge", "#", false}}
+	g.Header = headerBar{Crumbs: []crumb{{"Projects", "/"}, {"prep", "#"}, {"Issues", ""}}, Switch: g.Switch}
+	g.Projects = []projectRow{
+		{Name: "prep", Href: "#", Root: "/work/prep", Issues: 309, InProgress: 3, Ready: 12, Last: g.Time,
+			Running: []titleLink{{"Web UI foundation", "#"}, {"Overview and header", "#"}}, More: 1, Bar: barFor(240, 3, 66)},
+		{Name: "stale", Href: "#", Root: "/work/stale", Issues: 3, Ready: 1, Failed: "not found at /work/stale", Bar: barFor(0, 0, 3)},
+		{Name: "broken", Href: "#", Root: "/work/gone", Err: "not found at /work/gone"},
+	}
+	g.Bars = []tableBar{barFor(3, 1, 2), barFor(5, 0, 0), barFor(0, 0, 0)}
 	g.Crumbs = g.crumbs()
 	s.render(w, http.StatusOK, "gallery", "Gallery", g)
 }

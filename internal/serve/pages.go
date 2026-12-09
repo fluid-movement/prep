@@ -17,14 +17,17 @@ type pageDef struct {
 	Static bool
 	// Sheets are the page-only stylesheets the page links (see pageSheets).
 	Sheets []string
+	// Section is the project section the header's switch marks current:
+	// "issues" or "knowledge". Empty for pages outside a project.
+	Section string
 }
 
 var pageDefs = []pageDef{
 	{Name: "overview"},
-	{Name: "project"},
-	{Name: "issue"},
-	{Name: "knowledge"},
-	{Name: "entry"},
+	{Name: "project", Section: "issues"},
+	{Name: "issue", Section: "issues"},
+	{Name: "knowledge", Section: "knowledge"},
+	{Name: "entry", Section: "knowledge"},
 	{Name: "notfound", Static: true},
 	{Name: "gallery", Static: true, Sheets: []string{"gallery"}},
 }
@@ -58,9 +61,26 @@ type page struct {
 	Title  string
 	Build  string
 	Body   any
-	Crumbs []crumb
+	Header headerBar
 	Static bool
 	Sheets []string
+}
+
+// projectSwitch is the Issues / Knowledge switch of a project page. The
+// project's address is the href of the trail's project step; a page whose
+// trail has none (the project page itself) links relative to itself.
+func projectSwitch(section string, trail []crumb) []tab {
+	if section == "" {
+		return nil
+	}
+	base := "./"
+	if len(trail) >= 2 && trail[1].Href != "" {
+		base = trail[1].Href
+	}
+	return []tab{
+		{Label: "Issues", Href: base, Current: section == "issues"},
+		{Label: "Knowledge", Href: base + "k/", Current: section == "knowledge"},
+	}
 }
 
 // crumbed is a page model that builds its breadcrumb trail.
@@ -71,9 +91,11 @@ type crumbed interface{ crumbs() []crumb }
 func (s *Server) render(w http.ResponseWriter, status int, name, title string, body any) {
 	ps := s.pages[name]
 	p := page{Title: title, Build: s.cfg.Build, Body: body, Static: ps.def.Static, Sheets: ps.def.Sheets}
+	var trail []crumb
 	if c, ok := body.(crumbed); ok {
-		p.Crumbs = c.crumbs()
+		trail = c.crumbs()
 	}
+	p.Header = headerBar{Crumbs: trail, Switch: projectSwitch(ps.def.Section, trail)}
 	var buf bytes.Buffer
 	if err := ps.t.ExecuteTemplate(&buf, "layout", p); err != nil {
 		s.cfg.Log.Printf("render %s: %v", name, err)

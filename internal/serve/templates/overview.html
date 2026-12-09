@@ -1,11 +1,23 @@
-{{define "head"}}<h1>Projects</h1>{{end}}
+{{define "head"}}<h1>Overview</h1>{{end}}
 
 {{define "content"}}
-{{if .Cards}}
-<div class="cards">
-{{range .Cards}}{{template "c-card" .}}{{end}}
-</div>
+<section aria-labelledby="active-now">
+<h2 id="active-now">Active now</h2>
+{{if .Active}}
+<ol class="rows">
+{{range .Active}}{{template "c-row" .}}{{end}}
+</ol>
+{{else}}
+<p class="empty">Nothing in progress. {{.Ready}} ready.</p>
+{{end}}
+</section>
+
+<section aria-labelledby="all-projects">
+<h2 id="all-projects">Projects</h2>
+{{if .Projects}}
+{{template "c-table" .Projects}}
 {{else}}
 <p class="empty">No projects are registered yet. Run a prep command inside a project to register it.</p>
 {{end}}
+</section>
 {{end}}

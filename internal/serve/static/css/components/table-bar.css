@@ -1,0 +1,9 @@
+.table-bar {
+	display: block;
+	inline-size: 10rem;
+	block-size: 0.5rem;
+	border-radius: var(--radius-1);
+	& rect[data-tone="done"] { fill: var(--bar-done); }
+	& rect[data-tone="active"] { fill: var(--state-in-progress); }
+	& rect[data-tone="open"] { fill: var(--bar-open); }
+}

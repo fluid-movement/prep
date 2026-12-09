@@ -81,6 +81,19 @@
 
 <h3>card</h3>
 <div class="cards">{{range $g.Cards}}{{template "c-card" .}}{{end}}</div>
+
+{{/* Overview and header (wave 1). */}}
+<h3>site header (the crumbs, the project switch and the live indicator)</h3>
+{{template "site-header" $g.Header}}
+
+<h3>switch (the sections of a project)</h3>
+{{template "c-switch" $g.Switch}}
+
+<h3>table (one row per project, sorted by last activity)</h3>
+{{template "c-table" $g.Projects}}
+
+<h3>table bar (done, in progress, open)</h3>
+<p class="gallery-line">{{range $g.Bars}}{{template "c-table-bar" .}} {{end}}</p>
 </section>
 {{end}}
 {{end}}

@@ -1,0 +1,17 @@
+{{/* The project table: one row per project, sorted by its last activity. A
+project that cannot be read has its error across the row. */}}
+{{define "c-table"}}<div class="table-wrap" data-c="table">
+<table>
+<thead><tr><th scope="col">Project</th><th scope="col">In progress</th><th scope="col">Ready</th><th scope="col">Done, active, open</th><th scope="col">Last activity</th></tr></thead>
+<tbody>
+{{range .}}<tr>
+<th scope="row" class="table-name"><a href="{{.Href}}" title="{{.Root}}">{{.Name}}</a> <span class="table-count">{{.Issues}} issues</span>{{template "c-failed" .Failed}}</th>
+{{if .Err}}<td colspan="4">{{template "c-alert" (note .Err "error")}}</td>
+{{else}}<td class="table-running">{{.InProgress}}{{if .Running}}<ul>{{range .Running}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}{{with .More}}<li class="table-more">and {{.}} more</li>{{end}}</ul>{{end}}</td>
+<td>{{.Ready}}</td>
+<td>{{template "c-table-bar" .Bar}}</td>
+<td>{{if .Last.IsZero}}<span class="table-none">none yet</span>{{else}}{{template "c-time" .Last}}{{end}}</td>
+{{end}}</tr>
+{{end}}</tbody>
+</table>
+</div>{{end}}

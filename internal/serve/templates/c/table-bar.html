@@ -1,0 +1,3 @@
+{{/* A segmented bar of issue counts: done, in progress, open. Segments are
+issue units in the viewBox, so the bar needs no computed widths. */}}
+{{define "c-table-bar"}}{{if .Total}}<svg class="table-bar" data-c="table-bar" viewBox="0 0 {{.Total}} 8" preserveAspectRatio="none" role="img" aria-label="{{.Label}}">{{range .Segs}}<rect data-tone="{{.Tone}}" x="{{.X}}" y="0" width="{{.W}}" height="8"/>{{end}}</svg>{{else}}<span class="table-none">no issues</span>{{end}}{{end}}

@@ -663,14 +663,19 @@ func TestEveryPageUsesTheSharedFrame(t *testing.T) {
 			continue
 		}
 		for _, want := range []string{
-			`<header class="site-header"><div class="frame">`,
-			`<main class="frame page" data-frame="page">`,
+			`<header class="site-header"><div class="frame site-bar">`,
 			`<nav class="crumbs" data-frame="crumbs"`,
+			`<span class="live-dot" data-live-dot`,
+			`<main class="frame page" data-frame="page">`,
 			`<header class="page-head" data-frame="head">`,
 		} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks the shared frame part %q", p, want)
 			}
+		}
+		// The crumbs live in the header bar, not in a line of their own.
+		if i, j := strings.Index(body, `<nav class="crumbs"`), strings.Index(body, `</header>`); i < 0 || i > j {
+			t.Errorf("%s: the crumbs are not inside the site header", p)
 		}
 		head := body[strings.Index(body, `data-frame="head"`):]
 		if !strings.Contains(head[:strings.Index(head, "</header>")], "<h1>") {

@@ -1,0 +1,14 @@
+.switch {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+	& a {
+		color: var(--text-muted);
+		text-decoration: none;
+		padding-block: var(--space-1);
+		border-block-end: 2px solid transparent;
+		&[aria-current="page"] { color: var(--text); border-block-end-color: var(--tab-current); }
+	}
+	& a + a::before { content: "|"; margin-inline-end: var(--space-3); color: var(--border); }
+}

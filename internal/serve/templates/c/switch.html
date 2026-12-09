@@ -1,0 +1,2 @@
+{{/* The sections of a project: Issues and Knowledge, the current one marked. */}}
+{{define "c-switch"}}<nav class="switch" data-c="switch" aria-label="Project sections">{{range .}}<a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
