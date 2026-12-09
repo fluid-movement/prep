@@ -1,0 +1,5 @@
+- [x] j/k, arrows, Enter and c work on issue rows and knowledge entries through one selector shared by prep-keys.js and prep-live.js; arrows are prevented only when the page has rows; c without a selection copies only on a page without rows; tested on markup and JS source, and checked once in a driven browser (result in the report)
+- [x] / focuses the visible filter input; g followed by a non-chord key lets that key through; ? opens and closes the help; the header shows a ? hint button
+- [x] [ and ] on issue and entry pages go to the previous and next item of the list they were opened from; tested
+- [x] The first live change after page load is highlighted; tested with two morphs
+- [x] Relative times use the short form of target.md with the absolute time in title; tested

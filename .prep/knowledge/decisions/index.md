@@ -501,3 +501,18 @@
 * [Record headings are demoted one level](/decisions/01M9DXQP5S4BP8Y95XC5XHRSVZ.md) - A knowledge or issue body containing `# X` rendered an `h1` inside `.prose`.
 * [Structure test](/decisions/01M9DXQP5WXJKWGMCEN6G6X520.md) - Routes rendered: overview, project list (and `?tree=1`), two issues, the knowledge list, two entries, the gallery, an unknown path and an unknown project.
 * [prep.js import test](/decisions/01M9DXQP5ZMZ98RSXGWQPZ9MXC.md) - Each `static/js/*.js` file containing `customElements.define(` must be imported by `prep.js`.
+* [Web UI round 3: distinct state colours, short relative time, keyboard on every list](/decisions/01M9DY8PD7WR5EMM5MNA8S8FWM.md) - Done is green, dropped subtle and struck, open a muted ring; ages are short (5m, 3h, 2d, Dec 9); keyboard works on issue and knowledge lists with [ and ] on detail pages; round-2 deferrals stay deferred
+* [One shared selector module, prep-rows.js](/decisions/01M9DYGDF9GDFS9YDAM1VSNMVJ.md) - prep-rows.js exports `rowSelector` (`[data-c="row"][id], [data-c="entry"][id]`) and `titleSelector`.
+* [A detail page has no rows](/decisions/01M9DYGDFD2MKNQVGRDRYNHTPW.md) - A page with the properties rail (`[data-c="rail"]`) counts as having no rows, although the entry page's "Records" list carries entry ids.
+* [`\[`/`\]` use a list saved in sessionStorage on opening a row](/decisions/01M9DYGDFHX9VWZZ14NNXVHE9T.md) - Clicking a row or entry title on a page with rows saves the visible rows' paths under `prep-list`.
+* [First-change baseline is normalised](/decisions/01M9DYGDFNF4ZX8SM480VS8RY7.md) - The baseline is taken in connectedCallback, from the live DOM.
+* [Short times](/decisions/01M9DYGDFS8AT7KATEAH1AXQ6H.md) - "now" under 1 min, then 5m, 3h, 2d under 7 days, then "Dec 9" in the current year or "Dec 9, 2025" otherwise, always in en-US.
+* [`g` plus a non-chord key](/decisions/01M9DYGDFWGJSAC9B574Q3J2RC.md) - After `g`, a key other than p/i/k is handled as itself; `g j` moves, and `g g` starts a new chord.
+* [Done colour is set in the generated primitives](/decisions/01M9DYYXHW3MHFS3ZGHWMMJ4Z9.md) - `webStateToken` makes `--state-done` the success green (the TUI palette keeps subtle); tone-done, glyph, badge and bar all follow.
+* [Header height is a token, gutter is the single .frame rule](/decisions/01M9DYYXJ0RZDN6WMDR9GTMXAE.md) - `--header-height` fixes the bar (nowrap; the last crumb ellipsises at `--crumb-max`).
+* [Copy takes a copyID](/decisions/01M9DYYXJ4PN32A7TA8T060EA0.md) - `c-copy` input is `copyID{ID,Head,Tail}`; `copyid` template func for plain IDs.
+* [Sections: heading plus body, no details](/decisions/01M9DYYXJ7TWE12144BZZ2NNNP.md) - All four use class `section` (h2 text-lg).
+* [Narrow meta line](/decisions/01M9DYYXJAB843YG6S35MXDCGZ.md) - `.detail-meta` (state, kind, priority) shows only below 56rem container width; the rail hides `.rail-fact[data-meta]` then.
+* [Group toggle markup](/decisions/01M9DYYXJDQZZ50CTKANXCJQYD.md) - Collapsed summary holds both "Show n state" and "Hide n state" spans, CSS picks one by [open]; text stays real markup.
+* [Overview, not-found, crumbs](/decisions/01M9DYYXJHWZ0KZCGBKMJ5VFER.md) - Overview has crumb "Projects" (no link); empty Active now keeps "Nothing in progress.
+* [Test edit](/decisions/01M9DYYXJM1JZ66T0PSC209CDF.md) - board_test.go: the progress assertion now includes the new aria-label.

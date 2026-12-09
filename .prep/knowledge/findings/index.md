@@ -84,3 +84,5 @@
 * [Leftovers removed](/findings/01M9DXQP63M2ZCWR7C1JFFBWPM.md) - - `.nowrap` in `utilities.css` was unused.
 * [Heading structure was already sound](/findings/01M9DXQP66CW0758WBVN468TX4.md) - No page had a skipped heading level or a missing label.
 * [I checked the tests catch violations](/findings/01M9DXQP69ZYQ2K876Q9EKPEEX.md) - Temporary mutations (reverted afterwards) were flagged: a dead class, a `--p-*` use, a literal weight and stroke, an unused token, a skipped heading plus a second h1, and a dropped import in `prep.js`.
+* [Sprite ids collide with group ids](/findings/01M9DYYXJQRSVGATXTMXT1SJ8X.md) - `<symbol id="g-open">` etc.
+* [Not done](/findings/01M9DYYXJV8B4F1RS92V2S905P.md) - Title and rail sharing one top line (target 6f) is not implemented; both columns start on the same line below the title.

@@ -1,0 +1,6 @@
+- [x] Every page has the same header height and the same inline gutter at 1440 and 800 wide; shown by screenshots of all page types in /Users/andre/coding/tooling/prep/.prep/local/design/serve-ux3/after/
+- [x] Done uses the success green, dropped the subtle tone with a struck title, open a muted ring; priority is hidden on done and dropped issues; the contrast test passes
+- [x] Rail lists show a glyph before the title and no pill; Requirement, Context, Acceptance and History share one section style; done checklist items show a check mark; kind and age columns align across rows
+- [x] Group summaries read 'Show <n> <state>' with a chevron and the whole row toggles; not-found keeps the crumbs and links to the project when known; 'Nothing in progress' names and links the ready issues; overview bar segments are distinguishable with a legend
+- [x] No per-row role=status span (test: the project page has no role=status besides the banners); aria-current only on a crumb without href, every page ends its crumbs with its own step; failed banner on knowledge and entry pages; progress has an aria-label
+- [x] Narrow (800): state, kind and priority sit in one line under the detail title and the rail follows the content
