@@ -55,7 +55,7 @@ func buildOverview(loads []overviewLoad) overviewPage {
 	var page overviewPage
 	var active []activeIssue
 	for _, l := range loads {
-		pr := projectRow{Name: l.Name, Href: projectHref(l.Key), Root: l.Root}
+		pr := projectRow{Key: l.Key, Name: l.Name, Href: projectHref(l.Key), Root: l.Root}
 		t := l.Tree
 		if t == nil {
 			if l.Err != nil {

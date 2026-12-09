@@ -106,6 +106,15 @@ func (c card) DomID() string {
 	return "p-" + c.Key
 }
 
+// DomID is the element id of the project's table row: p-<key>, stable across
+// loads so a live morph keeps the row.
+func (p projectRow) DomID() string {
+	if p.Key == "" {
+		return ""
+	}
+	return "p-" + p.Key
+}
+
 type badgeCount struct {
 	State badge
 	N     int
@@ -122,8 +131,8 @@ type headerBar struct {
 // cannot be read at all; Failed is the error of the last load when older
 // data is shown.
 type projectRow struct {
-	Name, Href, Root, Err, Failed string
-	Issues, InProgress, Ready     int
+	Key, Name, Href, Root, Err, Failed string
+	Issues, InProgress, Ready          int
 	// Running are up to two of the project's in-progress issues; More counts
 	// the rest.
 	Running []titleLink

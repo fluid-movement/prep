@@ -4,7 +4,7 @@ project that cannot be read has its error across the row. */}}
 <table>
 <thead><tr><th scope="col">Project</th><th scope="col">In progress</th><th scope="col">Ready</th><th scope="col">Done, active, open</th><th scope="col">Last activity</th></tr></thead>
 <tbody>
-{{range .}}<tr>
+{{range .}}<tr{{with .DomID}} id="{{.}}"{{end}}>
 <th scope="row" class="table-name"><a href="{{.Href}}" title="{{.Root}}">{{.Name}}</a> <span class="table-count">{{.Issues}} issues</span>{{template "c-failed" .Failed}}</th>
 {{if .Err}}<td colspan="4">{{template "c-alert" (note .Err "error")}}</td>
 {{else}}<td class="table-running">{{.InProgress}}{{if .Running}}<ul>{{range .Running}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}{{with .More}}<li class="table-more">and {{.}} more</li>{{end}}</ul>{{end}}</td>

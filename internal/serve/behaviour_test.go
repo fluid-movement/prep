@@ -97,9 +97,9 @@ func TestJSParses(t *testing.T) {
 
 func TestStableIDs(t *testing.T) {
 	h, ids := fixtureServer(t)
-	pid := regexp.MustCompile(`<article class="card" id="p-[^"]+" data-c="card"`)
+	pid := regexp.MustCompile(`<tr id="p-[^"]+">`)
 	if !pid.MatchString(get(h, "/").Body.String()) {
-		t.Error("overview cards lack p-<key> ids")
+		t.Error("overview project rows lack p-<key> ids")
 	}
 	p := "/p/" + fixtureID + "/"
 	if !strings.Contains(get(h, p).Body.String(), `id="`+ids["alpha"]+`"`) {

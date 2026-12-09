@@ -144,7 +144,7 @@ func TestOverviewRendersOneTableRowPerProjectWithItsPathInATitle(t *testing.T) {
 			t.Errorf("overview lacks %q", want)
 		}
 	}
-	if n := strings.Count(body, "<tr>"); n != 4 {
+	if n := strings.Count(body, "<tr"); n != 4 {
 		t.Errorf("table has %d rows, want the header and one row per project (4)", n)
 	}
 	if strings.Contains(body, `<p class="subtle">/work`) || strings.Contains(body, `class="card-root"`) {
