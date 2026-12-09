@@ -2,33 +2,69 @@
 // holds an event stream for the page's own URL: "hello" names the server's
 // build (another build than this page's reloads the page), "view" carries
 // the rendered page, which is morphed into <main> so scroll position and
-// open <details> stay; "updated" says the daemon runs another build now. A lost stream shows "disconnected" and is retried at
-// a capped interval.
+// open <details> stay; "updated" says the daemon runs another build now. A
+// lost stream shows "disconnected" and is retried at a capped interval.
+// A message or morph that fails shows the disconnected state and reloads the
+// page, at most once (a sessionStorage flag, cleared by the next good view).
+// Relative times are re-formatted every 60 s. The header's [data-live-dot],
+// when the page has one, shows the state (live, reconnecting), and rows
+// whose rendering changed get data-changed for two seconds (a background
+// fade, see live.css).
 import { Idiomorph } from "./vendor/idiomorph.esm.js";
 import { formatTimes } from "./prep-time.js";
+import { labelCopies } from "./prep-copy.js";
 
 const retryMin = 1000;
 const retryMax = 15000;
+const tickEvery = 60000;
+const changedFor = 2000;
+const guardKey = "prep-live-reloaded";
+
+function guard(op) {
+	try {
+		if (op === "get") return sessionStorage.getItem(guardKey) === "1";
+		if (op === "set") sessionStorage.setItem(guardKey, "1");
+		else sessionStorage.removeItem(guardKey);
+	} catch {
+		// Storage refused: treat the reload as already used, so it cannot loop.
+		return op === "get";
+	}
+	return false;
+}
 
 export class PrepLive extends HTMLElement {
 	#source = null;
 	#retry = 0;
 	#delay = retryMin;
+	#ticker = 0;
+	#rows = null;
 
 	connectedCallback() {
 		formatTimes(this);
+		labelCopies(this);
 		document.addEventListener("visibilitychange", this.#visibility);
+		addEventListener("pageshow", this.#visibility);
 		this.#visibility();
 	}
 
 	disconnectedCallback() {
 		document.removeEventListener("visibilitychange", this.#visibility);
+		removeEventListener("pageshow", this.#visibility);
 		this.#close();
+		clearInterval(this.#ticker);
+		this.#ticker = 0;
 	}
 
 	#visibility = () => {
-		if (document.visibilityState === "visible") this.#open();
-		else this.#close();
+		if (document.visibilityState === "visible") {
+			formatTimes(this);
+			if (!this.#ticker) this.#ticker = setInterval(() => formatTimes(this), tickEvery);
+			this.#open();
+		} else {
+			clearInterval(this.#ticker);
+			this.#ticker = 0;
+			this.#close();
+		}
 	};
 
 	get status() {
@@ -39,15 +75,26 @@ export class PrepLive extends HTMLElement {
 		if (this.#source || this.hasAttribute("static")) return;
 		const source = new EventSource(location.pathname + location.search);
 		this.#source = source;
+		this.#dot("reconnecting");
 		source.addEventListener("open", () => {
 			this.#delay = retryMin;
 			this.#show(false);
 		});
 		source.addEventListener("hello", (event) => {
-			const build = JSON.parse(event.data).build;
-			if (build !== this.getAttribute("build")) location.reload();
+			try {
+				const build = JSON.parse(event.data).build;
+				if (build !== this.getAttribute("build")) this.#reload();
+			} catch {
+				this.#fail();
+			}
 		});
-		source.addEventListener("view", (event) => this.#morph(event.data));
+		source.addEventListener("view", (event) => {
+			try {
+				if (this.#morph(event.data)) guard("clear");
+			} catch {
+				this.#fail();
+			}
+		});
 		source.addEventListener("updated", (event) => this.#notice(event.data));
 		source.addEventListener("error", () => {
 			this.#show(true);
@@ -68,6 +115,17 @@ export class PrepLive extends HTMLElement {
 		this.#source = null;
 	}
 
+	#reload() {
+		if (guard("get")) return;
+		guard("set");
+		location.reload();
+	}
+
+	#fail() {
+		this.#show(true);
+		this.#reload();
+	}
+
 	#notice(message) {
 		const notice = this.querySelector(".live-notice");
 		if (!notice) return;
@@ -78,24 +136,64 @@ export class PrepLive extends HTMLElement {
 	#show(disconnected) {
 		const status = this.status;
 		if (status) status.hidden = !disconnected;
+		this.#dot(disconnected ? "reconnecting" : "live");
+	}
+
+	#dot(state) {
+		const dot = document.querySelector("[data-live-dot]");
+		if (!dot) return;
+		dot.dataset.state = state;
+		dot.title = state === "live" ? "Live" : "Reconnecting";
+	}
+
+	// Rows by id, as the server rendered them: the baseline for what changed.
+	static #snapshot(root) {
+		const rows = new Map();
+		for (const row of root.querySelectorAll('[data-c="row"][id]')) rows.set(row.id, row.outerHTML);
+		return rows;
 	}
 
 	#morph(html) {
 		const next = new DOMParser().parseFromString(html, "text/html");
 		const main = this.querySelector("main");
 		const incoming = next.querySelector("main");
-		if (!main || !incoming) return;
+		if (!main || !incoming) throw new Error("no <main> in the view");
+		const before = this.#rows;
+		const after = PrepLive.#snapshot(incoming);
 		document.title = next.title;
 		Idiomorph.morph(main, incoming, {
 			morphStyle: "innerHTML",
 			ignoreActiveValue: true,
 			callbacks: {
+				beforeNodeMorphed: (node, to) =>
+					// A formatted <time> that still shows the same instant stays as it is.
+					!(
+						node.localName === "time" &&
+						to.localName === "time" &&
+						node.getAttribute("datetime") === to.getAttribute("datetime")
+					),
 				// Open and closed <details> are the reader's; the server
 				// renders their default only.
 				beforeAttributeUpdated: (name, node) => !(name === "open" && node.localName === "details"),
 			},
 		});
+		this.#rows = after;
 		formatTimes(main);
+		labelCopies(main);
+		if (before) this.#flash(main, before, after);
+		document.dispatchEvent(new CustomEvent("prep:morphed"));
+		return true;
+	}
+
+	#flash(main, before, after) {
+		const changed = [];
+		for (const [id, html] of after) {
+			if (before.get(id) === html) continue;
+			const row = main.querySelector(`[data-c="row"][id="${CSS.escape(id)}"]`);
+			if (row) changed.push(row);
+		}
+		for (const row of changed) row.dataset.changed = "";
+		if (changed.length) setTimeout(() => changed.forEach((row) => row.removeAttribute("data-changed")), changedFor);
 	}
 }
 

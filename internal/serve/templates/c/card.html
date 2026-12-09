@@ -1,4 +1,4 @@
-{{define "c-card"}}<article class="card" data-c="card" data-state="{{if .Err}}error{{else if .Failed}}failed{{else}}ok{{end}}">
+{{define "c-card"}}<article class="card"{{with .DomID}} id="{{.}}"{{end}} data-c="card" data-state="{{if .Err}}error{{else if .Failed}}failed{{else}}ok{{end}}">
 <h2 class="card-title"><a href="{{.Href}}">{{.Name}}</a></h2>
 <p class="card-root">{{.Root}}</p>
 {{template "c-failed" .Failed}}

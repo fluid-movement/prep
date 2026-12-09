@@ -19,3 +19,42 @@
 	font-size: var(--text-sm);
 	&[hidden] { display: none; }
 }
+
+/* The header's live dot: the server's stream is up (live) or being
+   re-established (reconnecting). Without a state it is a quiet grey. */
+[data-live-dot] {
+	display: inline-block;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	border-radius: 50%;
+	background: var(--text-subtle);
+	&[data-state="live"] { background: var(--success); }
+	&[data-state="reconnecting"] { background: var(--warning); }
+}
+
+/* A row that changed in a live update fades its background for 2 s. */
+@keyframes row-changed {
+	from { background: color-mix(in oklab, var(--accent) 28%, var(--page-bg)); }
+	to { background: transparent; }
+}
+[data-c="row"][data-changed] {
+	animation: row-changed 2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-c="row"][data-changed] { animation: none; background: color-mix(in oklab, var(--accent) 18%, var(--page-bg)); }
+}
+
+/* Copy feedback: one polite live region, shown as a small toast while it
+   has a message. */
+.copy-live {
+	position: fixed;
+	inset-block-end: var(--space-4);
+	inset-inline-end: var(--space-4);
+	padding: var(--space-1) var(--space-3);
+	border: 1px solid var(--success);
+	border-radius: var(--radius-2);
+	background: var(--page-bg);
+	color: var(--success);
+	font-size: var(--text-sm);
+	&:empty { display: none; }
+}

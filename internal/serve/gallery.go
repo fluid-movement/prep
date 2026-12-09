@@ -78,7 +78,12 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 			r.ID += "-" + th
 			rows = append(rows, r)
 		}
-		g.Themes = append(g.Themes, galleryTheme{th, rows, entries})
+		var ents []entryRow
+		for _, e := range entries {
+			e.Href += th // distinct k-<hash> ids per theme
+			ents = append(ents, e)
+		}
+		g.Themes = append(g.Themes, galleryTheme{th, rows, ents})
 	}
 	g.Tabs = []tab{{"All", "#", true}, {"Actionable", "#", false}}
 	g.Cards = []card{

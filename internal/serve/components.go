@@ -1,6 +1,8 @@
 package serve
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"html/template"
 	"net/url"
 	"strings"
@@ -45,12 +47,33 @@ type rowData struct {
 	Progress *progress
 }
 
+// DomID is the element id of the row: the issue's ID, or k-<hash> of the
+// entry (page, relation label and title) for a knowledge row.
+func (r rowData) DomID() string {
+	if r.ID != "" {
+		return r.ID
+	}
+	if r.Href == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(r.Href + "\x00" + r.Label + "\x00" + r.Title))
+	return "k-" + hex.EncodeToString(sum[:])[:12]
+}
+
 type card struct {
 	Key, Name, Root, Href, Err string
 	// Failed is the error of the last load when older data is shown.
 	Failed string
 	Total  int
 	Counts []badgeCount
+}
+
+// DomID is the element id of the card: p-<key>.
+func (c card) DomID() string {
+	if c.Key == "" {
+		return ""
+	}
+	return "p-" + c.Key
 }
 
 type badgeCount struct {
