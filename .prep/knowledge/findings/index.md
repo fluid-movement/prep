@@ -59,3 +59,5 @@
 * [Restart tests use the fake daemon and the test binary as daemon](/findings/01M9DEDN3AJAR0FA9S6CBSJ164.md) - TestRestartDoesNothingWithNoDaemon and TestRestartReplacesADaemonOfAnotherBuild (internal/serve/lifecycle_test.go) follow the existing startFake/controller pattern.
 * [Test fixtures inject ReadBuild](/findings/01M9DEDN3DSXRFEFV625Q1RR7B.md) - Live fixtures in live_test.go return their own build from ReadBuild; without it the default BuildID (the test binary) differs from the fixture's build and every stream would announce an update.
 * [Running daemon left alone](/findings/01M9DEDN3FHJ8JBNP29CH1X9HB.md) - pgrep shows a real daemon `/Users/andre/.local/bin/prep serve run --port 9239` running before and after my work.
+* [Mutation check](/findings/01M9DS5AWB9K3P0AVMJX5RETR7.md) - Changing the intersection in view.Rows to a union made TestListViewAndFiltersIntersect and TestListTextDefaultIsTheFirstView fail.
+* [Tests that relied on the old order or default](/findings/01M9DS5AWEMZE21QWS640E2893.md) - TestListHidesResolvedByDefault was replaced by TestListTextDefaultIsTheFirstView.

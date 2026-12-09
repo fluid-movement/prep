@@ -1,0 +1,4 @@
+Files: `internal/cli/read.go` (cmdList query parsing, --view handling around 140-165, summary rows; cmdViews 269-305), `internal/cli/cli.go` (list usage line), `internal/view` (rows.go: view combined with filters, default view, ParseFilterText; knowledge.go: knowledge order). `internal/cli/skill.md` (describe --view meaning; run `just sync-skill` after), `docs/` (regenerate with `just docs-commands` if usage text changes).
+Decisions: [CLI uses internal/view](/decisions/01M9DG9MK7DMBR1DDAATTY3QWZ.md), [internal/view, TUI semantics](/decisions/01M9DBVGP7ZPCSSHQ59T5Y7AP8.md), import boundaries (/decisions/01M553GCYNM2G74P1EPRWMWNZF.md).
+Keep: the JSON contract shape of prep list (only which issues and their order change); CLI flags unchanged; tests never touch real HOME/XDG dirs.
+Evidence: /Users/andre/coding/tooling/prep/.prep/local/design/serve/r1-D-render.md F3, r1-B-render.md F1 (absolute paths, read from the main checkout).

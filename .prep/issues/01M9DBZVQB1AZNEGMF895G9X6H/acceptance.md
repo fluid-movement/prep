@@ -1,0 +1,5 @@
+- [x] prep list --view <v> with filters returns the intersection of the view and the filters, computed by internal/view; a test with a fixture fails under the mutation 'combine as union'
+- [x] CLI knowledge listings use internal/view's knowledge order; a test compares CLI and internal/view order on a fixture
+- [x] The JSON shape of prep list is unchanged (existing JSON contract tests pass)
+- [x] internal/cli/skill.md and docs describe that --view combines with filters as an intersection; just sync-skill has been run and generated docs are current
+- [x] Text-mode prep list without --view and without a state filter shows internal/view's default view (the first saved view in config order) combined with the given filters, replacing today's hide-terminal default and its 'hidden' count; --json without --view still returns every matching issue; tests pin both

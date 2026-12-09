@@ -1,12 +1,12 @@
 ---
-title: Should the CLI combine a saved view with filters like the TUI (intersection)?
-kind: decision
+title: 'The CLI adopts internal/view: view plus filters intersect, TUI default view and knowledge order'
+kind: code
 tags:
   - cli
 ---
 
-The CLI combines a saved view with filters as a union (prep list --view Unresolved --state done --json returned 241 issues), while the TUI intersects them (0 issues), and the CLI's default view and knowledge order differ from the TUI's. The web UI follows the TUI (internal/view, /decisions/01M9DBVGP7ZPCSSHQ59T5Y7AP8.md). Decide whether the CLI moves onto internal/view too, which changes agent-facing output.
+## Requirement
+
+The CLI combines a saved view with filters as a union (prep list --view Unresolved --state done --json returned 241 issues), while the TUI and the web UI intersect them (0 issues), and the CLI's default view and knowledge order differ from the TUI's. The CLI adopts the TUI's semantics through internal/view: a saved view combined with filters yields their intersection, and the CLI uses the TUI's default view and knowledge order. Agent-facing output of prep list and related reads changes accordingly; the prep skill and the docs describe the new meaning.
 
 ## Open questions
-
-- Should the CLI adopt the TUI's semantics (and internal/view), or keep its own for agents? Evidence: /Users/andre/coding/tooling/prep/.prep/local/design/serve/r1-D-render.md F3, r1-B-render.md F1.
