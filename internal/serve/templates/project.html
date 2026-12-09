@@ -1,7 +1,9 @@
+{{define "crumbs"}}<a href="/">Projects</a>{{end}}
+
+{{define "head"}}<h1>{{.Name}}</h1>
+<p class="subtle">{{.Root}}</p>{{end}}
+
 {{define "content"}}
-<nav class="crumbs"><a href="/">Projects</a></nav>
-<h1>{{.Name}}</h1>
-<p class="subtle">{{.Root}}</p>
 {{if .Err}}
 {{template "c-alert" (note .Err "error")}}
 {{else}}

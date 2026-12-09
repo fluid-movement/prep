@@ -230,7 +230,7 @@ func issueFile(root, id string) string {
 func TestStreamSendsHelloThenViewThenOnlyChanges(t *testing.T) {
 	f := newLive(t)
 	ev, _, view := f.connect(t, "/p/"+fixtureID+"/")
-	if !strings.Contains(view, "lone") || !strings.Contains(view, `<main class="page">`) {
+	if !strings.Contains(view, "lone") || !strings.Contains(view, `<main class="frame page"`) {
 		t.Fatalf("first view lacks the issues:\n%s", view)
 	}
 	sends := f.s.stats.sends.Load()

@@ -222,12 +222,14 @@ prep-copy {
 	&:has(.alert) { --card-border: var(--danger); }
 }
 
-.issue-head {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-2);
-	& .issue-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.frame-ruler {
+	padding: var(--space-2) var(--space-3);
+	border: 1px dashed var(--border);
+	border-radius: var(--radius-1);
+	text-align: center;
+	color: var(--text-muted);
 }
+.measure-ruler { outline: 1px dashed var(--border); }
 
 .swatches {
 	list-style: none;
@@ -277,9 +279,6 @@ prep-copy {
 }
 
 .live-status {
-	position: sticky;
-	inset-block-start: 0;
-	z-index: 1;
 	margin: 0;
 	padding: var(--space-1) var(--space-3);
 	border: 1px solid var(--danger);

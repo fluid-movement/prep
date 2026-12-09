@@ -361,6 +361,7 @@ type galleryPage struct {
 	Filter   projectPage
 	Alerts   []note
 	Time     time.Time
+	Prose    string
 }
 
 func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
@@ -411,6 +412,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	}
 	g.Section = section{"Requirement", markdown("Text of a section with a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).\n\n- [x] A task.", links{base: "/p/gallery/"})}
 	g.Filter = projectPage{View: "All", Q: "web"}
+	g.Prose = strings.Repeat("Prose keeps a readable line length however wide the window is. ", 6)
 	g.Time = time.Date(2026, 1, 2, 9, 30, 0, 0, time.UTC)
 	g.Alerts = []note{{"Something failed to load.", "error"}, {"Heads up.", "warning"}}
 	s.render(w, http.StatusOK, "gallery", "Gallery", g)

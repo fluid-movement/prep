@@ -521,6 +521,11 @@ func TestGalleryShowsEveryComponentInBothThemes(t *testing.T) {
 			t.Errorf("the gallery lacks the %s state", st)
 		}
 	}
+	for _, want := range []string{`data-c="frame"`, `data-c="measure"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the gallery lacks %s", want)
+		}
+	}
 	if ids := listedIDs(body); len(ids) != len(slices.Compact(slices.Sorted(slices.Values(ids)))) {
 		t.Error("the gallery repeats row IDs")
 	}
@@ -636,4 +641,80 @@ func (b *syncBuffer) String() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.b.String()
+}
+
+// routesOfEveryPage lists a URL for each page the server renders.
+func routesOfEveryPage(ids map[string]string) []string {
+	return []string{
+		"/", "/p/" + fixtureID + "/", "/p/" + fixtureID + "/i/" + ids["alpha"],
+		"/p/" + fixtureID + "/k/", "/p/nope/", "/nowhere", "/_prep/gallery",
+	}
+}
+
+func TestEveryPageUsesTheSharedFrame(t *testing.T) {
+	h, _, ids := knowledgeServer(t)
+	routes := routesOfEveryPage(ids)
+	routes = append(routes, entryURL("/decisions/"+newDecision+".md"))
+	for _, p := range routes {
+		w := get(h, p)
+		body := w.Body.String()
+		if w.Code != 200 && w.Code != 404 {
+			t.Errorf("%s: status %d", p, w.Code)
+			continue
+		}
+		for _, want := range []string{
+			`<header class="site-header"><div class="frame">`,
+			`<main class="frame page" data-frame="page">`,
+			`<nav class="crumbs" data-frame="crumbs"`,
+			`<header class="page-head" data-frame="head">`,
+		} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s lacks the shared frame part %q", p, want)
+			}
+		}
+		head := body[strings.Index(body, `data-frame="head"`):]
+		if !strings.Contains(head[:strings.Index(head, "</header>")], "<h1>") {
+			t.Errorf("%s: the title block has no h1", p)
+		}
+	}
+}
+
+func TestOnlyTheFrameSetsThePageWidth(t *testing.T) {
+	files, err := fs.Glob(assets, "static/css/*.css")
+	if err != nil || len(files) == 0 {
+		t.Fatal("no css", err)
+	}
+	for _, f := range files {
+		src, _ := assets.ReadFile(f)
+		css := string(src)
+		n := strings.Count(css, "--page-max")
+		switch {
+		case strings.HasSuffix(f, "/tokens.css") && n != 1:
+			t.Errorf("%s defines --page-max %d times", f, n)
+		case strings.HasSuffix(f, "/base.css") && n != 1:
+			t.Errorf("%s uses --page-max %d times, want the frame rule only", f, n)
+		case !strings.HasSuffix(f, "/tokens.css") && !strings.HasSuffix(f, "/base.css") && n != 0:
+			t.Errorf("%s uses --page-max", f)
+		}
+		if strings.HasSuffix(f, "/components.css") || strings.HasSuffix(f, "/utilities.css") {
+			for _, bad := range []string{"max-inline-size", "max-width", "--measure"} {
+				if strings.Contains(css, bad) {
+					t.Errorf("%s sets a width (%s); only the frame and the measure rule in base.css do", f, bad)
+				}
+			}
+		}
+	}
+	for _, want := range []string{"prep-live { display: block; }", "inline-size: min(100%, var(--page-max))"} {
+		src, _ := assets.ReadFile("static/css/base.css")
+		if !strings.Contains(string(src), want) {
+			t.Errorf("base.css lacks %q", want)
+		}
+	}
+	tpls, _ := fs.Glob(assets, "templates/*.html")
+	for _, f := range tpls {
+		src, _ := assets.ReadFile(f)
+		if re := regexp.MustCompile(`(?i)max-inline-size|max-width|page-max`); re.Match(src) {
+			t.Errorf("%s sets a width", f)
+		}
+	}
 }

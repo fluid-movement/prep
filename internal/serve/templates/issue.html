@@ -1,9 +1,7 @@
-{{define "content"}}
-<nav class="crumbs"><a href="/">Projects</a> / <a href="{{.ProjectHref}}">{{.ProjectName}}</a></nav>
-{{template "c-failed" .Failed}}
-<header class="issue-head">
-<h1>{{.Title}}</h1>
-<div class="issue-facts">
+{{define "crumbs"}}<a href="/">Projects</a> / <a href="{{.ProjectHref}}">{{.ProjectName}}</a>{{end}}
+
+{{define "head"}}<h1>{{.Title}}</h1>
+<div class="page-facts">
 {{template "c-badge" .Row.State}}
 {{template "c-badge" .Row.Kind}}
 {{with .Row.Priority}}{{template "c-badge" .}}{{end}}
@@ -12,8 +10,10 @@
 {{range .Row.Tags}}{{template "c-tag" .}}{{end}}
 </div>
 {{template "c-copy" .Row.ID}}
-{{range .Times}}<p class="subtle">{{.Label}} {{template "c-time" .At}}</p>{{end}}
-</header>
+{{range .Times}}<p class="subtle">{{.Label}} {{template "c-time" .At}}</p>{{end}}{{end}}
+
+{{define "content"}}
+{{template "c-failed" .Failed}}
 {{with .Parent}}<h2>Parent</h2><ol class="rows">{{template "c-row" .}}</ol>{{end}}
 {{if .Children}}<h2>Children</h2><ol class="rows">{{range .Children}}{{template "c-row" .}}{{end}}</ol>{{end}}
 {{if .Knowledge}}<h2>Knowledge</h2><ol class="rows">{{range .Knowledge}}{{template "c-entry" .}}{{end}}</ol>{{end}}

@@ -1,6 +1,9 @@
+{{define "crumbs"}}<a href="/">Projects</a> / Gallery{{end}}
+
+{{define "head"}}<h1>Gallery</h1>
+<p class="subtle">Every component and variant, in both themes.</p>{{end}}
+
 {{define "content"}}
-<h1>Gallery</h1>
-<p class="subtle">Every component and variant, in both themes.</p>
 {{$g := .}}
 {{range .Themes}}
 <section class="gallery-theme" data-theme="{{.Name}}">
@@ -16,6 +19,12 @@
 <li data-token="warning"><code>warning</code><span class="swatch-page">Warning text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
 <li data-token="danger"><code>danger</code><span class="swatch-page">Danger text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
 </ul>
+
+<h3>frame (the page width: one token, up to the window)</h3>
+<div class="frame-ruler" data-c="frame">page frame</div>
+
+<h3>measure (prose line length: --measure)</h3>
+<p class="prose measure-ruler" data-c="measure">{{$g.Prose}}</p>
 
 <h3>badge</h3>
 <p class="gallery-line">{{range $g.States}}{{template "c-badge" .}} {{end}}{{range $g.Kinds}}{{template "c-badge" .}} {{end}}{{range $g.Priority}}{{template "c-badge" .}} {{end}}</p>

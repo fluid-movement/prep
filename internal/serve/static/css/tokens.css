@@ -16,6 +16,9 @@
 	--text-md: 0.9375rem;
 	--text-lg: 1.25rem;
 	--text-xl: 1.625rem;
+	--page-max: 144rem;
+	--page-gutter: var(--space-6);
+	--measure: 75ch;
 }
 
 /* Tier 2, semantic roles: what the interface means, drawn from the

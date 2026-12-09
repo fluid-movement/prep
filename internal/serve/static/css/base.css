@@ -17,22 +17,51 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 
 code { font-family: var(--font-mono); font-size: var(--text-sm); }
 
+/* The one page frame: the header, the banners and the page all use it, so the
+   width is stated here and nowhere else. It does not depend on the parent or
+   on the content. */
+prep-live { display: block; }
+
+.frame {
+	inline-size: min(100%, var(--page-max));
+	margin-inline: auto;
+	padding-inline: var(--page-gutter);
+}
+
 .site-header {
 	padding-block: var(--space-3);
-	padding-inline: var(--space-6);
 	border-block-end: 1px solid var(--border);
 	& .site-name { font-weight: 700; text-decoration: none; color: var(--accent); }
 }
 
 .page {
-	max-inline-size: 144rem;
-	margin-inline: auto;
-	padding: var(--space-6);
+	padding-block: var(--space-6);
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-2);
 }
 
+.banners {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	&:not(:has(> :not([hidden]))) { display: none; }
+}
+
+.page-head {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	& .page-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+}
+
+/* Text keeps a readable measure; lists, tables of rows and cards use the
+   whole frame. */
+.prose, .section { max-inline-size: var(--measure); }
+
 .subtle, .crumbs, .count-line { color: var(--text-muted); font-size: var(--text-sm); }
-.crumbs { margin-block-end: var(--space-2); }
+.crumbs { margin-block-end: var(--space-2); &:empty { display: none; } }
 .empty { color: var(--text-muted); }

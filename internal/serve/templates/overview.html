@@ -1,5 +1,8 @@
+{{define "crumbs"}}{{end}}
+
+{{define "head"}}<h1>Projects</h1>{{end}}
+
 {{define "content"}}
-<h1>Projects</h1>
 {{if .Cards}}
 <div class="cards">
 {{range .Cards}}{{template "c-card" .}}{{end}}

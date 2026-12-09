@@ -1,3 +1,6 @@
+{{/* The one page frame. Every page defines "crumbs", "head" and "content";
+this layout owns the header, the breadcrumb, the title block and the page
+width (class frame, see static/css/base.css). */}}
 {{define "layout"}}<!doctype html>
 <html lang="en">
 <head>
@@ -8,11 +11,17 @@
 <script type="module" src="/_prep/static/js/prep.js?v={{.Build}}"></script>
 </head>
 <body>
-<header class="site-header"><a class="site-name" href="/">prep</a></header>
+<header class="site-header"><div class="frame"><a class="site-name" href="/">prep</a></div></header>
 <prep-live build="{{.Build}}">
+<div class="frame banners">
 <p class="live-status" role="status" hidden>disconnected</p>
 <p class="live-notice" role="status" hidden></p>
-<main class="page">
+</div>
+<main class="frame page" data-frame="page">
+<nav class="crumbs" data-frame="crumbs" aria-label="Breadcrumb">{{template "crumbs" .Body}}</nav>
+<header class="page-head" data-frame="head">
+{{template "head" .Body}}
+</header>
 {{template "content" .Body}}
 </main>
 </prep-live>
