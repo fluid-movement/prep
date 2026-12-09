@@ -28,7 +28,7 @@
 	--surface-selected: var(--p-selection);
 	--text: var(--p-text);
 	--text-muted: var(--p-muted);
-	--text-subtle: var(--p-subtle);
+	--text-subtle: var(--p-muted);  /* quiet text meets 4.5:1; p-subtle is decoration only */
 	--accent: var(--p-accent);
 	--success: var(--p-success);
 	--warning: var(--p-warning);
@@ -39,7 +39,8 @@
 
 /* Tier 3, components: each component's knobs, set from the roles. */
 :root {
-	--badge-bg: color-mix(in oklab, var(--badge-color, var(--text-muted)) 16%, transparent);
+	--tint-strength: 6%;  /* status tints stay light enough for the text on them to meet 4.5:1 */
+	--badge-bg: color-mix(in oklab, var(--badge-color, var(--text-muted)) var(--tint-strength), transparent);
 	--badge-radius: var(--radius-1);
 	--row-gap: var(--space-3);
 	--row-indent: 1.25rem;

@@ -61,10 +61,20 @@ func primitives() (string, error) {
 		fmt.Fprintf(&b, "\t--p-%s: light-dark(%s, %s);\n", t, light.Colors[t].Hex, dark.Colors[t].Hex)
 	}
 	for _, s := range stateNames {
-		fmt.Fprintf(&b, "\t--state-%s: var(--p-%s);\n", s, palette.StateToken(s))
+		fmt.Fprintf(&b, "\t--state-%s: var(--p-%s);\n", s, textToken(palette.StateToken(s)))
 	}
 	b.WriteString("}\n")
 	return b.String(), nil
+}
+
+// textToken is the palette token a text color is drawn from. The palette's
+// subtle tone is for decoration (2.4:1 on light, 2.9:1 on dark), so text that
+// should recede is drawn in muted, which still meets 4.5:1 on both themes.
+func textToken(tok string) string {
+	if tok == "subtle" {
+		return "muted"
+	}
+	return tok
 }
 
 func (s *Server) serveCSS(w http.ResponseWriter, r *http.Request) {

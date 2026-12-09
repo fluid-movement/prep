@@ -6,6 +6,17 @@
 <section class="gallery-theme" data-theme="{{.Name}}">
 <h2>{{.Name}} theme</h2>
 
+<h3>text tokens (each on the page, the raised surface, a row hover and a status tint; all meet 4.5:1)</h3>
+<ul class="swatches">
+<li data-token="text"><code>text</code><span class="swatch-page">Primary text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
+<li data-token="muted"><code>muted</code><span class="swatch-page">Muted text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
+<li data-token="subtle"><code>subtle</code><span class="swatch-page">Quiet text (done, IDs, context rows)</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
+<li data-token="accent"><code>accent</code><span class="swatch-page">Accent text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
+<li data-token="success"><code>success</code><span class="swatch-page">Success text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
+<li data-token="warning"><code>warning</code><span class="swatch-page">Warning text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
+<li data-token="danger"><code>danger</code><span class="swatch-page">Danger text</span><span class="swatch-raised">on raised</span><span class="swatch-hover">on hover</span><span class="swatch-tint">on a tint</span></li>
+</ul>
+
 <h3>badge</h3>
 <p class="gallery-line">{{range $g.States}}{{template "c-badge" .}} {{end}}{{range $g.Kinds}}{{template "c-badge" .}} {{end}}{{range $g.Priority}}{{template "c-badge" .}} {{end}}</p>
 
