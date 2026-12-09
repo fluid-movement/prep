@@ -2,26 +2,35 @@ package serve
 
 import (
 	"net/http"
+	"strings"
+	"time"
 
+	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/view"
 )
 
+// detailBlock is one part of the main column of a detail: a section, the
+// acceptance checklist or the history timeline.
+type detailBlock struct {
+	Section   *section
+	Checklist *checklist
+	Timeline  *timeline
+}
+
 type issuePage struct {
 	ProjectName, ProjectHref string
-	Row                      rowData
 	Title                    string
-	Stale, Blocked           bool
-	Parent                   *rowData
-	Children                 []rowData
-	Knowledge                []entryRow
-	Sections                 []section
-	Times                    []timeFact
 	Failed                   string
+	Main                     []detailBlock
+	Rail                     rail
 }
 
 func (p issuePage) crumbs() []crumb {
 	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}}
 }
+
+// recentEvents is how many history events show before the rest fold away.
+const recentEvents = 5
 
 func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 	e, t, loadErr, ok := s.lookup(w, r.PathValue("key"))
@@ -35,28 +44,131 @@ func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	base := projectHref(e.Key)
-	p := issuePage{ProjectName: e.Name, ProjectHref: base, Title: d.Title, Row: rowFor(t, base, id, 0, false)}
-	if par := t.Issues[id].Parent; par != "" && t.Issues[par] != nil {
-		pr := rowFor(t, base, par, 0, false)
-		p.Parent = &pr
-	}
-	for _, c := range t.Children(id) {
-		p.Children = append(p.Children, rowFor(t, base, c, 0, false))
-	}
-	for _, e := range d.Knowledge {
-		p.Knowledge = append(p.Knowledge, entryRowFor(base, e, ""))
-	}
+	p := issuePage{ProjectName: e.Name, ProjectHref: base, Title: d.Title, Rail: issueRail(t, base, d)}
 	if loadErr != nil {
 		p.Failed = loadErr.Error()
 	}
-	if c := t.Issues[id].Claim; c != nil {
-		p.Times = append(p.Times, timeFact{"Claimed", c.At})
-	}
-	if res := t.Issues[id].Resolution; res != nil {
-		p.Times = append(p.Times, timeFact{"Resolved", res.At})
-	}
 	for _, sec := range d.Sections {
-		p.Sections = append(p.Sections, section{sec.Title, markdown(sec.Body, links{base: base, from: sec.Base})})
+		switch {
+		case sec.Title == "Acceptance" && len(t.Issues[id].Criteria) > 0:
+			p.Main = append(p.Main, detailBlock{Checklist: acceptance(t.Issues[id].Criteria, base)})
+		case sec.Title == "History":
+			if tl := historyTimeline(sec.Body, links{base: base, from: sec.Base}); tl != nil {
+				p.Main = append(p.Main, detailBlock{Timeline: tl})
+				continue
+			}
+			p.Main = append(p.Main, detailBlock{Section: &section{sec.Title, markdown(sec.Body, links{base: base, from: sec.Base})}})
+		default:
+			body := markdown(dropHeading(sec.Body, sec.Title), links{base: base, from: sec.Base})
+			p.Main = append(p.Main, detailBlock{Section: &section{sec.Title, body}})
+		}
 	}
 	s.render(w, http.StatusOK, "issue", d.Title, p)
+}
+
+// acceptance is the criteria as a checklist with the count checked.
+func acceptance(crit []domain.Criterion, base string) *checklist {
+	c := &checklist{Title: "Acceptance", Progress: progress{Total: len(crit)}}
+	for _, x := range crit {
+		if x.Checked {
+			c.Progress.Done++
+		}
+		c.Items = append(c.Items, checkItem{Text: inlineMarkdown(x.Text, links{base: base, from: "/"}), Checked: x.Checked})
+	}
+	return c
+}
+
+// issueRail is the issue's facts: state, kind, priority, tags, ID, claim,
+// notes, then its parent, children and linked knowledge.
+func issueRail(t *domain.Tree, base string, d *view.Detail) rail {
+	id := d.ID
+	i := t.Issues[id]
+	r := rail{Facts: []railFact{
+		{Label: "State", Badges: []badge{{string(d.State), string(d.State)}}},
+		{Label: "Kind", Badges: []badge{{string(d.Kind), "kind"}}},
+	}}
+	if i.Priority != "" {
+		r.Facts = append(r.Facts, railFact{Label: "Priority", Badges: []badge{{string(i.Priority), "priority-" + string(i.Priority)}}})
+	}
+	if len(d.Tags) > 0 {
+		r.Facts = append(r.Facts, railFact{Label: "Tags", Tags: d.Tags})
+	}
+	r.Facts = append(r.Facts, railFact{Label: "ID", Copy: id})
+	if c := i.Claim; c != nil {
+		at := c.At
+		r.Facts = append(r.Facts, railFact{Label: "Claimed", Text: "by " + c.By, At: &at})
+	}
+	if d.Stale {
+		r.Notes = append(r.Notes, note{"stale", "error"})
+	}
+	if d.Blocked {
+		r.Notes = append(r.Notes, note{"blocked", "warning"})
+	}
+	if par := i.Parent; par != "" && t.Issues[par] != nil {
+		pr := progressOf(t, par)
+		r.Groups = append(r.Groups, railGroup{Title: "Parent", Links: []railLink{{
+			Title: t.Issues[par].Title, Href: base + "i/" + par, Badge: &badge{string(t.State(par)), string(t.State(par))}, Progress: pr,
+		}}})
+	}
+	if len(t.Children(id)) > 0 {
+		g := railGroup{Title: "Children", Progress: progressOf(t, id)}
+		for _, c := range t.Children(id) {
+			g.Links = append(g.Links, railLink{Title: t.Issues[c].Title, Href: base + "i/" + c, Badge: &badge{string(t.State(c)), string(t.State(c))}})
+		}
+		r.Groups = append(r.Groups, g)
+	}
+	if len(d.Knowledge) > 0 {
+		g := railGroup{Title: "Knowledge"}
+		for _, e := range d.Knowledge {
+			g.Links = append(g.Links, railLink{Title: e.Title, Href: entryHref(base, e.Path)})
+		}
+		r.Groups = append(r.Groups, g)
+	}
+	return r
+}
+
+// progressOf is the progress of the children of an issue, with the dropped
+// ones counted as finished, as the lists count them.
+func progressOf(t *domain.Tree, id string) *progress {
+	if len(t.Children(id)) == 0 {
+		return nil
+	}
+	p := t.ChildProgress(id)
+	return &progress{p.Done + p.Dropped, p.Total}
+}
+
+// historyTimeline reads the work log as a timeline, newest first. A log
+// with no dated lines is not a timeline: it returns nil and shows as text.
+func historyTimeline(src string, l links) *timeline {
+	type raw struct {
+		at    time.Time
+		lines []string
+	}
+	var events []*raw
+	for _, line := range strings.Split(src, "\n") {
+		if rest, ok := strings.CutPrefix(line, "- "); ok {
+			if stamp, text, ok := strings.Cut(rest, " "); ok {
+				if at, err := time.Parse(time.RFC3339, stamp); err == nil {
+					events = append(events, &raw{at: at, lines: []string{text}})
+					continue
+				}
+			}
+		}
+		if n := len(events); n > 0 && strings.TrimSpace(line) != "" {
+			events[n-1].lines = append(events[n-1].lines, line)
+		}
+	}
+	if len(events) == 0 {
+		return nil
+	}
+	var all []timeEvent
+	for k := len(events) - 1; k >= 0; k-- {
+		ev := events[k]
+		all = append(all, timeEvent{At: ev.at, Text: inlineMarkdown(strings.Join(ev.lines, "\n"), l)})
+	}
+	tl := &timeline{Recent: all}
+	if len(all) > recentEvents {
+		tl.Recent, tl.Older = all[:recentEvents], all[recentEvents:]
+	}
+	return tl
 }

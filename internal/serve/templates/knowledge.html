@@ -2,5 +2,6 @@
 <p class="subtle">Decisions and findings, in the order the TUI lists them.</p>{{end}}
 
 {{define "content"}}
-{{if .Entries}}<ol class="rows">{{range .Entries}}{{template "c-row" .}}{{end}}</ol>{{else}}<p>No decisions or findings yet.</p>{{end}}
+{{template "c-tabs" .Tabs}}
+{{if .Entries}}<ol class="entries">{{range .Entries}}{{template "c-entry" .}}{{end}}</ol>{{else}}<p>No decisions or findings yet.</p>{{end}}
 {{end}}

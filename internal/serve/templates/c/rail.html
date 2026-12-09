@@ -1,0 +1,11 @@
+{{/* The properties rail beside a detail: facts, notes, then linked groups.
+It sticks beside the content on a wide page and follows it on a narrow one. */}}
+{{define "c-rail"}}<aside class="rail" data-c="rail" aria-label="Properties">
+<dl class="rail-facts">
+{{range .Facts}}<div class="rail-fact"><dt>{{.Label}}</dt><dd>{{range .Badges}}{{template "c-badge" .}}{{end}}{{range .Tags}}{{template "c-tag" .}}{{end}}{{with .Copy}}{{template "c-copy" .}}{{end}}{{with .Text}}<span>{{.}}</span>{{end}}{{with .At}} {{template "c-time" .}}{{end}}</dd></div>
+{{end}}</dl>
+{{range .Notes}}{{template "c-note" .}}{{end}}
+{{range .Groups}}<section class="rail-group"><h2>{{.Title}}{{with .Progress}} {{template "c-progress" .}}{{end}}</h2>
+<ul class="rail-links">{{range .Links}}<li><a href="{{.Href}}">{{.Title}}</a>{{with .Badge}}{{template "c-badge" .}}{{end}}{{with .Progress}}{{template "c-progress" .}}{{end}}</li>
+{{end}}</ul></section>
+{{end}}</aside>{{end}}

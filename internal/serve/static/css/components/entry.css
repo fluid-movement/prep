@@ -1,0 +1,41 @@
+/* A knowledge entry: one line of glyph, title, label, tags and age, with the
+   description muted and cut to one line below it. */
+.entries {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.entry {
+	padding-block: var(--space-2);
+	padding-inline: var(--space-2);
+	border-block-end: 1px solid var(--border);
+	&:hover { background: var(--row-hover); }
+	& .entry-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-1) var(--space-3);
+		min-inline-size: 0;
+	}
+	& .entry-glyph { inline-size: 1em; text-align: center; color: var(--text-subtle); }
+	& .entry-title {
+		color: var(--text);
+		font-weight: 600;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+		&:hover { text-decoration: underline; }
+	}
+	& .entry-label { font-size: var(--text-sm); color: var(--text-muted); }
+	& .entry-age { margin-inline-start: auto; font-size: var(--text-sm); color: var(--text-subtle); }
+	& .entry-desc {
+		margin: 0;
+		padding-inline-start: 1.25rem;
+		font-size: var(--text-sm);
+		color: var(--text-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}

@@ -1,19 +1,15 @@
-{{define "head"}}<h1>{{.Title}}</h1>
-<div class="page-facts">
-{{template "c-badge" .Row.State}}
-{{template "c-badge" .Row.Kind}}
-{{with .Row.Priority}}{{template "c-badge" .}}{{end}}
-{{with .Row.Note}}{{template "c-note" .}}{{end}}
-{{with .Row.Progress}}{{template "c-progress" .}}{{end}}
-{{range .Row.Tags}}{{template "c-tag" .}}{{end}}
-</div>
-{{template "c-copy" .Row.ID}}
-{{range .Times}}<p class="subtle">{{.Label}} {{template "c-time" .At}}</p>{{end}}{{end}}
+{{/* A detail: the title in the head; the content in a main column at the
+measure and the properties rail beside it (layout/detail.css). */}}
+{{define "head"}}<h1>{{.Title}}</h1>{{end}}
 
 {{define "content"}}
 {{template "c-failed" .Failed}}
-{{with .Parent}}<h2>Parent</h2><ol class="rows">{{template "c-row" .}}</ol>{{end}}
-{{if .Children}}<h2>Children</h2><ol class="rows">{{range .Children}}{{template "c-row" .}}{{end}}</ol>{{end}}
-{{if .Knowledge}}<h2>Knowledge</h2><ol class="rows">{{range .Knowledge}}{{template "c-row" .}}{{end}}</ol>{{end}}
-{{range .Sections}}{{template "c-section" .}}{{end}}
+<div class="detail">
+<div class="detail-grid">
+<div class="detail-main">
+{{range .Main}}{{with .Section}}{{template "c-section" .}}{{end}}{{with .Checklist}}{{template "c-checklist" .}}{{end}}{{with .Timeline}}{{template "c-timeline" .}}{{end}}{{end}}
+</div>
+{{template "c-rail" .Rail}}
+</div>
+</div>
 {{end}}

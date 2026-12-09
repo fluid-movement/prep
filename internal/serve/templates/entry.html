@@ -1,14 +1,16 @@
-{{define "head"}}<h1>{{.Title}}</h1>
-<div class="page-facts">
-{{template "c-badge" .Kind}}
-{{range .Notes}}{{template "c-note" .}}{{end}}
-{{range .Scope}}{{template "c-tag" .}}{{end}}
-</div>
-{{with .ID}}{{template "c-copy" .}}{{end}}{{end}}
+{{/* A knowledge entry: the lede and text in the main column, the facts and
+the issues that cite it in the rail. */}}
+{{define "head"}}<h1>{{.Title}}</h1>{{end}}
 
 {{define "content"}}
-<p class="prose entry-lede">{{.Description}}</p>
-{{if .Relations}}<h2>Records</h2><ol class="rows">{{range .Relations}}{{template "c-row" .}}{{end}}</ol>{{end}}
-{{if .Issues}}<h2>Issues</h2><ol class="rows">{{range .Issues}}{{template "c-row" .}}{{end}}</ol>{{end}}
+<div class="detail">
+<div class="detail-grid">
+<div class="detail-main">
+{{with .Lede}}<p class="lede">{{.}}</p>{{end}}
+{{if .Relations}}<h2>Records</h2><ol class="entries">{{range .Relations}}{{template "c-entry" .}}{{end}}</ol>{{end}}
 {{with .Body}}<div class="prose">{{.}}</div>{{end}}
+</div>
+{{template "c-rail" .Rail}}
+</div>
+</div>
 {{end}}

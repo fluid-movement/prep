@@ -41,6 +41,12 @@ type galleryPage struct {
 	Switch   []tab
 	Projects []projectRow
 	Bars     []tableBar
+	// detail+knowledge (round 2)
+	Rail        rail
+	Checklist   checklist
+	Timeline    timeline
+	KnowEntries []knowEntry
+	// end detail+knowledge
 }
 
 // crumbs is the trail of the page frame; the gallery cell shows the same.
@@ -149,5 +155,50 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	}
 	g.Bars = []tableBar{barFor(3, 1, 2), barFor(5, 0, 0), barFor(0, 0, 0)}
 	g.Crumbs = g.crumbs()
+	// detail+knowledge (round 2)
+	galleryDetail(&g)
+	// end detail+knowledge
 	s.render(w, http.StatusOK, "gallery", "Gallery", g)
+}
+
+// detail+knowledge (round 2): the sample data of the rail, the checklist,
+// the timeline and the knowledge entry line.
+func galleryDetail(g *galleryPage) {
+	at := g.Time
+	g.Rail = rail{
+		Facts: []railFact{
+			{Label: "State", Badges: []badge{{"in-progress", "in-progress"}}},
+			{Label: "Kind", Badges: []badge{{"code", "kind"}}},
+			{Label: "Priority", Badges: []badge{{"high", "priority-high"}}},
+			{Label: "Tags", Tags: []string{"web", "design"}},
+			{Label: "ID", Copy: "01GALLERYRAILID00000000000"},
+			{Label: "Claimed", Text: "by agent", At: &at},
+		},
+		Notes: []note{{"stale", "error"}},
+		Groups: []railGroup{
+			{Title: "Parent", Links: []railLink{{Title: "A parent issue", Href: "#", Badge: &badge{"in-progress", "in-progress"}, Progress: &progress{1, 3}}}},
+			{Title: "Children", Progress: &progress{2, 4}, Links: []railLink{
+				{Title: "A child issue", Href: "#", Badge: &badge{"done", "done"}},
+				{Title: "An open child", Href: "#", Badge: &badge{"open", "open"}},
+			}},
+			{Title: "Knowledge", Links: []railLink{{Title: "A decision", Href: "#"}}},
+		},
+	}
+	g.Checklist = checklist{Title: "Acceptance", Progress: progress{1, 3}, Items: []checkItem{
+		{Text: inlineMarkdown("**1.** A met criterion with `code`.", links{base: "/p/gallery/"}), Checked: true},
+		{Text: inlineMarkdown("**2.** A criterion not yet met.", links{base: "/p/gallery/"})},
+		{Text: inlineMarkdown("**3.** A third criterion, with a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).", links{base: "/p/gallery/"})},
+	}}
+	var events []timeEvent
+	for k := range 7 {
+		events = append(events, timeEvent{At: at.Add(-time.Duration(k) * time.Hour), Text: inlineMarkdown("An event with `code` in its text, number "+string(rune('1'+k))+".", links{base: "/p/gallery/"})})
+	}
+	g.Timeline = timeline{Recent: events[:recentEvents], Older: events[recentEvents:]}
+	g.KnowEntries = []knowEntry{
+		{ID: "k-gallery-decision", Href: "#", Title: "A decision", Kind: badge{"decision", "kind"}, Glyph: kindGlyph("decision"),
+			Desc: inlineMarkdown("Why it was made, with `code` in the text.", links{base: "/p/gallery/"}), Tags: []string{"web"},
+			Note: &note{"superseded", "muted"}, Date: &at},
+		{ID: "k-gallery-finding", Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Glyph: kindGlyph("finding"),
+			Desc: inlineMarkdown("What was found.", links{base: "/p/gallery/"})},
+	}
 }

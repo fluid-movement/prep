@@ -1,0 +1,42 @@
+/* The properties rail: labelled facts, notes and linked groups, in small
+   text. It is placed by layout/detail.css. */
+.rail {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	min-inline-size: 0;
+	padding-block: var(--space-1);
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	& .rail-facts { display: grid; gap: var(--space-2); margin: 0; }
+	& .rail-fact { display: grid; gap: var(--space-1); }
+	& dt { color: var(--text-subtle); }
+	& dd {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-2);
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	& h2 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-2);
+		margin: var(--space-2) 0 var(--space-1);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+	& .rail-links {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		& li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+		& a { color: var(--text); overflow-wrap: anywhere; }
+	}
+}

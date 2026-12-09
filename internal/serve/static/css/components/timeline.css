@@ -1,0 +1,37 @@
+/* A history: dated events down a rule, newest first. The older events sit
+   in a details element, folded until asked for. */
+.timeline {
+	margin-block: var(--space-6) var(--space-2);
+	& h2 { margin: 0 0 var(--space-2); }
+	& .timeline-events {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0 0 0 var(--space-4);
+		border-inline-start: 1px solid var(--border);
+		list-style: none;
+	}
+	& .timeline-event {
+		position: relative;
+		font-size: var(--text-sm);
+		color: var(--text-muted);
+		overflow-wrap: anywhere;
+		&::before {
+			content: "";
+			position: absolute;
+			inset-inline-start: calc(-1 * var(--space-4) - 0.25rem);
+			inset-block-start: 0.4em;
+			inline-size: 0.5rem;
+			block-size: 0.5rem;
+			border-radius: 50%;
+			background: var(--text-subtle);
+		}
+	}
+	& .timeline-text { color: var(--text); }
+	& .timeline-older {
+		margin-block-start: var(--space-2);
+		& summary { cursor: pointer; font-size: var(--text-sm); color: var(--text-muted); }
+		& .timeline-events { margin-block-start: var(--space-2); }
+	}
+}

@@ -1,0 +1,13 @@
+{{/* A knowledge entry as one line: glyph, title, label, tags, notes and age,
+with its description muted on a second line that stays one line long. */}}
+{{define "c-entry"}}<li class="entry" data-c="entry"{{with .ID}} id="{{.}}"{{end}}>
+<div class="entry-line">
+<span class="entry-glyph" aria-hidden="true">{{.Glyph}}</span><span class="visually-hidden">{{.Kind.Text}}: </span>
+<a class="entry-title" href="{{.Href}}">{{.Title}}</a>
+{{with .Label}}<span class="entry-label">{{.}}</span>{{end}}
+{{range .Tags}}{{template "c-tag" .}}{{end}}
+{{with .Note}}{{template "c-note" .}}{{end}}
+{{with .Date}}<span class="entry-age">{{template "c-time" .}}</span>{{end}}
+</div>
+{{with .Desc}}<p class="entry-desc">{{.}}</p>{{end}}
+</li>{{end}}

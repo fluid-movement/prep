@@ -94,6 +94,19 @@
 
 <h3>table bar (done, in progress, open)</h3>
 <p class="gallery-line">{{range $g.Bars}}{{template "c-table-bar" .}} {{end}}</p>
+<!-- detail+knowledge (round 2): begin -->
+<h3>rail (the properties beside a detail)</h3>
+<div class="detail"><div class="detail-grid"><div class="detail-main"><p class="lede">The main column holds the text at the measure.</p></div>{{template "c-rail" $g.Rail}}</div></div>
+
+<h3>checklist (acceptance, with the n/m count)</h3>
+{{template "c-checklist" $g.Checklist}}
+
+<h3>timeline (history, the older events folded)</h3>
+{{template "c-timeline" $g.Timeline}}
+
+<h3>knowledge entry (one line, its description muted below)</h3>
+<ol class="entries">{{range $g.KnowEntries}}{{template "c-entry" .}}{{end}}</ol>
+<!-- detail+knowledge (round 2): end -->
 </section>
 {{end}}
 {{end}}
