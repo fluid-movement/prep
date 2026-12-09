@@ -1,0 +1,19 @@
+{{/* The one row of every list: an issue (with ID and copy action) or a
+knowledge entry (with a description and no ID). The title leads; the rest
+is quiet. */}}
+{{define "c-row"}}<li class="row"{{if .ID}} id="{{.ID}}"{{end}} data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}"{{with .Preview}} data-preview="{{.}}"{{end}}>
+<div class="row-main">
+<a class="row-title" href="{{.Href}}">{{.Title}}</a>
+{{range .Tags}}{{template "c-tag" .}}{{end}}
+{{with .Note}}{{template "c-note" .}}{{end}}
+{{with .Progress}}{{template "c-progress" .}}{{end}}
+</div>
+<div class="row-side">
+{{with .Label}}<span class="row-label">{{.}}</span>{{end}}
+{{with .State.Text}}{{template "c-badge" $.State}}{{end}}
+{{template "c-badge" .Kind}}
+{{with .Priority}}{{template "c-badge" .}}{{end}}
+{{with .ID}}{{template "c-copy" .}}{{end}}
+</div>
+{{with .Description}}<p class="row-description">{{.}}</p>{{end}}
+</li>{{end}}

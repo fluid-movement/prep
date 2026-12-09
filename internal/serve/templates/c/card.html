@@ -1,0 +1,9 @@
+{{define "c-card"}}<article class="card" data-c="card" data-state="{{if .Err}}error{{else if .Failed}}failed{{else}}ok{{end}}">
+<h2 class="card-title"><a href="{{.Href}}">{{.Name}}</a></h2>
+<p class="card-root">{{.Root}}</p>
+{{template "c-failed" .Failed}}
+{{if .Err}}{{template "c-alert" (note .Err "error")}}{{else}}
+<p class="card-total">{{.Total}} issues</p>
+<p class="card-counts">{{range .Counts}}<span class="count">{{template "c-badge" .State}} {{.N}}</span>{{end}}</p>
+{{end}}
+</article>{{end}}

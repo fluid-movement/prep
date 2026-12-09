@@ -1,0 +1,6 @@
+.note {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	&[data-tone="error"] { color: var(--danger); }
+	&[data-tone="warning"] { color: var(--warning); }
+}

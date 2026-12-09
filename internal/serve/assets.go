@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"io/fs"
 	"net/http"
+	"path"
+	"slices"
+	"sort"
 	"strings"
 
 	"github.com/fluid-movement/prep/internal/domain"
@@ -14,21 +17,53 @@ import (
 //go:embed templates static
 var assets embed.FS
 
-// layers are the cascade layers in order; each has a file static/css/<name>.css.
-// The tokens layer also carries the primitives generated from the palette.
-var layers = []string{"reset", "tokens", "base", "components", "utilities"}
+// layers are the cascade layers in order. A layer's CSS is static/css/<name>.css
+// (if present) followed by the files in static/css/<name>/ in sorted order, so
+// each unit is one file and implementers touch disjoint files. The tokens
+// layer also carries the primitives generated from the palette.
+var layers = []string{"reset", "tokens", "base", "layout", "components", "utilities"}
+
+// pageSheets are stylesheets of their own, linked only by the pages that list
+// them in the registry; they are not part of prep.css. Each is the file
+// static/css/components/<name>.css, wrapped in the components layer.
+var pageSheets = []string{"gallery"}
 
 // themes maps the two color schemes to the palette that draws them.
 var themes = struct{ Light, Dark string }{Light: palette.Light, Dark: palette.Default}
 
+// layerSource is the concatenated CSS of one layer.
+func layerSource(l string) (string, error) {
+	var b strings.Builder
+	if src, err := assets.ReadFile("static/css/" + l + ".css"); err == nil {
+		b.Write(src)
+	}
+	files, err := fs.Glob(assets, "static/css/"+l+"/*.css")
+	if err != nil {
+		return "", err
+	}
+	sort.Strings(files)
+	for _, f := range files {
+		if slices.Contains(pageSheets, strings.TrimSuffix(path.Base(f), ".css")) {
+			continue
+		}
+		src, err := assets.ReadFile(f)
+		if err != nil {
+			return "", err
+		}
+		b.WriteString("\n")
+		b.Write(src)
+	}
+	return b.String(), nil
+}
+
 // stylesheet joins the layers into the one stylesheet pages link: the layer
-// order, then each file wrapped in its layer. The tokens layer starts with
-// the generated primitives.
+// order, then each layer's files wrapped in the layer. The tokens layer
+// starts with the generated primitives.
 func stylesheet() (string, error) {
 	var b strings.Builder
 	b.WriteString("@layer " + strings.Join(layers, ", ") + ";\n")
 	for _, l := range layers {
-		src, err := assets.ReadFile("static/css/" + l + ".css")
+		src, err := layerSource(l)
 		if err != nil {
 			return "", err
 		}
@@ -41,6 +76,16 @@ func stylesheet() (string, error) {
 		fmt.Fprintf(&b, "\n@layer %s {\n%s\n%s}\n", l, prim, src)
 	}
 	return b.String(), nil
+}
+
+// pageSheetCSS is the stylesheet of one page-only sheet, in the components
+// layer.
+func pageSheetCSS(name string) (string, error) {
+	src, err := assets.ReadFile("static/css/components/" + name + ".css")
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("@layer components {\n%s}\n", src), nil
 }
 
 // primitives generates the palette tier of the tokens: every palette token
@@ -81,6 +126,19 @@ func (s *Server) serveCSS(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	s.cacheHeader(w, r)
 	fmt.Fprint(w, s.css)
+}
+
+// servePageSheet serves a page-only stylesheet (/_prep/static/<name>.css).
+func (s *Server) servePageSheet(w http.ResponseWriter, r *http.Request) {
+	name, isCSS := strings.CutSuffix(r.PathValue("file"), ".css")
+	css, ok := s.sheets[name]
+	if !isCSS || !ok {
+		s.notFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/css; charset=utf-8")
+	s.cacheHeader(w, r)
+	fmt.Fprint(w, css)
 }
 
 // staticJS serves the embedded ES modules.

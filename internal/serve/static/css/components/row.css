@@ -1,0 +1,53 @@
+.rows { list-style: none; padding: 0; display: flex; flex-direction: column; }
+
+/* A dense list row: the title leads on the left, the quiet facts and the
+copy action sit on the right. One line on a wide row. */
+.row {
+	--depth: 0;
+	container-type: inline-size;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 var(--row-gap);
+	padding-block: var(--space-1);
+	padding-inline: var(--space-2);
+	padding-inline-start: calc(var(--space-2) + var(--depth) * var(--row-indent));
+	border-block-end: 1px solid var(--border);
+	&:hover, &:focus-within, &[data-preview="hover"] { background: var(--row-hover); }
+	&[data-context="true"] { color: var(--text-subtle); }
+	&[data-depth="1"] { --depth: 1; }
+	&[data-depth="2"] { --depth: 2; }
+	&[data-depth="3"] { --depth: 3; }
+	&[data-depth="4"] { --depth: 4; }
+	&[data-depth="5"] { --depth: 5; }
+	&[data-depth="6"] { --depth: 6; }
+	&[data-depth="7"] { --depth: 7; }
+	&[data-depth="8"] { --depth: 8; }
+	&[data-depth="9"] { --depth: 9; }
+	& .row-main, & .row-side {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 var(--row-gap);
+		min-inline-size: 0;
+	}
+	& .row-main { flex: 1 1 24rem; }
+	& .row-side { font-size: var(--text-sm); color: var(--text-subtle); }
+	& .row-title { color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+	&[data-context="true"] .row-title { font-weight: 400; color: var(--text-subtle); }
+	& .row-title:hover { text-decoration: underline; }
+	& .row-label { color: var(--text-muted); }
+	& .row-description { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+	/* The copy icon shows on hover and on keyboard focus within the row; a
+	   device without hover shows it always. */
+	& prep-copy .copy-button { opacity: 0; }
+	&:hover prep-copy .copy-button, &:focus-within prep-copy .copy-button, &[data-preview="hover"] prep-copy .copy-button { opacity: 1; }
+	@media (hover: none) {
+		& prep-copy .copy-button { opacity: 1; }
+	}
+	/* A narrow row drops the kind to stay on few lines. */
+	@container (inline-size < 36rem) {
+		& .row-side .badge[data-tone="kind"] { display: none; }
+	}
+}

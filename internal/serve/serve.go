@@ -54,6 +54,8 @@ type Server struct {
 	pages map[string]*pageSet
 	mux   *http.ServeMux
 	css   string
+	// sheets are the page-only stylesheets by name.
+	sheets map[string]string
 
 	// Live updates: per-project memos, the loader they call, the periodic
 	// work counters and the stop signal of the streams.
@@ -102,7 +104,13 @@ func New(cfg Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{cfg: cfg, pages: pages, css: css, mux: http.NewServeMux(),
+	sheets := map[string]string{}
+	for _, n := range pageSheets {
+		if sheets[n], err = pageSheetCSS(n); err != nil {
+			return nil, err
+		}
+	}
+	s := &Server{cfg: cfg, pages: pages, css: css, sheets: sheets, mux: http.NewServeMux(),
 		states: map[string]*projState{}, loader: load, quit: make(chan struct{})}
 	s.routes()
 	return s, nil
@@ -117,6 +125,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /_prep/status", s.status)
 	s.mux.HandleFunc("GET /_prep/gallery", s.gallery)
 	s.mux.HandleFunc("GET /_prep/static/prep.css", s.serveCSS)
+	s.mux.HandleFunc("GET /_prep/static/{file}", s.servePageSheet)
 	s.mux.Handle("GET /_prep/static/js/", http.StripPrefix("/_prep/static/js/", s.staticJS()))
 	s.mux.HandleFunc("/", s.notFound)
 }

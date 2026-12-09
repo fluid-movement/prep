@@ -443,7 +443,7 @@ func TestStylesheetLayersAndTiers(t *testing.T) {
 		t.Fatal(err)
 	}
 	css := s.css
-	if !strings.HasPrefix(css, "@layer reset, tokens, base, components, utilities;") {
+	if !strings.HasPrefix(css, "@layer reset, tokens, base, layout, components, utilities;") {
 		t.Error("layer order is not declared first")
 	}
 	for _, l := range layers {

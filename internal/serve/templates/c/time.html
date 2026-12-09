@@ -1,0 +1,2 @@
+{{/* An absolute time; the browser rewrites the text as a relative time. */}}
+{{define "c-time"}}<time data-c="time" datetime="{{.UTC.Format "2006-01-02T15:04:05Z"}}">{{.UTC.Format "2006-01-02 15:04 UTC"}}</time>{{end}}

@@ -1,0 +1,18 @@
+prep-copy {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	& .id { color: var(--text-subtle); font-size: var(--text-sm); cursor: copy; }
+	& .copy-button {
+		display: inline-flex;
+		padding: var(--space-1);
+		border: 0;
+		border-radius: var(--radius-1);
+		background: transparent;
+		color: var(--text-muted);
+		&:hover { background: var(--row-hover); color: var(--text); }
+	}
+	& .copy-status { font-size: var(--text-sm); color: var(--success); }
+	/* Without the script the button does nothing, so it is not shown. */
+	&:not(:defined) .copy-button { display: none; }
+}

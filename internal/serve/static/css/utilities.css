@@ -8,3 +8,6 @@
 }
 
 .nowrap { white-space: nowrap; }
+
+.subtle, .count-line { color: var(--text-muted); font-size: var(--text-sm); }
+.empty { color: var(--text-muted); }

@@ -1,0 +1,5 @@
+{{/* The breadcrumb trail, built in Go as []crumb. The last item is the
+current page. Nothing is rendered for an empty trail. */}}
+{{define "c-crumbs"}}{{if .}}<ol data-c="crumbs">
+{{range $i, $c := .}}{{if last $i $}}<li aria-current="page">{{if $c.Href}}<a href="{{$c.Href}}">{{$c.Label}}</a>{{else}}{{$c.Label}}{{end}}</li>{{else}}<li><a href="{{$c.Href}}">{{$c.Label}}</a></li>{{end}}
+{{end}}</ol>{{end}}{{end}}

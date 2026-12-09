@@ -1,6 +1,6 @@
-{{/* The one page frame. Every page defines "crumbs", "head" and "content";
-this layout owns the header, the breadcrumb, the title block and the page
-width (class frame, see static/css/base.css). */}}
+{{/* The one page frame. Every page defines "head" and "content"; the crumbs
+are data built in Go. This layout owns the header, the breadcrumb, the title
+block and the page width (class frame, see static/css/base.css). */}}
 {{define "layout"}}<!doctype html>
 <html lang="en">
 <head>
@@ -8,7 +8,8 @@ width (class frame, see static/css/base.css). */}}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}} · prep</title>
 <link rel="stylesheet" href="/_prep/static/prep.css?v={{.Build}}">
-<script type="module" src="/_prep/static/js/prep.js?v={{.Build}}"></script>
+{{range .Sheets}}<link rel="stylesheet" href="/_prep/static/{{.}}.css?v={{$.Build}}">
+{{end}}<script type="module" src="/_prep/static/js/prep.js?v={{.Build}}"></script>
 </head>
 <body>
 <header class="site-header"><div class="frame"><a class="site-name" href="/">prep</a></div></header>
@@ -18,7 +19,7 @@ width (class frame, see static/css/base.css). */}}
 <p class="live-notice" role="status" hidden></p>
 </div>
 <main class="frame page" data-frame="page">
-<nav class="crumbs" data-frame="crumbs" aria-label="Breadcrumb">{{template "crumbs" .Body}}</nav>
+<nav class="crumbs" data-frame="crumbs" aria-label="Breadcrumb">{{template "c-crumbs" .Crumbs}}</nav>
 <header class="page-head" data-frame="head">
 {{template "head" .Body}}
 </header>

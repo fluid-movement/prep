@@ -1,0 +1,3 @@
+{{define "c-tabs"}}<nav class="tabs" data-c="tabs" aria-label="Saved views">
+{{range .}}<a class="tab" href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>
+{{end}}</nav>{{end}}

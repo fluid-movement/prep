@@ -1,0 +1,21 @@
+.live-notice {
+	margin: 0;
+	padding: var(--space-1) var(--space-3);
+	border: 1px solid var(--accent);
+	border-radius: var(--radius-2);
+	background: color-mix(in oklab, var(--accent) var(--tint-strength), var(--page-bg));
+	color: var(--text);
+	font-size: var(--text-sm);
+	&[hidden] { display: none; }
+}
+
+.live-status {
+	margin: 0;
+	padding: var(--space-1) var(--space-3);
+	border: 1px solid var(--danger);
+	border-radius: var(--radius-2);
+	background: color-mix(in oklab, var(--danger) var(--tint-strength), var(--page-bg));
+	color: var(--danger);
+	font-size: var(--text-sm);
+	&[hidden] { display: none; }
+}

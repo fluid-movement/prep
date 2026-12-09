@@ -1,0 +1,20 @@
+.badge {
+	--badge-color: var(--text-muted);
+	display: inline-block;
+	padding-inline: var(--space-2);
+	border-radius: var(--badge-radius);
+	background: var(--badge-bg);
+	color: var(--badge-color);
+	font-size: var(--text-sm);
+	white-space: nowrap;
+	&[data-tone="ready"] { --badge-color: var(--state-ready); }
+	&[data-tone="in-progress"] { --badge-color: var(--state-in-progress); }
+	&[data-tone="open"] { --badge-color: var(--state-open); }
+	&[data-tone="defined"] { --badge-color: var(--state-defined); }
+	&[data-tone="done"] { --badge-color: var(--state-done); }
+	&[data-tone="dropped"] { --badge-color: var(--state-dropped); }
+	&[data-tone="kind"] { --badge-color: var(--text-subtle); }
+	&[data-tone="priority-critical"] { --badge-color: var(--danger); }
+	&[data-tone="priority-high"] { --badge-color: var(--warning); }
+	&[data-tone="priority-low"] { --badge-color: var(--text-subtle); }
+}

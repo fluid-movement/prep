@@ -1,0 +1,5 @@
+.tag {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	&::before { content: "#"; color: var(--text-subtle); }
+}

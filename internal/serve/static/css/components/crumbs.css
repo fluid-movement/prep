@@ -1,0 +1,8 @@
+[data-c="crumbs"] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-2);
+	list-style: none;
+	padding: 0;
+	& li + li::before { content: "/"; margin-inline-end: var(--space-2); }
+}

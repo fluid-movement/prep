@@ -1,0 +1,5 @@
+.site-header {
+	padding-block: var(--space-3);
+	border-block-end: 1px solid var(--border);
+	& .site-name { font-weight: 700; text-decoration: none; color: var(--accent); }
+}
