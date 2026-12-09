@@ -516,3 +516,11 @@
 * [Group toggle markup](/decisions/01M9DYYXJDQZZ50CTKANXCJQYD.md) - Collapsed summary holds both "Show n state" and "Hide n state" spans, CSS picks one by [open]; text stays real markup.
 * [Overview, not-found, crumbs](/decisions/01M9DYYXJHWZ0KZCGBKMJ5VFER.md) - Overview has crumb "Projects" (no link); empty Active now keeps "Nothing in progress.
 * [Test edit](/decisions/01M9DYYXJM1JZ66T0PSC209CDF.md) - board_test.go: the progress assertion now includes the new aria-label.
+* [Card component removed, not just its gallery cell](/decisions/01M9DZG12FE8KD607BE2NQZKN5.md) - c-card, card.css, the `card` type, its DomID and the `--card-*` tokens had no production user since the overview became a table, so they were deleted along with their test.
+* [rowData.Label became Project; Description removed](/decisions/01M9DZG12K5V8C3YF102QT1GJR.md) - The only live use of Label was the project name on the overview's Active strip, a different meaning from a relation label (CR 6).
+* [One lastActivity(i, fromID bool)](/decisions/01M9DZG12P8H312SVXCCN543R1.md) - The board row calls it with fromID true (ULID fallback); the overview's per-project "last" calls it with false, so a project with no stored times still has no "last".
+* [Group element ids are group-<state>, not g-<state>](/decisions/01M9DZG12TW1TP2XPV2BB589JV.md) - The new id-uniqueness test found that `g-open`, `g-done` and others were used twice per page: the group section and the glyph sprite's `<symbol id="g-...">`.
+* [History: preamble and block events](/decisions/01M9DZG12X4J0N3A1QGQMYNGVR.md) - Text before the first dated event is the timeline's `Preamble`, rendered as markdown in `div.timeline-preamble`.
+* [Shared goldmark instance](/decisions/01M9DZG1311RFJQ5H3EPMDBG05.md) - `mdEngine` is built once.
+* [Detail title moved into the main column](/decisions/01M9DZG1345YVWR8E8T7ST1WDB.md) - Pages with `pageDef.HeadInContent` (issue, entry) render the title block (`page-head` template) at the top of `.detail-main` instead of above the grid, so on wide screens the title and the rail start on one line.
+* [Viewport units are not design literals](/decisions/01M9DZG1385DDYPBFW3X20ZXJG.md) - The literal-length check flags px, rem, em and ch in any property, except 0, 1px hairlines and var() fallbacks.

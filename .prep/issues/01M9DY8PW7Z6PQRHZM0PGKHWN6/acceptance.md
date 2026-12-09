@@ -1,5 +1,5 @@
-- [ ] Dead or duplicated code listed in CR 6 and CR 13 is removed or unified (one lastActivity, one k-hash scheme, gallery built once, no wave markers); go vet and the tests pass
-- [ ] historyTimeline keeps text before the first dated event and renders multi-line events as block markdown in a div; table test covers preamble, nested list, undated note and fractional seconds
-- [ ] dropHeading only treats '#{1,6} ' lines as headings; markdown builds one goldmark instance if a benchmark shows a gain (result in the report)
-- [ ] Enforcement holes a-f of code-review.md are closed, each shown by a temporary mutation that the new check catches (listed in the report)
-- [ ] Rail lists keep the state glyph on the same line as its title (no wrap), and on wide screens the detail title and the rail share one top line; shown by an after-screenshot
+- [x] Dead or duplicated code listed in CR 6 and CR 13 is removed or unified (one lastActivity, one k-hash scheme, gallery built once, no wave markers); go vet and the tests pass
+- [x] historyTimeline keeps text before the first dated event and renders multi-line events as block markdown in a div; table test covers preamble, nested list, undated note and fractional seconds
+- [x] dropHeading only treats '#{1,6} ' lines as headings; markdown builds one goldmark instance if a benchmark shows a gain (result in the report)
+- [x] Enforcement holes a-f of code-review.md are closed, each shown by a temporary mutation that the new check catches (listed in the report)
+- [x] Rail lists keep the state glyph on the same line as its title (no wrap), and on wide screens the detail title and the rail share one top line; shown by an after-screenshot
