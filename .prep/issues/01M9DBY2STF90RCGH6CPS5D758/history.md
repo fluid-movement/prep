@@ -1,0 +1,9 @@
+- 2026-12-09T12:30:55Z claude-code: orchestrate: impl sonnet, check gate-only, wt ../prep-wt/d758
+
+- 2026-12-09T12:40:55Z claude-code: Implemented, ready for check: Added the hidden `prep serve run [--port N]` foreground web server (overview, issue list, issue detail, gallery, design system, `<prep-copy>`) in the new `internal/serve` package, a thin `internal/cli/serve.go`, and the `NoCreateLock` flag in `internal/mdstore`. All changes are uncommitted in /Users/andre/coding/tooling/prep-wt/d758.
+
+- 2026-12-09T12:40:55Z claude-code: Problems: - The Definition of Done item "knowledge entries describing changed behavior are updated" is not done: I may not touch `.prep`. The orchestrator should add or update entries for `prep serve run` (hidden), the `NoCreateLock` flag, and the frontend layout (layers and tiers, `c-*` components with `data-c`, gallery). - The benchmark result still has to be logged on the issue (not done by me). - No browser was run, so the CSS and the `<prep-copy>` behavior are untested visually or in a real clipboard. The server was run once: `prep serve run --port 0` answered 200 for `/` and 403 for a foreign Host, and left no process running. - Verified by me: `go test` on serve, mdstore, cli, projects and view passes with HOME, XDG_STATE_HOME and XDG_CONFIG_HOME in temp dirs. Not run: `go test ./...`, `just lint`, `prep check`. - `go list -deps ./internal/serve` shows no `internal/cli` or `internal/tui`; `TestServeNeverImportsCLIOrTUI` checks it.
+
+- 2026-12-09T12:40:55Z claude-code: benchmark: BenchmarkRenderIssueList ~2.1-2.2 ms/op (303 issues, Apple M5), limit 100 ms
+
+- 2026-12-09T12:42:18Z claude-code: gate dd7a5e5: vet+test ok, check 0 errors, fmt ok; orchestrator mutations killed: skip Host check, create lock file; separate check skipped (economy); no browser run

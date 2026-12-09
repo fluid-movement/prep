@@ -1,13 +1,13 @@
-- [ ] prep serve run --port N listens on 127.0.0.1:N only; a request whose Host is not 127.0.0.1:N or localhost:N, or that has Sec-Fetch-Site: cross-site, is refused; tested with httptest; the mutation 'skip the Host check' fails a test
-- [ ] Routes /, /p/<key>/ and /p/<key>/i/<issue-id> render; unknown projects and issues give a not-found page; a handler panic is recovered and logged; tested
-- [ ] The issue list for a fixture project matches internal/view's rows, order, default view and view-plus-filter result; the mutation 'reverse the order in the template data' fails a test
-- [ ] Project keys: the project ID; a short root hash is appended only when two clones share an ID; r-<roothash> for a project without ID; a missing root shows not found; a newer-schema project shows the shared E_SCHEMA message; one failing project does not break the overview; tested
-- [ ] Reads never create files in a project: mdstore gains a no-create lock flag (lock only an existing write.lock, read unlocked when none exists); a test serving every page of a fixture without .prep/local asserts no file was created and the registry bytes are unchanged; the mutation 'create the lock file' fails it
-- [ ] Every issue row and the detail page have a <prep-copy> custom element that copies its own row's ID with navigator.clipboard and, when that is rejected, selects the ID and says to press Cmd+C or Ctrl+C
-- [ ] CSS is organised in cascade layers (reset, tokens, base, components, utilities); token custom properties come in three tiers (primitives, semantic roles, components); primitives are generated from internal/palette's tokens for the light and dark themes and themes switch with color-scheme and light-dark(); a test asserts every palette token appears for both themes and fails when one is dropped
-- [ ] Rendered pages contain no inline style attributes (test over all routes) and are served with Content-Security-Policy script-src 'self'
-- [ ] /_prep/gallery shows every component and variant in both themes; a test asserts each component template appears there
-- [ ] All assets are embedded and served from /_prep/static/ with ?v=<build>; pages load with no network access
-- [ ] Pages show stored evidence only; rendering runs no git process (test with a fake or a PATH without git)
-- [ ] Rendering the issue list of prep's own .prep from loaded data takes under 100 ms (benchmark; result logged on the issue)
-- [ ] internal/serve never imports internal/cli or internal/tui (check with go list -deps)
+- [x] prep serve run --port N listens on 127.0.0.1:N only; a request whose Host is not 127.0.0.1:N or localhost:N, or that has Sec-Fetch-Site: cross-site, is refused; tested with httptest; the mutation 'skip the Host check' fails a test
+- [x] Routes /, /p/<key>/ and /p/<key>/i/<issue-id> render; unknown projects and issues give a not-found page; a handler panic is recovered and logged; tested
+- [x] The issue list for a fixture project matches internal/view's rows, order, default view and view-plus-filter result; the mutation 'reverse the order in the template data' fails a test
+- [x] Project keys: the project ID; a short root hash is appended only when two clones share an ID; r-<roothash> for a project without ID; a missing root shows not found; a newer-schema project shows the shared E_SCHEMA message; one failing project does not break the overview; tested
+- [x] Reads never create files in a project: mdstore gains a no-create lock flag (lock only an existing write.lock, read unlocked when none exists); a test serving every page of a fixture without .prep/local asserts no file was created and the registry bytes are unchanged; the mutation 'create the lock file' fails it
+- [x] Every issue row and the detail page have a <prep-copy> custom element that copies its own row's ID with navigator.clipboard and, when that is rejected, selects the ID and says to press Cmd+C or Ctrl+C
+- [x] CSS is organised in cascade layers (reset, tokens, base, components, utilities); token custom properties come in three tiers (primitives, semantic roles, components); primitives are generated from internal/palette's tokens for the light and dark themes and themes switch with color-scheme and light-dark(); a test asserts every palette token appears for both themes and fails when one is dropped
+- [x] Rendered pages contain no inline style attributes (test over all routes) and are served with Content-Security-Policy script-src 'self'
+- [x] /_prep/gallery shows every component and variant in both themes; a test asserts each component template appears there
+- [x] All assets are embedded and served from /_prep/static/ with ?v=<build>; pages load with no network access
+- [x] Pages show stored evidence only; rendering runs no git process (test with a fake or a PATH without git)
+- [x] Rendering the issue list of prep's own .prep from loaded data takes under 100 ms (benchmark; result logged on the issue)
+- [x] internal/serve never imports internal/cli or internal/tui (check with go list -deps)

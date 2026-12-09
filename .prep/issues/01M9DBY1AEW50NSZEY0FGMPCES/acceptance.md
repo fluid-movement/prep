@@ -1,8 +1,8 @@
-- [ ] internal/view exists, imports only internal/domain, internal/okf and the standard library (check with go list -deps), and provides rows with a context-row flag, view combined with filters, the default view, knowledge order, entry-issue links and issue detail
-- [ ] The TUI computes none of these itself any more and calls internal/view; its existing golden and snapshot tests pass without updating any golden file
-- [ ] A view test shows a saved view combined with a filter yields their intersection; the mutation 'combine as union' fails it
-- [ ] projects.Scan reads the registry without writing it or running git: a test with entries whose roots are missing asserts the registry file's bytes are unchanged afterwards; the mutation 'call save in Scan' fails it
-- [ ] projects.Scan marks a root as a linked worktree when <root>/.git is a file; tested with a real linked worktree fixture
-- [ ] projects.Main hides linked worktrees and keeps separate clones; the TUI's project list uses it; a test with a clone and a linked worktree of one project fails under the mutation 'do not filter worktrees'
-- [ ] projects.List keeps its behaviour (prune and save), implemented on top of Scan; existing projects tests pass
-- [ ] internal/projects and internal/userconfig tests refuse to run in TestMain unless HOME, XDG_STATE_HOME and XDG_CONFIG_HOME point into a temporary directory
+- [x] internal/view exists, imports only internal/domain, internal/okf and the standard library (check with go list -deps), and provides rows with a context-row flag, view combined with filters, the default view, knowledge order, entry-issue links and issue detail
+- [x] The TUI computes none of these itself any more and calls internal/view; its existing golden and snapshot tests pass without updating any golden file
+- [x] A view test shows a saved view combined with a filter yields their intersection; the mutation 'combine as union' fails it
+- [x] projects.Scan reads the registry without writing it or running git: a test with entries whose roots are missing asserts the registry file's bytes are unchanged afterwards; the mutation 'call save in Scan' fails it
+- [x] projects.Scan marks a root as a linked worktree when <root>/.git is a file; tested with a real linked worktree fixture
+- [x] projects.Main hides linked worktrees and keeps separate clones; the TUI's project list uses it; a test with a clone and a linked worktree of one project fails under the mutation 'do not filter worktrees'
+- [x] projects.List keeps its behaviour (prune and save), implemented on top of Scan; existing projects tests pass
+- [x] internal/projects and internal/userconfig tests refuse to run in TestMain unless HOME, XDG_STATE_HOME and XDG_CONFIG_HOME point into a temporary directory
