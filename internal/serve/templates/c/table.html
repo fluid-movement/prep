@@ -2,7 +2,7 @@
 project that cannot be read has its error across the row. */}}
 {{define "c-table"}}<div class="table-wrap" data-c="table">
 <table>
-<thead><tr><th scope="col">Project</th><th scope="col">In progress</th><th scope="col">Ready</th><th scope="col">Done, active, open</th><th scope="col">Last activity</th></tr></thead>
+<thead><tr><th scope="col">Project</th><th scope="col">In progress</th><th scope="col">Ready</th><th scope="col">Issues <span class="table-legend"><span class="legend-done">done</span><span class="legend-active">in progress</span><span class="legend-open">open</span></span></th><th scope="col">Last activity</th></tr></thead>
 <tbody>
 {{range .}}<tr{{with .DomID}} id="{{.}}"{{end}}>
 <th scope="row" class="table-name"><a href="{{.Href}}" title="{{.Root}}">{{.Name}}</a> <span class="table-count">{{.Issues}} issues</span>{{template "c-failed" .Failed}}</th>

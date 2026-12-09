@@ -2,6 +2,7 @@ package serve
 
 import (
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -21,12 +22,15 @@ type issuePage struct {
 	ProjectName, ProjectHref string
 	Title                    string
 	Failed                   string
-	Main                     []detailBlock
-	Rail                     rail
+	// Meta is the state, kind and priority the narrow detail shows in one
+	// line under the title.
+	Meta []badge
+	Main []detailBlock
+	Rail rail
 }
 
 func (p issuePage) crumbs() []crumb {
-	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}}
+	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}, {p.Title, ""}}
 }
 
 // recentEvents is how many history events show before the rest fold away.
@@ -40,11 +44,12 @@ func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	d := view.IssueDetail(t, id)
 	if d == nil {
-		s.notFoundMsg(w, "No issue "+id+" in "+e.Name+".")
+		s.notFoundIn(w, e, "issues", "No issue "+id+" in "+e.Name+".")
 		return
 	}
 	base := projectHref(e.Key)
 	p := issuePage{ProjectName: e.Name, ProjectHref: base, Title: d.Title, Rail: issueRail(t, base, d)}
+	p.Meta = p.Rail.meta()
 	if loadErr != nil {
 		p.Failed = loadErr.Error()
 	}
@@ -84,11 +89,11 @@ func issueRail(t *domain.Tree, base string, d *view.Detail) rail {
 	id := d.ID
 	i := t.Issues[id]
 	r := rail{Facts: []railFact{
-		{Label: "State", Badges: []badge{{string(d.State), string(d.State)}}},
-		{Label: "Kind", Badges: []badge{{string(d.Kind), "kind"}}},
+		{Meta: true, Label: "State", Badges: []badge{{string(d.State), string(d.State)}}},
+		{Meta: true, Label: "Kind", Badges: []badge{{string(d.Kind), "kind"}}},
 	}}
-	if i.Priority != "" {
-		r.Facts = append(r.Facts, railFact{Label: "Priority", Badges: []badge{{string(i.Priority), "priority-" + string(i.Priority)}}})
+	if resolved := d.State == domain.StateDone || d.State == domain.StateDropped; i.Priority != "" && !resolved {
+		r.Facts = append(r.Facts, railFact{Meta: true, Label: "Priority", Badges: []badge{{string(i.Priority), "priority-" + string(i.Priority)}}})
 	}
 	if len(d.Tags) > 0 {
 		r.Facts = append(r.Facts, railFact{Label: "Tags", Tags: d.Tags})
@@ -106,14 +111,14 @@ func issueRail(t *domain.Tree, base string, d *view.Detail) rail {
 	}
 	if par := i.Parent; par != "" && t.Issues[par] != nil {
 		pr := progressOf(t, par)
-		r.Groups = append(r.Groups, railGroup{Title: "Parent", Links: []railLink{{
-			Title: t.Issues[par].Title, Href: base + "i/" + par, Badge: &badge{string(t.State(par)), string(t.State(par))}, Progress: pr,
-		}}})
+		l := issueLink(t.Issues[par].Title, base+"i/"+url.PathEscape(par), t.State(par))
+		l.Progress = pr
+		r.Groups = append(r.Groups, railGroup{Title: "Parent", Links: []railLink{l}})
 	}
 	if len(t.Children(id)) > 0 {
 		g := railGroup{Title: "Children", Progress: progressOf(t, id)}
 		for _, c := range t.Children(id) {
-			g.Links = append(g.Links, railLink{Title: t.Issues[c].Title, Href: base + "i/" + c, Badge: &badge{string(t.State(c)), string(t.State(c))}})
+			g.Links = append(g.Links, issueLink(t.Issues[c].Title, base+"i/"+url.PathEscape(c), t.State(c)))
 		}
 		r.Groups = append(r.Groups, g)
 	}

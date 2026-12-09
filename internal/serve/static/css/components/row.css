@@ -37,7 +37,15 @@ copy action sit on the right. One line on a wide row. */
 	& .row-title { color: var(--text); font-weight: var(--weight-semibold); text-decoration: none; overflow-wrap: anywhere; }
 	&[data-context="true"] .row-title { font-weight: var(--weight-normal); color: var(--text-subtle); }
 	& .row-title:hover { text-decoration: underline; }
+	/* A dropped issue is struck through and quiet. */
+	&[data-state="dropped"] .row-title { color: var(--text-subtle); font-weight: var(--weight-normal); text-decoration: line-through; }
 	& .row-label { color: var(--text-muted); }
+	/* The columns of a board row have a fixed width: kind and age line up
+	   from row to row, whatever is in them. */
+	& .row-col { display: flex; align-items: center; flex: none; }
+	& .row-kind { inline-size: var(--col-kind); justify-content: center; }
+	& .row-priority { inline-size: var(--icon-size); }
+	& .row-age { inline-size: var(--col-age); justify-content: flex-end; }
 	& .row-description { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 	/* The copy icon shows on hover and on keyboard focus within the row; a
 	   device without hover shows it always. */
@@ -53,6 +61,6 @@ copy action sit on the right. One line on a wide row. */
 	& time { white-space: nowrap; }
 	/* A narrow row drops the kind to stay on few lines. */
 	@container (inline-size < 36rem) {
-		& .row-side .badge[data-tone="kind"] { display: none; }
+		& .row-kind { display: none; }
 	}
 }

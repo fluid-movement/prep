@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
@@ -13,12 +14,26 @@ import (
 // overviewPage is the first page: what runs now across projects, then one
 // table row per project, the most recently active first.
 type overviewPage struct {
-	Active   []rowData
-	Ready    int
-	Projects []projectRow
+	Active []rowData
+	Ready  int
+	// ReadyIssues are the ready issues the empty "Active now" names and
+	// links, newest sign-off first, up to maxReadyShown; ReadyMore counts
+	// the rest.
+	ReadyIssues []titleLink
+	ReadyMore   int
+	Projects    []projectRow
 }
 
-func (overviewPage) crumbs() []crumb { return nil }
+func (overviewPage) crumbs() []crumb { return []crumb{{"Projects", ""}} }
+
+// maxReadyShown is how many ready issues the empty "Active now" lists.
+const maxReadyShown = 5
+
+// readyIssue is a ready issue and when it was signed off, for ordering.
+type readyIssue struct {
+	at   time.Time
+	link titleLink
+}
 
 // activeIssue is an in-progress issue and when it was claimed, for ordering.
 type activeIssue struct {
@@ -54,6 +69,7 @@ func (s *Server) overview(w http.ResponseWriter, r *http.Request) {
 func buildOverview(loads []overviewLoad) overviewPage {
 	var page overviewPage
 	var active []activeIssue
+	var ready []readyIssue
 	for _, l := range loads {
 		pr := projectRow{Key: l.Key, Name: l.Name, Href: projectHref(l.Key), Root: l.Root}
 		t := l.Tree
@@ -82,6 +98,11 @@ func buildOverview(loads []overviewLoad) overviewPage {
 				running = append(running, activeIssue{claimed: claimTime(i), project: l.Name, row: row})
 			case domain.StateReady:
 				pr.Ready++
+				ri := readyIssue{link: titleLink{i.Title, base + "i/" + url.PathEscape(id)}}
+				if i.Ready != nil {
+					ri.at = i.Ready.At
+				}
+				ready = append(ready, ri)
 			}
 		}
 		slices.SortFunc(running, byClaim)
@@ -98,6 +119,22 @@ func buildOverview(loads []overviewLoad) overviewPage {
 		page.Ready += pr.Ready
 		active = append(active, running...)
 		page.Projects = append(page.Projects, pr)
+	}
+	slices.SortFunc(ready, func(a, b readyIssue) int {
+		if c := b.at.Compare(a.at); c != 0 {
+			return c
+		}
+		if c := cmp.Compare(a.link.Text, b.link.Text); c != 0 {
+			return c
+		}
+		return cmp.Compare(a.link.Href, b.link.Href)
+	})
+	for k, r := range ready {
+		if k == maxReadyShown {
+			page.ReadyMore = len(ready) - k
+			break
+		}
+		page.ReadyIssues = append(page.ReadyIssues, r.link)
 	}
 	slices.SortFunc(active, byClaim)
 	for _, a := range active {

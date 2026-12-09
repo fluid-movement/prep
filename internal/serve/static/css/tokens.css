@@ -47,6 +47,8 @@
 	--border: color-mix(in oklab, var(--page-bg), var(--p-subtle) 45%);
 	--focus: var(--p-accent);
 	/* Tone roles: what a state means, for badges, glyphs and bars. */
+	/* Done is the success green, dropped the subtle tone, open a muted
+	   ring (see the state colors in the primitives). */
 	--tone-open: var(--state-open);
 	--tone-defined: var(--state-defined);
 	--tone-ready: var(--state-ready);
@@ -78,6 +80,12 @@
 
 /* Sizes of the components' fixed parts. */
 :root {
+	--header-height: 2.75rem;
+	--col-kind: 5.5rem;
+	--col-age: 5rem;
+	--entry-glyph: 1rem;
+	--mark-text: 0.6875rem;
+	--crumb-max: 28ch;
 	--card-min: 18rem;
 	--row-main-basis: 24rem;
 	--filter-min: 16rem;
@@ -89,10 +97,8 @@
 	--group-sticky-top: 0px;  /* a header above the list sets where group headers stick */
 }
 
-/* The segments of the project table's bar. They are graphics, not text, so
-   they may use the decorative subtle tone: done fades, open is the quiet
-   track and active is the accent. */
+/* The segments of the project table's bar. They are graphics, not text: done
+   is the success green, active the accent and open a quiet track. */
 :root {
-	--bar-done: var(--p-subtle);
 	--bar-open: color-mix(in oklab, var(--page-bg), var(--text-muted) 35%);
 }

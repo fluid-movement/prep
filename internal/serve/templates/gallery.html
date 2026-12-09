@@ -53,7 +53,7 @@
 <p class="gallery-line">{{range $g.Progress}}{{template "c-progress" .}} {{end}}</p>
 
 <h3>copy</h3>
-<p class="gallery-line">{{template "c-copy" "01GALLERYCOPY0000000000000"}}</p>
+<p class="gallery-line">{{template "c-copy" (copyid "01GALLERYCOPY0000000000000")}} {{template "c-copy" $g.CopyShort}}</p>
 
 <h3>row</h3>
 <ol class="rows">{{range .Rows}}{{template "c-row" .}}{{end}}</ol>

@@ -1,5 +1,5 @@
 {{/* A history as a timeline, newest first; the older events fold away. */}}
-{{define "c-timeline"}}<section class="timeline" data-c="timeline" aria-labelledby="timeline-title">
+{{define "c-timeline"}}<section class="timeline section" data-c="timeline" aria-labelledby="timeline-title">
 <h2 id="timeline-title">History</h2>
 <ol class="timeline-events">{{range .Recent}}{{template "timeline-event" .}}{{end}}</ol>
 {{if .Older}}<details class="timeline-older"><summary>Show {{len .Older}} older</summary>

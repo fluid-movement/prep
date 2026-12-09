@@ -3,7 +3,7 @@
 	inline-size: var(--bar-width);
 	block-size: var(--mark-size);
 	border-radius: var(--radius-1);
-	& rect[data-tone="done"] { fill: var(--bar-done); }
+	& rect[data-tone="done"] { fill: var(--tone-done); }
 	& rect[data-tone="active"] { fill: var(--tone-in-progress); }
 	& rect[data-tone="open"] { fill: var(--bar-open); }
 }

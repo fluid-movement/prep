@@ -19,7 +19,15 @@
 		gap: var(--space-1) var(--space-3);
 		min-inline-size: 0;
 	}
-	& .entry-glyph { inline-size: 1em; text-align: center; color: var(--text-subtle); }
+	& .entry-glyph {
+		flex: none;
+		inline-size: var(--entry-glyph);
+		text-align: center;
+		color: var(--text-subtle);
+		/* A decision is the accent, a finding the quiet tone, so the two
+		   differ in hue as well as in shape. */
+		&[data-kind="decision"] { color: var(--accent); }
+	}
 	& .entry-title {
 		color: var(--text);
 		font-weight: var(--weight-semibold);
@@ -31,7 +39,7 @@
 	& .entry-age { margin-inline-start: auto; font-size: var(--text-sm); color: var(--text-subtle); }
 	& .entry-desc {
 		margin: 0;
-		padding-inline-start: var(--row-indent);
+		padding-inline-start: calc(var(--entry-glyph) + var(--space-3));
 		font-size: var(--text-sm);
 		color: var(--text-muted);
 		white-space: nowrap;

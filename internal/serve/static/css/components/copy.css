@@ -12,7 +12,6 @@ prep-copy {
 		color: var(--text-muted);
 		&:hover { background: var(--row-hover); color: var(--text); }
 	}
-	& .copy-status { font-size: var(--text-sm); color: var(--success); }
 	/* Without the script the button does nothing, so it is not shown. */
 	&:not(:defined) .copy-button { display: none; }
 }

@@ -1,8 +1,9 @@
-{{/* The issues of one state under a header (glyph, name, count) that sticks
-while the group scrolls. A resolved group is a native <details>, closed,
-that opens without script. */}}
+{{/* The issues of one state under a header that sticks while the group
+scrolls. An open state shows its glyph, name and count. A resolved state is a
+native <details>, closed, that opens without script: its whole summary is the
+toggle, with a chevron and the action it takes ("Show 258 done"). */}}
 {{define "c-group"}}{{if .Collapsed}}<details class="group" id="{{.ID}}" data-c="group" data-state="{{.State}}">
-<summary class="group-head">{{template "c-glyph" .Glyph}}<span class="group-name">{{.Name}}</span><span class="group-count">{{.Count}}</span><span class="group-toggle"></span></summary>
+<summary class="group-head"><span class="group-chevron" aria-hidden="true"></span>{{template "c-glyph" .Glyph}}<span class="group-name"><span class="group-show">Show {{.Count}} {{.Name}}</span><span class="group-hide">Hide {{.Count}} {{.Name}}</span></span></summary>
 <ol class="rows">
 {{range .Rows}}{{template "c-row" .}}{{end}}
 </ol>

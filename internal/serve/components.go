@@ -50,6 +50,8 @@ type rowData struct {
 	// leads with a state glyph and ends with a short ID and the age of the
 	// last activity. Other lists keep the plain row.
 	Board bool
+	// Resolved is a done or dropped issue: it shows no priority.
+	Resolved bool
 	// StateGlyph is the state's glyph, or blocked's when the issue is blocked.
 	StateGlyph glyph
 	// PriorityGlyph is set only when the priority is not medium.
@@ -60,6 +62,14 @@ type rowData struct {
 	// what the board shows, the head is hidden, and both are copied.
 	IDHead, IDTail string
 }
+
+// copyID is the input of the copy component: the ID that is copied and, for
+// a short form, the hidden head and the shown tail of the ID.
+type copyID struct{ ID, Head, Tail string }
+
+// CopyID is the row's copy input: the full ID, shown as its tail on a
+// board row.
+func (r rowData) CopyID() copyID { return copyID{ID: r.ID, Head: r.IDHead, Tail: r.IDTail} }
 
 // glyph is an icon from the inline sprite (templates/c/glyph.html): a state,
 // blocked, or a priority ("priority-high"), with its accessible name.
@@ -183,7 +193,9 @@ func rowFor(t *domain.Tree, base, id string, depth int, context bool) rowData {
 		ID: id, Href: base + "i/" + url.PathEscape(id), Title: i.Title, Depth: depth, Context: context,
 		State: badge{string(t.State(id)), string(t.State(id))}, Kind: badge{string(i.Kind), "kind"}, Tags: i.Tags,
 	}
-	if i.Priority != "" {
+	st := t.State(id)
+	r.Resolved = st == domain.StateDone || st == domain.StateDropped
+	if i.Priority != "" && !r.Resolved {
 		r.Priority = &badge{string(i.Priority), "priority-" + string(i.Priority)}
 	}
 	switch {

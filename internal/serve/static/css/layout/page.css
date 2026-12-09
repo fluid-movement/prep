@@ -12,3 +12,13 @@
 	margin-block-end: var(--space-2);
 	&:empty { display: none; }
 }
+
+/* The ready issues the overview names when nothing is in progress. */
+.ready-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}

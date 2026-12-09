@@ -6,23 +6,37 @@ import (
 	"html/template"
 	"strings"
 	"time"
+
+	"golang.org/x/net/html"
+
+	"github.com/fluid-movement/prep/internal/domain"
 )
 
 // The inputs of the detail and knowledge components: the properties rail
 // (c/rail), the acceptance checklist (c/checklist), the history timeline
 // (c/timeline) and a knowledge entry's line (c/entry).
 
-// railLink is a link in the rail: an issue or an entry, with its state or
-// the progress of its children.
+// railLink is a link in the rail: an issue or an entry, with its state
+// glyph or the progress of its children. State is the issue's state ("done",
+// "dropped": the title is struck), empty for an entry.
 type railLink struct {
 	Title, Href string
-	Badge       *badge
+	State       string
+	Glyph       *glyph
 	Progress    *progress
+}
+
+// issueLink is a rail link to an issue with its state's glyph.
+func issueLink(title, href string, st domain.State) railLink {
+	return railLink{Title: title, Href: href, State: string(st), Glyph: &glyph{string(st), string(st)}}
 }
 
 // railFact is one labelled fact of the rail. Its parts are optional; Text
 // comes before At, which is a stored time shown relative by the browser.
 type railFact struct {
+	// Meta marks the facts the narrow detail shows in one line under the
+	// title (state, kind, priority) instead of in the rail.
+	Meta   bool
 	Label  string
 	Badges []badge
 	Tags   []string
@@ -43,6 +57,17 @@ type rail struct {
 	Facts  []railFact
 	Notes  []note
 	Groups []railGroup
+}
+
+// meta is the badges of the rail's meta facts, in order.
+func (r rail) meta() []badge {
+	var out []badge
+	for _, f := range r.Facts {
+		if f.Meta {
+			out = append(out, f.Badges...)
+		}
+	}
+	return out
 }
 
 // checkItem is one acceptance criterion; its text is markdown already
@@ -96,6 +121,36 @@ func inlineMarkdown(src string, l links) template.HTML {
 		}
 	}
 	return template.HTML(h)
+}
+
+// flattenInline renders a short markdown text as inline text for a list
+// line: block elements (paragraphs, lists, headings) are dropped and their
+// text runs on, separated by a space, so a description written as a list
+// reads as one line.
+func flattenInline(src string, l links) template.HTML {
+	z := html.NewTokenizer(strings.NewReader(string(markdown(src, l))))
+	var b strings.Builder
+	space := func() {
+		if s := b.String(); s != "" && !strings.HasSuffix(s, " ") {
+			b.WriteByte(' ')
+		}
+	}
+	for {
+		switch z.Next() {
+		case html.ErrorToken:
+			return template.HTML(strings.TrimSpace(b.String()))
+		case html.TextToken, html.SelfClosingTagToken:
+			b.Write(z.Raw())
+		case html.StartTagToken, html.EndTagToken:
+			name, _ := z.TagName()
+			switch string(name) {
+			case "a", "code", "em", "strong", "del":
+				b.Write(z.Raw())
+			default:
+				space()
+			}
+		}
+	}
 }
 
 // dropHeading removes a leading heading that repeats title, so a section

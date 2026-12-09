@@ -8,19 +8,20 @@ import (
 
 type knowledgePage struct {
 	ProjectName, ProjectHref string
+	Failed                   string
 	Tabs                     []tab
 	Entries                  []knowEntry
 }
 
 func (p knowledgePage) crumbs() []crumb {
-	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}}
+	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}, {"Knowledge", ""}}
 }
 
 // knowledgeList shows the decisions and findings, in the order the TUI's
 // knowledge screen lists them, superseded ones left out as the TUI does by
 // default. The tabs narrow it to one kind with ?type=decision or finding.
 func (s *Server) knowledgeList(w http.ResponseWriter, r *http.Request) {
-	e, t, _, ok := s.lookup(w, r.PathValue("key"))
+	e, t, loadErr, ok := s.lookup(w, r.PathValue("key"))
 	if !ok {
 		return
 	}
@@ -42,6 +43,9 @@ func (s *Server) knowledgeList(w http.ResponseWriter, r *http.Request) {
 		{"Decisions", base + "k/?type=decision", kind == "decision"},
 		{"Findings", base + "k/?type=finding", kind == "finding"},
 	}}
+	if loadErr != nil {
+		data.Failed = loadErr.Error()
+	}
 	for _, p := range paths {
 		data.Entries = append(data.Entries, knowEntryFor(base, t.Knowledge[p]))
 	}

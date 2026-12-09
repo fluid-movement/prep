@@ -9,6 +9,7 @@
 </ol>
 {{else}}
 <p class="empty">Nothing in progress. {{.Ready}} ready.</p>
+{{with .ReadyIssues}}<ul class="ready-list">{{range .}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}{{if $.ReadyMore}}<li class="empty">and {{$.ReadyMore}} more</li>{{end}}</ul>{{end}}
 {{end}}
 </section>
 

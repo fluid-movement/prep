@@ -1,19 +1,17 @@
 /* Acceptance criteria: a checkbox mark, the text, and the n/m count in the
    header. A met criterion is marked and its text recedes. */
 .checklist {
-	margin-block: var(--space-6) var(--space-2);
 	& .checklist-head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: var(--space-1) var(--space-3);
 	}
-	& h2 { margin: 0; }
 	& .checklist-items {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
-		margin: var(--space-2) 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -25,9 +23,14 @@
 		block-size: var(--icon-size);
 		border: var(--stroke-thick) solid var(--text-muted);
 		border-radius: var(--radius-1);
+		display: grid;
+		place-items: center;
+		font-size: var(--mark-text);
+		line-height: var(--leading-tight);
 	}
 	& .check[data-checked="true"] {
 		& .check-mark { border-color: var(--success); background: var(--success); }
+		& .check-mark::after { content: "\2713"; color: var(--page-bg); font-weight: var(--weight-bold); }
 		& .check-text { color: var(--text-muted); }
 	}
 	& .check-text { overflow-wrap: anywhere; }

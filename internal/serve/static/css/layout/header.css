@@ -1,22 +1,28 @@
-/* The site header is one bar: the name, the crumbs of the page, the project
-   switch and the live indicator. The crumbs are the crumbs component; the
-   bar only places them and sets their separator. */
+/* The site header is one bar of one height on every page: the name, the crumbs
+   of the page, the project switch and the live indicator. The crumbs are the
+   crumbs component; the bar only places them, sets their separator and keeps
+   them on one line, the last step cut short when the bar is narrow. */
 .site-header {
-	padding-block: var(--space-2);
 	border-block-end: var(--stroke) solid var(--border);
 	& .site-bar {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2) var(--space-4);
+		gap: var(--space-4);
+		block-size: var(--header-height);
 	}
-	& .site-name { font-weight: var(--weight-bold); text-decoration: none; color: var(--accent); }
+	& .site-name { flex: none; font-weight: var(--weight-bold); text-decoration: none; color: var(--accent); }
 	& .crumbs {
 		min-inline-size: 0;
 		margin-block-end: 0;
 		font-size: var(--text-sm);
-		& [data-c="crumbs"] li + li::before { content: "\25B8"; }
+		& [data-c="crumbs"] {
+			flex-wrap: nowrap;
+			& li { white-space: nowrap; }
+			& li:last-child { min-inline-size: 0; max-inline-size: var(--crumb-max); overflow: hidden; text-overflow: ellipsis; }
+			& li + li::before { content: "\25B8"; }
+		}
 	}
+	& .switch { flex: none; }
 	/* The dot itself is the live indicator of components/live.css. */
-	& .live-dot { margin-inline-start: auto; }
+	& .live-dot { flex: none; margin-inline-start: auto; }
 }

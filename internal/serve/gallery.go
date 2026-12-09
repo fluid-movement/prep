@@ -32,7 +32,9 @@ type galleryPage struct {
 	Filter   projectPage
 	Alerts   []note
 	Time     time.Time
-	Prose    string
+	// CopyShort is the copy action of a board row: the tail of the ID shows.
+	CopyShort copyID
+	Prose     string
 	// List block: every glyph of the sprite.
 	Glyphs []glyph
 	// Overview and header (wave 1): the site header, the project switch,
@@ -143,6 +145,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	g.Filter = projectPage{View: "All", Q: "web"}
 	g.Prose = strings.Repeat("Prose keeps a readable line length however wide the window is. ", 6)
 	g.Time = time.Date(2026, 1, 2, 9, 30, 0, 0, time.UTC)
+	g.CopyShort = copyID{ID: "01GALLERYCOPYSHORT0000000", Head: "01GALLERYCOPYSHORT0", Tail: "000000"}
 	g.Alerts = []note{{"Something failed to load.", "error"}, {"Heads up.", "warning"}}
 	// Overview and header (wave 1).
 	g.Switch = []tab{{"Issues", "#", true}, {"Knowledge", "#", false}}
@@ -167,19 +170,24 @@ func galleryDetail(g *galleryPage) {
 	at := g.Time
 	g.Rail = rail{
 		Facts: []railFact{
-			{Label: "State", Badges: []badge{{"in-progress", "in-progress"}}},
-			{Label: "Kind", Badges: []badge{{"code", "kind"}}},
-			{Label: "Priority", Badges: []badge{{"high", "priority-high"}}},
+			{Meta: true, Label: "State", Badges: []badge{{"in-progress", "in-progress"}}},
+			{Meta: true, Label: "Kind", Badges: []badge{{"code", "kind"}}},
+			{Meta: true, Label: "Priority", Badges: []badge{{"high", "priority-high"}}},
 			{Label: "Tags", Tags: []string{"web", "design"}},
 			{Label: "ID", Copy: "01GALLERYRAILID00000000000"},
 			{Label: "Claimed", Text: "by agent", At: &at},
 		},
 		Notes: []note{{"stale", "error"}},
 		Groups: []railGroup{
-			{Title: "Parent", Links: []railLink{{Title: "A parent issue", Href: "#", Badge: &badge{"in-progress", "in-progress"}, Progress: &progress{1, 3}}}},
+			{Title: "Parent", Links: []railLink{func() railLink {
+				l := issueLink("A parent issue", "#", domain.StateInProgress)
+				l.Progress = &progress{1, 3}
+				return l
+			}()}},
 			{Title: "Children", Progress: &progress{2, 4}, Links: []railLink{
-				{Title: "A child issue", Href: "#", Badge: &badge{"done", "done"}},
-				{Title: "An open child", Href: "#", Badge: &badge{"open", "open"}},
+				issueLink("A child issue", "#", domain.StateDone),
+				issueLink("An open child", "#", domain.StateOpen),
+				issueLink("A dropped child", "#", domain.StateDropped),
 			}},
 			{Title: "Knowledge", Links: []railLink{{Title: "A decision", Href: "#"}}},
 		},

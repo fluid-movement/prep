@@ -3,6 +3,7 @@ package serve
 import (
 	"html/template"
 	"net/http"
+	"net/url"
 
 	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/view"
@@ -11,6 +12,8 @@ import (
 type entryPage struct {
 	ProjectName, ProjectHref string
 	Title                    string
+	Failed                   string
+	Meta                     []badge
 	Lede                     template.HTML
 	Relations                []knowEntry
 	Body                     template.HTML
@@ -18,21 +21,21 @@ type entryPage struct {
 }
 
 func (p entryPage) crumbs() []crumb {
-	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}, {"Knowledge", p.ProjectHref + "k/"}}
+	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}, {"Knowledge", p.ProjectHref + "k/"}, {p.Title, ""}}
 }
 
 // entryView serves one entry: its text with its description as the lede,
 // the records it supersedes or is superseded by, and in the rail its facts
 // and the issues that cite it.
 func (s *Server) entryView(w http.ResponseWriter, r *http.Request) {
-	e, t, _, ok := s.lookup(w, r.PathValue("key"))
+	e, t, loadErr, ok := s.lookup(w, r.PathValue("key"))
 	if !ok {
 		return
 	}
 	bpath := "/" + r.PathValue("path")
 	ent := t.Knowledge[bpath]
 	if ent == nil {
-		s.notFoundMsg(w, "No knowledge entry "+bpath+" in "+e.Name+".")
+		s.notFoundIn(w, e, "knowledge", "No knowledge entry "+bpath+" in "+e.Name+".")
 		return
 	}
 	base := projectHref(e.Key)
@@ -42,7 +45,11 @@ func (s *Server) entryView(w http.ResponseWriter, r *http.Request) {
 		Lede: inlineMarkdown(ent.Description, l),
 		Body: markdown(dropHeading(ent.Body, ent.Title), l),
 	}
+	if loadErr != nil {
+		p.Failed = loadErr.Error()
+	}
 	p.Rail = entryRail(t, base, ent)
+	p.Meta = p.Rail.meta()
 	for _, rel := range view.RecordLinks(t, ent) {
 		if re := t.Knowledge[rel.Path]; re != nil {
 			k := knowEntryFor(base, re)
@@ -56,7 +63,7 @@ func (s *Server) entryView(w http.ResponseWriter, r *http.Request) {
 // entryRail is the entry's facts: its kind, scope, record ID, notes, and
 // the issues that cite it.
 func entryRail(t *domain.Tree, base string, ent *domain.Entry) rail {
-	r := rail{Facts: []railFact{{Label: "Kind", Badges: []badge{{ent.Type, "kind"}}}}}
+	r := rail{Facts: []railFact{{Meta: true, Label: "Kind", Badges: []badge{{ent.Type, "kind"}}}}}
 	if len(ent.Scope) > 0 {
 		r.Facts = append(r.Facts, railFact{Label: "Scope", Tags: ent.Scope})
 	}
@@ -75,7 +82,7 @@ func entryRail(t *domain.Tree, base string, ent *domain.Entry) rail {
 	var refs []railLink
 	for _, id := range view.EntryIssues(t, ent) {
 		if i := t.Issues[id]; i != nil {
-			refs = append(refs, railLink{Title: i.Title, Href: base + "i/" + id, Badge: &badge{string(t.State(id)), string(t.State(id))}})
+			refs = append(refs, issueLink(i.Title, base+"i/"+url.PathEscape(id), t.State(id)))
 		}
 	}
 	if len(refs) > 0 {
@@ -89,7 +96,7 @@ func knowEntryFor(base string, e *domain.Entry) knowEntry {
 	k := knowEntry{
 		ID: anchorID(e.Path), Href: entryHref(base, e.Path), Title: e.Title,
 		Kind: badge{e.Type, "kind"}, Glyph: kindGlyph(e.Type), Tags: e.Scope,
-		Desc: inlineMarkdown(e.Description, links{base: base, from: e.Path}),
+		Desc: flattenInline(e.Description, links{base: base, from: e.Path}),
 	}
 	if e.Superseded {
 		k.Note = &note{"superseded", "muted"}

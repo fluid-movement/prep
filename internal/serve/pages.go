@@ -42,6 +42,8 @@ type pageSet struct {
 var funcs = template.FuncMap{
 	"note": func(text, tone string) note { return note{text, tone} },
 	"last": func(i int, s []crumb) bool { return i == len(s)-1 },
+	// copyid is the copy component's input for an ID shown in full.
+	"copyid": func(id string) copyID { return copyID{ID: id} },
 }
 
 func parsePages() (map[string]*pageSet, error) {
@@ -107,12 +109,36 @@ func (s *Server) render(w http.ResponseWriter, status int, name, title string, b
 	_, _ = buf.WriteTo(w)
 }
 
-type notFoundPage struct{ Message string }
+// notFoundPage is the page for something missing. Project is the project it
+// was looked up in, when it is known: the crumbs keep it and Back links to
+// its issues or knowledge; otherwise Back links to the projects.
+type notFoundPage struct {
+	Message string
+	Project *crumb
+	Back    crumb
+}
 
-func (notFoundPage) crumbs() []crumb { return []crumb{{"Projects", "/"}} }
+func (p notFoundPage) crumbs() []crumb {
+	c := []crumb{{"Projects", "/"}}
+	if p.Project != nil {
+		c = append(c, *p.Project)
+	}
+	return append(c, crumb{"Not found", ""})
+}
 
 func (s *Server) notFoundMsg(w http.ResponseWriter, msg string) {
-	s.render(w, http.StatusNotFound, "notfound", "Not found", notFoundPage{Message: msg})
+	s.render(w, http.StatusNotFound, "notfound", "Not found", notFoundPage{Message: msg, Back: crumb{"Back to the projects", "/"}})
+}
+
+// notFoundIn is the not-found page for something missing in a known project;
+// section is "issues" or "knowledge", the list Back links to.
+func (s *Server) notFoundIn(w http.ResponseWriter, e entry, section, msg string) {
+	base := projectHref(e.Key)
+	back := crumb{"Back to the issues of " + e.Name, base}
+	if section == "knowledge" {
+		back = crumb{"Back to the knowledge of " + e.Name, base + "k/"}
+	}
+	s.render(w, http.StatusNotFound, "notfound", "Not found", notFoundPage{Message: msg, Project: &crumb{e.Name, base}, Back: back})
 }
 
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {

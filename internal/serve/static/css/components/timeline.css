@@ -1,8 +1,6 @@
 /* A history: dated events down a rule, newest first. The older events sit
    in a details element, folded until asked for. */
 .timeline {
-	margin-block: var(--space-6) var(--space-2);
-	& h2 { margin: 0 0 var(--space-2); }
 	& .timeline-events {
 		display: flex;
 		flex-direction: column;

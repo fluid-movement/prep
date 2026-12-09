@@ -3,7 +3,10 @@ the issues that cite it in the rail. */}}
 {{define "head"}}<h1>{{.Title}}</h1>{{end}}
 
 {{define "content"}}
+{{template "glyph-sprite"}}
+{{template "c-failed" .Failed}}
 <div class="detail">
+<div class="detail-meta">{{range .Meta}}{{template "c-badge" .}}{{end}}</div>
 <div class="detail-grid">
 <div class="detail-main">
 {{with .Lede}}<p class="lede">{{.}}</p>{{end}}

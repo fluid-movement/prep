@@ -172,7 +172,7 @@ func TestTreeModeKeepsDepthAndProgressAndGroupsOff(t *testing.T) {
 	if !strings.Contains(rowHTML(t, body, ids["alpha"]), `data-depth="1"`) {
 		t.Error("tree mode lost the depth of a child")
 	}
-	if !strings.Contains(rowHTML(t, body, ids["parent"]), `<progress value="0" max="2">`) {
+	if !strings.Contains(rowHTML(t, body, ids["parent"]), `<progress value="0" max="2" aria-label="Progress: 0 of 2">`) {
 		t.Errorf("the parent shows no progress: %s", rowHTML(t, body, ids["parent"]))
 	}
 	if !strings.Contains(body, `href="/p/`+fixtureID+`/?view=`) || !strings.Contains(body, "Group by state") {

@@ -11,6 +11,11 @@
 	& .rail-facts { display: grid; gap: var(--space-2); margin: 0; }
 	& .rail-fact { display: grid; gap: var(--space-1); }
 	& dt { color: var(--text-subtle); }
+	& .rail-text { overflow-wrap: anywhere; }
+	/* A narrow detail shows these facts under its title instead. */
+	@container (inline-size < 56rem) {
+		& .rail-fact[data-meta] { display: none; }
+	}
 	& dd {
 		display: flex;
 		flex-wrap: wrap;
@@ -38,5 +43,6 @@
 		list-style: none;
 		& li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 		& a { color: var(--text); overflow-wrap: anywhere; }
+		& li[data-state="dropped"] a { color: var(--text-subtle); text-decoration: line-through; }
 	}
 }

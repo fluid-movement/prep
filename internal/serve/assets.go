@@ -106,10 +106,20 @@ func primitives() (string, error) {
 		fmt.Fprintf(&b, "\t--p-%s: light-dark(%s, %s);\n", t, light.Colors[t].Hex, dark.Colors[t].Hex)
 	}
 	for _, s := range stateNames {
-		fmt.Fprintf(&b, "\t--state-%s: var(--p-%s);\n", s, textToken(palette.StateToken(s)))
+		fmt.Fprintf(&b, "\t--state-%s: var(--p-%s);\n", s, textToken(webStateToken(s)))
 	}
 	b.WriteString("}\n")
 	return b.String(), nil
+}
+
+// webStateToken is the palette token the web UI draws a state with: the
+// palette's (as the TUI draws it) except done, which is the success green so
+// finished work is scannable; the glyph shapes keep done and ready apart.
+func webStateToken(s domain.State) string {
+	if s == domain.StateDone {
+		return "success"
+	}
+	return palette.StateToken(s)
 }
 
 // textToken is the palette token a text color is drawn from. The palette's

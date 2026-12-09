@@ -25,4 +25,24 @@
 	& .table-running a { color: inherit; text-decoration: none; }
 	& .table-running a:hover { text-decoration: underline; }
 	& time { color: var(--text-muted); white-space: nowrap; }
+	/* The legend names the bar's segments in the header cell. */
+	& .table-legend {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-3);
+		margin-inline-start: var(--space-2);
+		font-weight: var(--weight-normal);
+		& > span::before {
+			content: "";
+			display: inline-block;
+			inline-size: var(--mark-size);
+			block-size: var(--mark-size);
+			margin-inline-end: var(--space-1);
+			border-radius: var(--radius-1);
+			background: var(--legend);
+		}
+		& .legend-done { --legend: var(--tone-done); }
+		& .legend-active { --legend: var(--tone-in-progress); }
+		& .legend-open { --legend: var(--bar-open); }
+	}
 }

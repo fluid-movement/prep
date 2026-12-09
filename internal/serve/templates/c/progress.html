@@ -1,1 +1,1 @@
-{{define "c-progress"}}<span class="progress" data-c="progress"><progress value="{{.Done}}" max="{{.Total}}">{{.Done}}/{{.Total}}</progress><span class="progress-text">{{.Done}}/{{.Total}}</span></span>{{end}}
+{{define "c-progress"}}<span class="progress" data-c="progress"><progress value="{{.Done}}" max="{{.Total}}" aria-label="Progress: {{.Done}} of {{.Total}}">{{.Done}}/{{.Total}}</progress><span class="progress-text" aria-hidden="true">{{.Done}}/{{.Total}}</span></span>{{end}}

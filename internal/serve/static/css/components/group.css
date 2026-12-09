@@ -19,9 +19,18 @@
 		list-style: none;
 	}
 	& .group-count { color: var(--text-muted); font-weight: var(--weight-normal); font-size: var(--text-sm); }
-	& .group-toggle { margin-inline-start: auto; font-weight: var(--weight-normal); font-size: var(--text-sm); color: var(--text-muted); }
 }
-/* A resolved group is a closed <details>: the summary is the header. */
-details.group > summary { cursor: pointer; }
-details.group > summary .group-toggle::before { content: "Show"; }
-details.group[open] > summary .group-toggle::before { content: "Hide"; }
+/* A resolved group is a closed <details>: the whole summary is the toggle. It
+   names its action ("Show 258 done", "Hide 258 done") and has a chevron. */
+details.group > summary {
+	cursor: pointer;
+	&:hover { background: var(--row-hover); }
+	& .group-chevron::before { content: "\25B8"; color: var(--text-muted); }
+	& .group-name { color: var(--text-muted); font-weight: var(--weight-normal); }
+	& .group-hide { display: none; }
+}
+details.group[open] > summary {
+	& .group-chevron::before { content: "\25BE"; }
+	& .group-show { display: none; }
+	& .group-hide { display: inline; }
+}

@@ -1,4 +1,6 @@
-{{define "c-section"}}<details class="section" data-c="section" open>
-<summary>{{.Title}}</summary>
+{{/* A titled part of a detail: Requirement, Context, Acceptance and History
+all share this style (the checklist and the timeline carry the class too). */}}
+{{define "c-section"}}<section class="section" data-c="section">
+<h2>{{.Title}}</h2>
 <div class="section-body prose">{{.Body}}</div>
-</details>{{end}}
+</section>{{end}}
