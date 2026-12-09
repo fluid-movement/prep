@@ -10,8 +10,11 @@
 | `prep serve status [--json]` | Whether it runs, its URL, pid, version and whether its build matches this binary. |
 | `prep serve open` | Open the overview in the default browser. |
 | `prep serve stop` | Stop it. |
+| `prep serve restart --if-running` | Replace a running daemon with this build on its port. Does nothing when none runs. `prep update` and `just install` run it. |
 
 The commands work in any directory. Nothing else starts the daemon, hooks included.
+
+After `prep update` or `just install`, a running daemon is restarted on the new build; if that fails, the update still succeeds and says how to start the daemon. After an upgrade by another tool (Homebrew, go install), open pages say that prep was updated and to run `prep serve`. Open pages reload themselves when the daemon's build changes.
 
 The daemon is alive exactly while it holds a lock on `$XDG_STATE_HOME/prep/serve.lock` (default `~/.local/state/prep`). `serve.json` there says where it listens, and `serve.log` is its output. If the port is used by another program, `prep serve` fails; choose another with `--port`.
 

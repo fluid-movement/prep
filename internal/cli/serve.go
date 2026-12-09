@@ -15,7 +15,7 @@ import (
 	"github.com/fluid-movement/prep/internal/serve"
 )
 
-const serveUsage = "serve [--port N] | stop | status | open  web UI: start the background server (default port 9239; one per user) or stop it, show its status and URL, or open it in the browser; works in any directory"
+const serveUsage = "serve [--port N] | stop | status | open | restart --if-running  web UI: start the background server (default port 9239; one per user), stop it, show its status and URL, open it in the browser, or replace a running one with this build; works in any directory"
 
 // cmdServe is `prep serve`. Main dispatches it before project resolution:
 // the daemon serves every registered project, and none of its commands needs
@@ -32,6 +32,10 @@ func cmdServe(a *app, args []string) error {
 	port := serve.DefaultPort
 	if sub == "" || sub == "run" {
 		fs.IntVar(&port, "port", serve.DefaultPort, "port to listen on, on 127.0.0.1")
+	}
+	ifRunning := false
+	if sub == "restart" {
+		fs.BoolVar(&ifRunning, "if-running", false, "restart only a daemon that is running; with none, do nothing")
 	}
 	pos, err := parse(fs, rest)
 	if err != nil {
@@ -59,8 +63,13 @@ func cmdServe(a *app, args []string) error {
 		return a.serveStatus(ctl)
 	case "open":
 		return a.serveOpen(ctl)
+	case "restart":
+		if !ifRunning {
+			return usageErr("serve restart: needs --if-running; only prep serve starts a daemon")
+		}
+		return a.serveRestart(ctl)
 	}
-	return usageErr("serve: unknown subcommand %q; usage: prep serve [--port N] | stop | status | open", sub)
+	return usageErr("serve: unknown subcommand %q; usage: prep serve [--port N] | stop | status | open | restart --if-running", sub)
 }
 
 func (a *app) serveStart(ctl *serve.Controller, port int) error {
@@ -149,6 +158,23 @@ func (a *app) serveStatus(ctl *serve.Controller) error {
 			match = "no; run prep serve to restart it on this build"
 		}
 		a.printf("prep serve: running at %s\n  pid %d, version %s, build %s\n  build matches this prep: %s\n", in.URL(), in.PID, in.Version, in.Build, match)
+	}
+	return nil
+}
+
+// serveRestart replaces a running daemon with this build; prep update and
+// just install run it from the new binary, quietly when none runs.
+func (a *app) serveRestart(ctl *serve.Controller) error {
+	url, restarted, err := ctl.Restart()
+	if err != nil {
+		return err
+	}
+	if a.json {
+		a.emit(map[string]any{"restarted": restarted, "url": url})
+		return nil
+	}
+	if restarted {
+		a.printf("prep serve: restarted at %s\n", url)
 	}
 	return nil
 }

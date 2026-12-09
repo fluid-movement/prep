@@ -2,7 +2,7 @@
 // holds an event stream for the page's own URL: "hello" names the server's
 // build (another build than this page's reloads the page), "view" carries
 // the rendered page, which is morphed into <main> so scroll position and
-// open <details> stay. A lost stream shows "disconnected" and is retried at
+// open <details> stay; "updated" says the daemon runs another build now. A lost stream shows "disconnected" and is retried at
 // a capped interval.
 import { Idiomorph } from "./vendor/idiomorph.esm.js";
 import { formatTimes } from "./prep-time.js";
@@ -48,6 +48,7 @@ export class PrepLive extends HTMLElement {
 			if (build !== this.getAttribute("build")) location.reload();
 		});
 		source.addEventListener("view", (event) => this.#morph(event.data));
+		source.addEventListener("updated", (event) => this.#notice(event.data));
 		source.addEventListener("error", () => {
 			this.#show(true);
 			// The browser retries a dropped stream itself; a refused one
@@ -65,6 +66,13 @@ export class PrepLive extends HTMLElement {
 		clearTimeout(this.#retry);
 		this.#source?.close();
 		this.#source = null;
+	}
+
+	#notice(message) {
+		const notice = this.querySelector(".live-notice");
+		if (!notice) return;
+		notice.textContent = message;
+		notice.hidden = false;
 	}
 
 	#show(disconnected) {

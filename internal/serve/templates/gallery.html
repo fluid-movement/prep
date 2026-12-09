@@ -27,6 +27,9 @@
 <h3>live status (shown while the stream is disconnected)</h3>
 <p class="live-status" role="status">disconnected</p>
 
+<h3>live notice (shown when the daemon runs another build)</h3>
+<p class="live-notice" role="status">prep was updated; run prep serve</p>
+
 <h3>progress</h3>
 <p class="gallery-line">{{range $g.Progress}}{{template "c-progress" .}} {{end}}</p>
 

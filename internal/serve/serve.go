@@ -43,6 +43,9 @@ type Config struct {
 	// Default time.Now and a time.Ticker.
 	Now  func() time.Time
 	Tick func(d time.Duration) (c <-chan time.Time, stop func())
+	// ReadBuild reads the build ID of the executable the daemon runs from,
+	// every buildEvery while a stream is open; default BuildID. Tests inject it.
+	ReadBuild func() string
 }
 
 // Server renders the web UI.
@@ -54,10 +57,15 @@ type Server struct {
 
 	// Live updates: per-project memos, the loader they call, the periodic
 	// work counters and the stop signal of the streams.
-	smu      sync.Mutex
-	states   map[string]*projState
-	loader   func(root string) (*domain.Tree, error)
-	stats    stats
+	smu    sync.Mutex
+	states map[string]*projState
+	loader func(root string) (*domain.Tree, error)
+	stats  stats
+	// The build check of the streams: the executable's build ID, read at
+	// most every buildEvery.
+	bmu      sync.Mutex
+	buildAt  time.Time
+	buildNow string
 	quit     chan struct{}
 	quitOnce sync.Once
 }
@@ -76,6 +84,9 @@ func New(cfg Config) (*Server, error) {
 	}
 	if cfg.Now == nil {
 		cfg.Now = time.Now
+	}
+	if cfg.ReadBuild == nil {
+		cfg.ReadBuild = BuildID
 	}
 	if cfg.Tick == nil {
 		cfg.Tick = func(d time.Duration) (<-chan time.Time, func()) {

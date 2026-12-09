@@ -343,6 +343,29 @@ func (c *Controller) waitFree(wait time.Duration) bool {
 	}
 }
 
+// Restart replaces the running daemon with this build on the port it
+// listens on, so open pages and the URL keep working. With no daemon running
+// it does nothing: nothing but prep serve starts one. restarted is false in
+// that case.
+func (c *Controller) Restart() (url string, restarted bool, err error) {
+	if _, err := os.Stat(c.path(lockName)); errors.Is(err, os.ErrNotExist) {
+		return "", false, nil
+	}
+	held, err := c.held()
+	if err != nil || !held {
+		return "", false, err
+	}
+	in, err := c.infoWait(durOr(c.StartWait, 3*time.Second))
+	if err != nil {
+		return "", false, &domain.Error{Code: domain.ErrIO, Message: err.Error(), Next: "prep serve stop, then prep serve"}
+	}
+	if _, err := c.Stop(); err != nil {
+		return "", false, err
+	}
+	url, _, err = c.Start(in.Port)
+	return url, err == nil, err
+}
+
 // Open opens the overview in the default browser. It reports the URL and
 // whether a browser was started; with no opener the caller prints the URL.
 // With no daemon running it is E_NOT_FOUND.

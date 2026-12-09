@@ -441,6 +441,35 @@ func TestStartReplacesADaemonThatDiffers(t *testing.T) {
 	}
 }
 
+func TestRestartDoesNothingWithNoDaemon(t *testing.T) {
+	c, dir := controller(t)
+	url, restarted, err := c.Restart()
+	if err != nil || restarted || url != "" {
+		t.Fatalf("Restart = %q %v %v, want nothing", url, restarted, err)
+	}
+	for _, name := range []string{infoName, logName, "children.txt"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+			t.Errorf("%s exists: restart started a daemon", name)
+		}
+	}
+}
+
+func TestRestartReplacesADaemonOfAnotherBuild(t *testing.T) {
+	c, dir := controller(t)
+	old := startFake(t, dir, "build-b", "ok")
+	in, _ := c.readInfo()
+	url, restarted, err := c.Restart()
+	if err != nil || !restarted {
+		t.Fatalf("Restart = %q %v %v", url, restarted, err)
+	}
+	waitDead(t, old)
+	st, err := c.Status()
+	if err != nil || !st.Running || st.Info.PID == old || st.Info.Port != in.Port || st.Info.Build != "build-a" || url != in.URL() {
+		t.Fatalf("status = %+v %v, url %s", st, err, url)
+	}
+	t.Cleanup(func() { _, _ = c.Stop() })
+}
+
 func TestStartPortTakenByAnotherProgram(t *testing.T) {
 	c, dir := controller(t)
 	var tail bytes.Buffer

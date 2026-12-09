@@ -1,8 +1,12 @@
 package cli
 
 import (
+	"bytes"
+	"errors"
 	"flag"
+	"io"
 	"os/exec"
+	"strings"
 
 	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/update"
@@ -64,9 +68,35 @@ func cmdUpdate(a *app, args []string) error {
 				a.printf("prep: refreshing harness integrations failed (%v); run prep setup --refresh\n", err)
 			}
 		}
+		// A running daemon runs the new build too. A failed restart does not
+		// fail the update: the reason is said, and how to start it.
+		if err := restartDaemon(u.Exe, a); err != nil {
+			result["restart_error"] = err.Error()
+			if !a.json {
+				a.printf("updated; daemon not restarted: %v; run prep serve\n", err)
+			}
+		}
 	}
 	if a.json {
 		a.emit(result)
+	}
+	return nil
+}
+
+// restartDaemon runs the new binary's serve restart --if-running. Its output
+// is shown in text mode; the error is the reason the daemon was not restarted.
+func restartDaemon(exe string, a *app) error {
+	var out, errw bytes.Buffer
+	cmd := exec.Command(exe, "serve", "restart", "--if-running")
+	cmd.Stdout, cmd.Stderr = &out, &errw
+	if err := cmd.Run(); err != nil {
+		if reason := strings.TrimPrefix(strings.TrimSpace(errw.String()), "prep: "); reason != "" {
+			return errors.New(reason)
+		}
+		return err
+	}
+	if !a.json {
+		_, _ = io.Copy(a.out, &out)
 	}
 	return nil
 }

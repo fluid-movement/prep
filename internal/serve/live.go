@@ -38,7 +38,26 @@ const (
 	minLoadGap = 400 * time.Millisecond
 	// memoTTL is how long an unused memo (and its caches) is kept.
 	memoTTL = 2 * time.Minute
+	// buildEvery is how often the daemon compares its executable's build ID
+	// with the one it runs (while streams are open).
+	buildEvery = 5 * time.Second
 )
+
+// updatedMessage is what a page shows once the executable has a new build.
+const updatedMessage = "prep was updated; run prep serve"
+
+// buildChanged reports whether the executable now has another build ID than
+// the one this daemon runs. The executable is read at most every buildEvery,
+// shared by all streams.
+func (s *Server) buildChanged(now time.Time) bool {
+	s.bmu.Lock()
+	defer s.bmu.Unlock()
+	if s.buildAt.IsZero() || now.Sub(s.buildAt) >= buildEvery {
+		s.buildAt = now
+		s.buildNow = s.cfg.ReadBuild()
+	}
+	return s.buildNow != s.cfg.Build
+}
 
 // stats counts the periodic work, so tests can show that none happens
 // without an open stream.
@@ -347,9 +366,16 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, next http.Handle
 
 	var lastSig string
 	var lastHash [sha256.Size]byte
-	sent := false
+	sent, updated := false, false
 	step := func() bool {
 		now := s.cfg.Now()
+		if !updated && s.buildChanged(now) {
+			updated = true
+			if _, err := fmt.Fprintf(w, "event: updated\ndata: %s\n\n", updatedMessage); err != nil {
+				return false
+			}
+			fl.Flush()
+		}
 		var sig strings.Builder
 		for _, root := range s.routeRoots(r.URL.Path) {
 			_, _, ver := s.ensure(s.acquire(root), now, false)

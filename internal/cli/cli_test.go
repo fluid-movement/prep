@@ -802,22 +802,14 @@ func tarGzBinary(t *testing.T, body []byte) []byte {
 	return buf.Bytes()
 }
 
-// After installing, prep update runs the new binary's setup --refresh.
-func TestUpdateRunsTheNewBinaryToRefresh(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("the new binary in this test is a shell script")
-	}
-	h := newHarness(t)
-	oldVersion := Version
-	Version = "v0.3.0"
-	t.Cleanup(func() { Version = oldVersion })
+// fakeRelease serves a newer release whose binary is the given shell script
+// and points the updater at a temporary binary to replace.
+func fakeRelease(t *testing.T, script string) {
+	t.Helper()
 	oldUpdater := newUpdater
 	t.Cleanup(func() { newUpdater = oldUpdater })
-
-	ran := filepath.Join(t.TempDir(), "ran")
-	script := []byte("#!/bin/sh\necho \"$@\" >> '" + ran + "'\n")
 	archive := update.ArchiveName("v0.4.0", runtime.GOOS, runtime.GOARCH)
-	data := tarGzBinary(t, script)
+	data := tarGzBinary(t, []byte(script))
 	sum := sha256.Sum256(data)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/releases/latest", func(w http.ResponseWriter, r *http.Request) {
@@ -845,10 +837,41 @@ func TestUpdateRunsTheNewBinaryToRefresh(t *testing.T) {
 	newUpdater = func(current string) (*update.Updater, error) {
 		return &update.Updater{API: srv.URL, Client: http.DefaultClient, Current: current, Exe: exe, GOOS: runtime.GOOS, GOARCH: runtime.GOARCH}, nil
 	}
+}
+
+// After installing, prep update runs the new binary's setup --refresh and
+// then serve restart --if-running.
+func TestUpdateRunsTheNewBinaryToRefresh(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the new binary in this test is a shell script")
+	}
+	h := newHarness(t)
+	oldVersion := Version
+	Version = "v0.3.0"
+	t.Cleanup(func() { Version = oldVersion })
+	ran := filepath.Join(t.TempDir(), "ran")
+	fakeRelease(t, "#!/bin/sh\necho \"$@\" >> '"+ran+"'\n")
 	out := h.ok("update")
 	b, err := os.ReadFile(ran)
-	if err != nil || string(b) != "setup --refresh\n" {
-		t.Fatalf("the new binary did not run setup --refresh (%v, %q)\noutput:\n%s", err, b, out)
+	if err != nil || string(b) != "setup --refresh\nserve restart --if-running\n" {
+		t.Fatalf("the new binary ran %q (%v)\noutput:\n%s", b, err, out)
+	}
+}
+
+// A failed daemon restart does not fail the update; it says why and how to
+// start the daemon.
+func TestUpdateSaysWhenTheDaemonIsNotRestarted(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the new binary in this test is a shell script")
+	}
+	h := newHarness(t)
+	oldVersion := Version
+	Version = "v0.3.0"
+	t.Cleanup(func() { Version = oldVersion })
+	fakeRelease(t, "#!/bin/sh\nif [ \"$1\" = serve ]; then echo 'prep: port 9239 is in use' >&2; exit 3; fi\n")
+	out := h.ok("update")
+	if !strings.Contains(out, "updated; daemon not restarted: port 9239 is in use; run prep serve") {
+		t.Fatalf("the failed restart is not said:\n%s", out)
 	}
 }
 

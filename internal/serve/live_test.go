@@ -102,10 +102,16 @@ type liveFixture struct {
 
 func newLive(t *testing.T) *liveFixture {
 	t.Helper()
+	return newLiveWith(t, func() string { return "testbuild" })
+}
+
+// newLiveWith is newLive with the executable's build reader injected.
+func newLiveWith(t *testing.T, readBuild func() string) *liveFixture {
+	t.Helper()
 	root, ids := fixture(t, fixtureID)
 	clk := newClock()
 	ps := []projects.Project{{Root: root, ID: fixtureID, Name: "fixture"}}
-	s, err := New(Config{Build: "testbuild", Log: log.New(io.Discard, "", 0), Now: clk.Now, Tick: clk.Tick,
+	s, err := New(Config{Build: "testbuild", ReadBuild: readBuild, Log: log.New(io.Discard, "", 0), Now: clk.Now, Tick: clk.Tick,
 		Projects: func() ([]projects.Project, error) { return ps, nil }})
 	if err != nil {
 		t.Fatal(err)
@@ -255,6 +261,65 @@ func TestStreamSendsHelloThenViewThenOnlyChanges(t *testing.T) {
 	f.clk.fire(t, f.s, projectTick)
 	if v := next(t, ev); v.name != "view" || !strings.Contains(v.data, "freshly added") {
 		t.Fatalf("event %+v lacks the new issue", v)
+	}
+}
+
+// A new executable (an upgrade by another tool) is seen within buildEvery of
+// the streams' ticks, announced once per stream, and read at most once per
+// buildEvery however many streams are open.
+func TestStreamSaysWhenTheExecutableHasAnotherBuild(t *testing.T) {
+	var mu sync.Mutex
+	build, reads := "testbuild", 0
+	read := func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		reads++
+		return build
+	}
+	f := newLiveWith(t, read)
+	ev, _ := f.open(t, "/p/"+fixtureID+"/")
+	if h := next(t, ev); h.name != "hello" || !strings.Contains(h.data, `"build":"testbuild"`) {
+		t.Fatalf("first event %+v, want hello with the build", h)
+	}
+	if v := next(t, ev); v.name != "view" {
+		t.Fatalf("second event %+v, want view", v)
+	}
+	mu.Lock()
+	build = "newbuild"
+	mu.Unlock()
+	// Nine ticks of projectTick (4.5 s) pass without a check.
+	for range int(buildEvery/projectTick) - 1 {
+		f.clk.fire(t, f.s, projectTick)
+	}
+	select {
+	case e := <-ev:
+		t.Fatalf("event %+v before the build check was due", e)
+	default:
+	}
+	f.clk.fire(t, f.s, projectTick)
+	if u := next(t, ev); u.name != "updated" || u.data != updatedMessage {
+		t.Fatalf("event %+v, want updated", u)
+	}
+	for range 3 {
+		f.clk.fire(t, f.s, projectTick)
+	}
+	select {
+	case e := <-ev:
+		t.Fatalf("the stream announced the update again: %+v", e)
+	default:
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if reads != 2 {
+		t.Fatalf("the executable was read %d times, want 2 (the start and the 5 s check)", reads)
+	}
+	// A page opened now is told at once.
+	ev2, _ := f.open(t, "/p/"+fixtureID+"/")
+	if h := next(t, ev2); h.name != "hello" || !strings.Contains(h.data, `"build":"testbuild"`) {
+		t.Fatalf("hello = %+v", h)
+	}
+	if u := next(t, ev2); u.name != "updated" {
+		t.Fatalf("a new page was not told: %+v", u)
 	}
 }
 
@@ -484,7 +549,7 @@ func TestFailedLoadKeepsTheLastGoodViewAndSaysSo(t *testing.T) {
 func TestPagesDoNotDependOnTheServerClock(t *testing.T) {
 	root, ids := fixture(t, fixtureID)
 	render := func(now time.Time) map[string]string {
-		s, err := New(Config{Build: "b", Now: func() time.Time { return now },
+		s, err := New(Config{Build: "b", ReadBuild: func() string { return "b" }, Now: func() time.Time { return now },
 			Projects: func() ([]projects.Project, error) {
 				return []projects.Project{{Root: root, ID: fixtureID, Name: "fixture"}}, nil
 			}})

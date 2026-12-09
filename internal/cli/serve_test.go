@@ -40,6 +40,13 @@ func TestServeCommandsNeedNoProject(t *testing.T) {
 	if code, out, _ := runServe(t, "serve", "stop", "--root", elsewhere); code != 0 || !strings.Contains(out, "not running") {
 		t.Fatalf("stop: %d %q", code, out)
 	}
+	// restart --if-running with no daemon does nothing and starts none.
+	if code, out, _ := runServe(t, "serve", "restart", "--if-running", "--json", "--root", elsewhere); code != 0 || !strings.Contains(out, `"restarted": false`) {
+		t.Fatalf("restart: %d %s", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(state, "prep", "serve.json")); err == nil {
+		t.Fatal("restart without a daemon wrote serve.json")
+	}
 	code, out, _ = runServe(t, "serve", "open", "--json", "--root", elsewhere)
 	if code != 1 {
 		t.Fatalf("open exit %d, want 1: %s", code, out)
@@ -61,6 +68,7 @@ func TestServeUsageErrors(t *testing.T) {
 		{"serve", "--port", "x"},
 		{"serve", "stop", "--port", "9000"},
 		{"serve", "status", "extra"},
+		{"serve", "restart"},
 	} {
 		if code, _, _ := runServe(t, args...); code != exitUsage {
 			t.Errorf("prep %s: exit %d, want %d", strings.Join(args, " "), code, exitUsage)
@@ -70,7 +78,7 @@ func TestServeUsageErrors(t *testing.T) {
 
 func TestHelpListsServe(t *testing.T) {
 	_, out, _ := runServe(t, "help", "--root", t.TempDir())
-	for _, want := range []string{"serve [--port N]", "stop", "status", "open"} {
+	for _, want := range []string{"serve [--port N]", "stop", "status", "open", "restart --if-running"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help does not mention %q", want)
 		}
