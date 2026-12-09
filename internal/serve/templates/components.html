@@ -9,6 +9,12 @@ name; the gallery shows every one of them. Styling lives in static/css. */}}
 
 {{define "c-alert"}}<p class="alert" data-c="alert" data-tone="{{.Tone}}" role="alert">{{.Text}}</p>{{end}}
 
+{{/* The note a page carries while it shows the last good data. */}}
+{{define "c-failed"}}{{if .}}<p class="alert" data-c="failed" data-tone="warning" role="status">last update failed: {{.}}</p>{{end}}{{end}}
+
+{{/* An absolute time; the browser rewrites the text as a relative time. */}}
+{{define "c-time"}}<time data-c="time" datetime="{{.UTC.Format "2006-01-02T15:04:05Z"}}">{{.UTC.Format "2006-01-02 15:04 UTC"}}</time>{{end}}
+
 {{define "c-progress"}}<span class="progress" data-c="progress"><progress value="{{.Done}}" max="{{.Total}}">{{.Done}}/{{.Total}}</progress><span class="progress-text">{{.Done}}/{{.Total}}</span></span>{{end}}
 
 {{define "c-copy"}}<prep-copy data-c="copy"><code class="id">{{.}}</code><button type="button" class="copy-button">Copy ID</button><span class="copy-status" role="status"></span></prep-copy>{{end}}
@@ -57,6 +63,7 @@ name; the gallery shows every one of them. Styling lives in static/css. */}}
 {{define "c-card"}}<article class="card" data-c="card" data-failed="{{ne .Err ""}}">
 <h2 class="card-title"><a href="{{.Href}}">{{.Name}}</a></h2>
 <p class="card-root">{{.Root}}</p>
+{{template "c-failed" .Failed}}
 {{if .Err}}{{template "c-alert" (note .Err "error")}}{{else}}
 <p class="card-total">{{.Total}} issues</p>
 <p class="card-counts">{{range .Counts}}<span class="count">{{template "c-badge" .State}} {{.N}}</span>{{end}}</p>

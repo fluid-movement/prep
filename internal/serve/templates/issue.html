@@ -1,5 +1,6 @@
 {{define "content"}}
 <nav class="crumbs"><a href="/">Projects</a> / <a href="{{.ProjectHref}}">{{.ProjectName}}</a></nav>
+{{template "c-failed" .Failed}}
 <header class="issue-head">
 <h1>{{.Title}}</h1>
 <div class="issue-facts">
@@ -11,6 +12,7 @@
 {{range .Row.Tags}}{{template "c-tag" .}}{{end}}
 </div>
 {{template "c-copy" .Row.ID}}
+{{range .Times}}<p class="subtle">{{.Label}} {{template "c-time" .At}}</p>{{end}}
 </header>
 {{with .Parent}}<h2>Parent</h2><ol class="rows">{{template "c-row" .}}</ol>{{end}}
 {{if .Children}}<h2>Children</h2><ol class="rows">{{range .Children}}{{template "c-row" .}}{{end}}</ol>{{end}}

@@ -18,6 +18,15 @@
 <h3>alert</h3>
 {{range $g.Alerts}}{{template "c-alert" .}}{{end}}
 
+<h3>failed (last update failed)</h3>
+{{template "c-failed" "not found at /work/gone"}}
+
+<h3>time (the browser shows it relative)</h3>
+<p class="gallery-line">{{template "c-time" $g.Time}}</p>
+
+<h3>live status (shown while the stream is disconnected)</h3>
+<p class="live-status" role="status">disconnected</p>
+
 <h3>progress</h3>
 <p class="gallery-line">{{range $g.Progress}}{{template "c-progress" .}} {{end}}</p>
 

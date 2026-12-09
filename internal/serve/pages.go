@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/view"
@@ -99,8 +100,10 @@ type rowData struct {
 
 type card struct {
 	Key, Name, Root, Href, Err string
-	Total                      int
-	Counts                     []badgeCount
+	// Failed is the error of the last load when older data is shown.
+	Failed string
+	Total  int
+	Counts []badgeCount
 }
 
 type badgeCount struct {
@@ -148,11 +151,16 @@ func (s *Server) overview(w http.ResponseWriter, r *http.Request) {
 	var cards []card
 	for _, e := range es {
 		c := card{Key: e.Key, Name: e.Name, Root: e.Root, Href: projectHref(e.Key)}
-		t, err := load(e.Root)
-		if err != nil {
-			c.Err = err.Error()
+		t, err := s.read(w, e.Root)
+		if t == nil {
+			if err != nil {
+				c.Err = err.Error()
+			}
 			cards = append(cards, c)
 			continue
+		}
+		if err != nil {
+			c.Failed = err.Error()
 		}
 		counts := map[domain.State]int{}
 		for id := range t.Issues {
@@ -175,13 +183,15 @@ func projectHref(key string) string { return "/p/" + url.PathEscape(key) + "/" }
 
 type projectPage struct {
 	Name, Root, Err string
-	Tabs            []tab
-	View, Q         string
-	Flat            bool
-	LayoutToggle    tab
-	Count, Shown    int
-	Rows            []rowData
-	FilterErr       string
+	// Failed is the error of the last load when the last good data is shown.
+	Failed       string
+	Tabs         []tab
+	View, Q      string
+	Flat         bool
+	LayoutToggle tab
+	Count, Shown int
+	Rows         []rowData
+	FilterErr    string
 }
 
 // lookup finds a project or writes the not-found page.
@@ -195,7 +205,7 @@ func (s *Server) lookup(w http.ResponseWriter, key string) (entry, *domain.Tree,
 		s.notFoundMsg(w, "No project has the key "+key+".")
 		return e, nil, nil, false
 	}
-	t, err := load(e.Root)
+	t, err := s.read(w, e.Root)
 	var de *domain.Error
 	if errors.As(err, &de) && de.Code == domain.ErrNotFound {
 		s.notFoundMsg(w, de.Message)
@@ -211,10 +221,15 @@ func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 	}
 	base := projectHref(e.Key)
 	data := projectPage{Name: e.Name, Root: e.Root}
-	if loadErr != nil {
-		data.Err = loadErr.Error()
+	if t == nil {
+		if loadErr != nil {
+			data.Err = loadErr.Error()
+		}
 		s.render(w, http.StatusOK, "project", e.Name, data)
 		return
+	}
+	if loadErr != nil {
+		data.Failed = loadErr.Error()
 	}
 	q := r.URL.Query()
 	views := view.Views(t.Project.Config)
@@ -266,6 +281,15 @@ type issuePage struct {
 	Children                 []rowData
 	Knowledge                []entryRow
 	Sections                 []section
+	Times                    []timeFact
+	Failed                   string
+}
+
+// timeFact is a stored time shown as an absolute timestamp; the browser
+// formats it as a relative time.
+type timeFact struct {
+	Label string
+	At    time.Time
 }
 
 func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
@@ -273,8 +297,12 @@ func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if loadErr != nil {
-		s.render(w, http.StatusOK, "project", e.Name, projectPage{Name: e.Name, Root: e.Root, Err: loadErr.Error()})
+	if t == nil {
+		msg := ""
+		if loadErr != nil {
+			msg = loadErr.Error()
+		}
+		s.render(w, http.StatusOK, "project", e.Name, projectPage{Name: e.Name, Root: e.Root, Err: msg})
 		return
 	}
 	id := r.PathValue("id")
@@ -294,6 +322,15 @@ func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, e := range d.Knowledge {
 		p.Knowledge = append(p.Knowledge, entryRowFor(base, e, ""))
+	}
+	if loadErr != nil {
+		p.Failed = loadErr.Error()
+	}
+	if c := t.Issues[id].Claim; c != nil {
+		p.Times = append(p.Times, timeFact{"Claimed", c.At})
+	}
+	if res := t.Issues[id].Resolution; res != nil {
+		p.Times = append(p.Times, timeFact{"Resolved", res.At})
 	}
 	for _, sec := range d.Sections {
 		p.Sections = append(p.Sections, section{sec.Title, markdown(sec.Body, links{base: base, from: sec.Base})})
@@ -323,6 +360,7 @@ type galleryPage struct {
 	Sections []section
 	Filter   projectPage
 	Alerts   []note
+	Time     time.Time
 }
 
 func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
@@ -373,6 +411,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	}
 	g.Section = section{"Requirement", markdown("Text of a section with a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).\n\n- [x] A task.", links{base: "/p/gallery/"})}
 	g.Filter = projectPage{View: "All", Q: "web"}
+	g.Time = time.Date(2026, 1, 2, 9, 30, 0, 0, time.UTC)
 	g.Alerts = []note{{"Something failed to load.", "error"}, {"Heads up.", "warning"}}
 	s.render(w, http.StatusOK, "gallery", "Gallery", g)
 }

@@ -9,9 +9,12 @@
 </head>
 <body>
 <header class="site-header"><a class="site-name" href="/">prep</a></header>
+<prep-live build="{{.Build}}">
+<p class="live-status" role="status" hidden>disconnected</p>
 <main class="page">
 {{template "content" .Body}}
 </main>
+</prep-live>
 </body>
 </html>
 {{end}}

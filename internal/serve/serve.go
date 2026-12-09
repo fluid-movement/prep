@@ -18,6 +18,7 @@ import (
 	"os"
 	"runtime/debug"
 	"strconv"
+	"sync"
 	"syscall"
 	"time"
 
@@ -38,6 +39,10 @@ type Config struct {
 	Version string
 	// Log receives panics and server errors; default discards.
 	Log *log.Logger
+	// Now and Tick are the clock of the live streams; tests inject them.
+	// Default time.Now and a time.Ticker.
+	Now  func() time.Time
+	Tick func(d time.Duration) (c <-chan time.Time, stop func())
 }
 
 // Server renders the web UI.
@@ -46,6 +51,15 @@ type Server struct {
 	pages map[string]*pageSet
 	mux   *http.ServeMux
 	css   string
+
+	// Live updates: per-project memos, the loader they call, the periodic
+	// work counters and the stop signal of the streams.
+	smu      sync.Mutex
+	states   map[string]*projState
+	loader   func(root string) (*domain.Tree, error)
+	stats    stats
+	quit     chan struct{}
+	quitOnce sync.Once
 }
 
 // New builds a server. It fails only when the embedded templates do not
@@ -60,6 +74,15 @@ func New(cfg Config) (*Server, error) {
 	if cfg.Log == nil {
 		cfg.Log = log.New(io.Discard, "", 0)
 	}
+	if cfg.Now == nil {
+		cfg.Now = time.Now
+	}
+	if cfg.Tick == nil {
+		cfg.Tick = func(d time.Duration) (<-chan time.Time, func()) {
+			t := time.NewTicker(d)
+			return t.C, t.Stop
+		}
+	}
 	pages, err := parsePages()
 	if err != nil {
 		return nil, err
@@ -68,7 +91,8 @@ func New(cfg Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{cfg: cfg, pages: pages, css: css, mux: http.NewServeMux()}
+	s := &Server{cfg: cfg, pages: pages, css: css, mux: http.NewServeMux(),
+		states: map[string]*projState{}, loader: load, quit: make(chan struct{})}
 	s.routes()
 	return s, nil
 }
@@ -94,7 +118,7 @@ func (s *Server) Handler(port int) http.Handler {
 		net.JoinHostPort("127.0.0.1", strconv.Itoa(port)): true,
 		net.JoinHostPort("localhost", strconv.Itoa(port)): true,
 	}
-	return s.recoverer(guard(allowed, s.mux))
+	return s.recoverer(guard(allowed, s.live(s.mux)))
 }
 
 // guard refuses DNS-rebinding (a Host that is not this machine) and
@@ -163,6 +187,7 @@ func listen(port int) (net.Listener, error) {
 func (s *Server) serve(ctx context.Context, ln net.Listener, out io.Writer) error {
 	port := ln.Addr().(*net.TCPAddr).Port
 	srv := &http.Server{Handler: s.Handler(port), ReadHeaderTimeout: 10 * time.Second, ErrorLog: s.cfg.Log}
+	srv.RegisterOnShutdown(s.closeStreams)
 	fmt.Fprintf(out, "prep serve: http://127.0.0.1:%d/\n", port)
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()

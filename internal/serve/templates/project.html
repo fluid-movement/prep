@@ -5,6 +5,7 @@
 {{if .Err}}
 {{template "c-alert" (note .Err "error")}}
 {{else}}
+{{template "c-failed" .Failed}}
 {{template "c-tabs" .Tabs}}
 <div class="toolbar">
 {{template "c-filter" .}}
