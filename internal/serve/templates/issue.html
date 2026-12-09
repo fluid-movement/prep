@@ -16,6 +16,6 @@
 {{template "c-failed" .Failed}}
 {{with .Parent}}<h2>Parent</h2><ol class="rows">{{template "c-row" .}}</ol>{{end}}
 {{if .Children}}<h2>Children</h2><ol class="rows">{{range .Children}}{{template "c-row" .}}{{end}}</ol>{{end}}
-{{if .Knowledge}}<h2>Knowledge</h2><ol class="rows">{{range .Knowledge}}{{template "c-entry" .}}{{end}}</ol>{{end}}
+{{if .Knowledge}}<h2>Knowledge</h2><ol class="rows">{{range .Knowledge}}{{template "c-row" .}}{{end}}</ol>{{end}}
 {{range .Sections}}{{template "c-section" .}}{{end}}
 {{end}}

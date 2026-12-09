@@ -17,21 +17,26 @@ name; the gallery shows every one of them. Styling lives in static/css. */}}
 
 {{define "c-progress"}}<span class="progress" data-c="progress"><progress value="{{.Done}}" max="{{.Total}}">{{.Done}}/{{.Total}}</progress><span class="progress-text">{{.Done}}/{{.Total}}</span></span>{{end}}
 
-{{define "c-copy"}}<prep-copy data-c="copy"><code class="id">{{.}}</code><button type="button" class="copy-button">Copy ID</button><span class="copy-status" role="status"></span></prep-copy>{{end}}
+{{define "c-copy"}}<prep-copy data-c="copy"><code class="id">{{.}}</code><button type="button" class="copy-button" aria-label="Copy ID" title="Copy ID"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg></button><span class="copy-status" role="status"></span></prep-copy>{{end}}
 
-{{define "c-row"}}<li class="row" id="{{.ID}}" data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}">
+{{/* The one row of every list: an issue (with ID and copy action) or a
+knowledge entry (with a description and no ID). The title leads; the rest
+is quiet. */}}
+{{define "c-row"}}<li class="row"{{if .ID}} id="{{.ID}}"{{end}} data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}"{{with .Preview}} data-preview="{{.}}"{{end}}>
 <div class="row-main">
-{{template "c-badge" .State}}
 <a class="row-title" href="{{.Href}}">{{.Title}}</a>
 {{range .Tags}}{{template "c-tag" .}}{{end}}
 {{with .Note}}{{template "c-note" .}}{{end}}
 {{with .Progress}}{{template "c-progress" .}}{{end}}
 </div>
 <div class="row-side">
+{{with .Label}}<span class="row-label">{{.}}</span>{{end}}
+{{with .State.Text}}{{template "c-badge" $.State}}{{end}}
 {{template "c-badge" .Kind}}
 {{with .Priority}}{{template "c-badge" .}}{{end}}
-{{template "c-copy" .ID}}
+{{with .ID}}{{template "c-copy" .}}{{end}}
 </div>
+{{with .Description}}<p class="row-description">{{.}}</p>{{end}}
 </li>{{end}}
 
 {{define "c-tabs"}}<nav class="tabs" data-c="tabs" aria-label="Saved views">
@@ -49,16 +54,6 @@ name; the gallery shows every one of them. Styling lives in static/css. */}}
 <summary>{{.Title}}</summary>
 <div class="section-body prose">{{.Body}}</div>
 </details>{{end}}
-
-{{define "c-entry"}}<li class="row entry" data-c="entry">
-<div class="row-main">
-{{template "c-badge" .Kind}}
-{{with .Label}}<span class="entry-label">{{.}}</span>{{end}}
-<a class="row-title" href="{{.Href}}">{{.Title}}</a>
-{{with .Note}}{{template "c-note" .}}{{end}}
-<p class="entry-description">{{.Description}}</p>
-</div>
-</li>{{end}}
 
 {{define "c-card"}}<article class="card" data-c="card" data-failed="{{ne .Err ""}}">
 <h2 class="card-title"><a href="{{.Href}}">{{.Name}}</a></h2>

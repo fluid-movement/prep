@@ -56,14 +56,16 @@
 prep-copy {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--space-2);
-	& .id { color: var(--text-subtle); user-select: all; }
+	gap: var(--space-1);
+	& .id { color: var(--text-subtle); font-size: var(--text-sm); cursor: copy; }
 	& .copy-button {
-		padding-inline: var(--space-2);
-		border: 1px solid var(--button-border);
+		display: inline-flex;
+		padding: var(--space-1);
+		border: 0;
 		border-radius: var(--radius-1);
-		background: var(--button-bg);
-		font-size: var(--text-sm);
+		background: transparent;
+		color: var(--text-muted);
+		&:hover { background: var(--row-hover); color: var(--text); }
 	}
 	& .copy-status { font-size: var(--text-sm); color: var(--success); }
 	/* Without the script the button does nothing, so it is not shown. */
@@ -72,18 +74,21 @@ prep-copy {
 
 .rows { list-style: none; padding: 0; display: flex; flex-direction: column; }
 
+/* A dense list row: the title leads on the left, the quiet facts and the
+copy action sit on the right. One line on a wide row. */
 .row {
 	--depth: 0;
 	container-type: inline-size;
 	display: flex;
 	flex-wrap: wrap;
+	align-items: baseline;
 	justify-content: space-between;
-	gap: var(--space-1) var(--row-gap);
-	padding-block: var(--space-2);
+	gap: 0 var(--row-gap);
+	padding-block: var(--space-1);
 	padding-inline: var(--space-2);
 	padding-inline-start: calc(var(--space-2) + var(--depth) * var(--row-indent));
 	border-block-end: 1px solid var(--border);
-	&:hover { background: var(--row-hover); }
+	&:hover, &:focus-within, &[data-preview="hover"] { background: var(--row-hover); }
 	&[data-context="true"] { color: var(--text-subtle); }
 	&[data-depth="1"] { --depth: 1; }
 	&[data-depth="2"] { --depth: 2; }
@@ -98,14 +103,26 @@ prep-copy {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-1) var(--row-gap);
+		gap: 0 var(--row-gap);
 		min-inline-size: 0;
 	}
-	& .row-title { text-decoration: none; overflow-wrap: anywhere; }
+	& .row-main { flex: 1 1 24rem; }
+	& .row-side { font-size: var(--text-sm); color: var(--text-subtle); }
+	& .row-title { color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+	&[data-context="true"] .row-title { font-weight: 400; color: var(--text-subtle); }
 	& .row-title:hover { text-decoration: underline; }
-	/* A narrow row drops the kind and the long ID to stay on few lines. */
+	& .row-label { color: var(--text-muted); }
+	& .row-description { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+	/* The copy icon shows on hover and on keyboard focus within the row; a
+	   device without hover shows it always. */
+	& prep-copy .copy-button { opacity: 0; }
+	&:hover prep-copy .copy-button, &:focus-within prep-copy .copy-button, &[data-preview="hover"] prep-copy .copy-button { opacity: 1; }
+	@media (hover: none) {
+		& prep-copy .copy-button { opacity: 1; }
+	}
+	/* A narrow row drops the kind to stay on few lines. */
 	@container (inline-size < 36rem) {
-		& .row-side .badge { display: none; }
+		& .row-side .badge[data-tone="kind"] { display: none; }
 	}
 }
 
@@ -186,8 +203,6 @@ prep-copy {
 	& input[type="checkbox"] { margin-inline: 0 var(--space-2); }
 }
 
-.entry-label { color: var(--text-muted); font-size: var(--text-sm); }
-.entry-description { margin: 0; color: var(--text-muted); }
 
 .section {
 	margin-block: var(--space-3);

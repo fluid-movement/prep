@@ -10,7 +10,7 @@
 
 {{define "content"}}
 <p class="prose entry-lede">{{.Description}}</p>
-{{if .Relations}}<h2>Records</h2><ol class="rows">{{range .Relations}}{{template "c-entry" .}}{{end}}</ol>{{end}}
+{{if .Relations}}<h2>Records</h2><ol class="rows">{{range .Relations}}{{template "c-row" .}}{{end}}</ol>{{end}}
 {{if .Issues}}<h2>Issues</h2><ol class="rows">{{range .Issues}}{{template "c-row" .}}{{end}}</ol>{{end}}
 {{with .Body}}<div class="prose">{{.}}</div>{{end}}
 {{end}}

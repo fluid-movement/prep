@@ -12,7 +12,7 @@ width (class frame, see static/css/base.css). */}}
 </head>
 <body>
 <header class="site-header"><div class="frame"><a class="site-name" href="/">prep</a></div></header>
-<prep-live build="{{.Build}}">
+<prep-live build="{{.Build}}"{{if .Static}} static{{end}}>
 <div class="frame banners">
 <p class="live-status" role="status" hidden>disconnected</p>
 <p class="live-notice" role="status" hidden></p>

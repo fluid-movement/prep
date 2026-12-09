@@ -40,13 +40,16 @@ type page struct {
 	Title string
 	Build string
 	Body  any
+	// Static pages have no live stream.
+	Static bool
 }
 
 // render executes a page into a buffer first, so a template error is a 500
 // and never a half-written page.
 func (s *Server) render(w http.ResponseWriter, status int, name, title string, body any) {
+	static := name == "notfound" || name == "gallery"
 	var buf bytes.Buffer
-	if err := s.pages[name].t.ExecuteTemplate(&buf, "layout", page{Title: title, Build: s.cfg.Build, Body: body}); err != nil {
+	if err := s.pages[name].t.ExecuteTemplate(&buf, "layout", page{Title: title, Build: s.cfg.Build, Body: body, Static: static}); err != nil {
 		s.cfg.Log.Printf("render %s: %v", name, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
@@ -88,14 +91,19 @@ type tab struct {
 
 type rowData struct {
 	ID, Href, Title string
-	Depth           int
-	Context         bool
-	State           badge
-	Kind            badge
-	Priority        *badge
-	Tags            []string
-	Note            *note
-	Progress        *progress
+	// Label and Description belong to knowledge entries (a relation's
+	// label, the entry's summary); issue rows leave them empty.
+	Label, Description string
+	// Preview forces a row state in the gallery ("hover").
+	Preview  string
+	Depth    int
+	Context  bool
+	State    badge
+	Kind     badge
+	Priority *badge
+	Tags     []string
+	Note     *note
+	Progress *progress
 }
 
 type card struct {
@@ -391,6 +399,9 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	stale.Note = &note{"stale", "error"}
 	hi := sample("01GALLERYHIGH00000000000000", "A high priority issue", 1, false, "open")
 	hi.Priority = &badge{"high", "priority-high"}
+	hover := sample("01GALLERYHOVER000000000000", "A row on hover or keyboard focus", 0, false, "ready")
+	hover.Preview = "hover"
+	done := sample("01GALLERYDONE0000000000000", "A done issue", 1, false, "done")
 	ctx := sample("01GALLERYCONTEXT000000000000", "A context row", 0, true, "done")
 	entries := []entryRow{
 		{Title: "A decision", Href: "#", Description: "Why it was made.", Kind: badge{"decision", "kind"}, Note: &note{"superseded", "muted"}},
@@ -399,7 +410,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	// Each theme gets its own rows, so the page has no duplicate IDs.
 	for _, th := range []string{"light", "dark"} {
 		var rows []rowData
-		for _, r := range []rowData{parent, stale, hi, ctx} {
+		for _, r := range []rowData{parent, stale, hi, hover, done, ctx} {
 			r.ID += "-" + th
 			rows = append(rows, r)
 		}

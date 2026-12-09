@@ -20,12 +20,9 @@ func entryHref(base, bpath string) string {
 	return base + "k/" + strings.Join(segs, "/")
 }
 
-// entryRow is a knowledge entry as a row of a list.
-type entryRow struct {
-	Label, Title, Href, Description string
-	Kind                            badge
-	Note                            *note
-}
+// entryRow is a knowledge entry as a row of a list: the shared row, without
+// an ID.
+type entryRow = rowData
 
 func entryRowFor(base string, e *domain.Entry, label string) entryRow {
 	r := entryRow{Label: label, Title: e.Title, Href: entryHref(base, e.Path), Description: e.Description, Kind: badge{e.Type, "kind"}}

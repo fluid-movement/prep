@@ -1,5 +1,5 @@
 // <prep-copy> copies its own row's issue ID. It holds a <code> with the ID,
-// a button and a status line. When the clipboard API refuses (or is missing),
+// a button (an icon) and a status line; clicking the ID or the button copies. When the clipboard API refuses (or is missing),
 // it selects the ID and says to press the copy shortcut.
 export class PrepCopy extends HTMLElement {
 	#timer = 0;
@@ -7,7 +7,7 @@ export class PrepCopy extends HTMLElement {
 	constructor() {
 		super();
 		this.addEventListener("click", (event) => {
-			if (event.target instanceof Element && event.target.closest("button")) this.copy();
+			if (event.target instanceof Element && event.target.closest("button, code")) this.copy();
 		});
 	}
 

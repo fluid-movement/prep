@@ -718,3 +718,52 @@ func TestOnlyTheFrameSetsThePageWidth(t *testing.T) {
 		}
 	}
 }
+
+func TestRowsHaveNoPermanentCopyButtonAndShareOneRowShape(t *testing.T) {
+	h, _ := fixtureServer(t)
+	list := get(h, "/p/"+fixtureID+"/?flat=1").Body.String()
+	if strings.Contains(list, ">Copy ID<") {
+		t.Error("a row shows a visible Copy ID button")
+	}
+	if !strings.Contains(list, `class="copy-button" aria-label="Copy ID"`) || !strings.Contains(list, "<svg") {
+		t.Error("a row lacks the icon copy action")
+	}
+	// The ID is a copy target and the icon is revealed by hover and focus.
+	css := get(h, "/_prep/static/prep.css").Body.String()
+	for _, want := range []string{"focus-within prep-copy .copy-button", ":hover prep-copy .copy-button"} {
+		if !strings.Contains(css, want) {
+			t.Errorf("the stylesheet lacks %q", want)
+		}
+	}
+	js := get(h, "/_prep/static/js/prep-copy.js").Body.String()
+	if !strings.Contains(js, `closest("button, code")`) {
+		t.Error("clicking the ID does not copy")
+	}
+	kh, _, _ := knowledgeServer(t)
+	k := get(kh, "/p/"+fixtureID+"/k/").Body.String()
+	list = get(kh, "/p/"+fixtureID+"/?flat=1").Body.String()
+	for name, body := range map[string]string{"issues": list, "knowledge": k} {
+		if !strings.Contains(body, `<li class="row"`) || !strings.Contains(body, `data-c="row"`) || strings.Contains(body, `data-c="entry"`) {
+			t.Errorf("the %s list does not render the shared row", name)
+		}
+		if strings.Contains(body, `class="row entry"`) {
+			t.Errorf("the %s list renders a separate entry row", name)
+		}
+	}
+	if strings.Contains(k, "<prep-copy") {
+		t.Error("a knowledge row has a copy action")
+	}
+}
+
+func TestStaticPagesHaveNoLiveStream(t *testing.T) {
+	_, h := newServer(t)
+	if body := get(h, "/_prep/gallery").Body.String(); !strings.Contains(body, `<prep-live build="testbuild" static>`) {
+		t.Error("the gallery opens a stream")
+	}
+	if body := get(h, "/nope").Body.String(); !strings.Contains(body, " static>") {
+		t.Error("the not-found page opens a stream")
+	}
+	if !strings.Contains(get(h, "/_prep/static/js/prep-live.js").Body.String(), `hasAttribute("static")`) {
+		t.Error("prep-live ignores the static attribute")
+	}
+}

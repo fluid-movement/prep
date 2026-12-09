@@ -36,7 +36,7 @@ export class PrepLive extends HTMLElement {
 	}
 
 	#open() {
-		if (this.#source) return;
+		if (this.#source || this.hasAttribute("static")) return;
 		const source = new EventSource(location.pathname + location.search);
 		this.#source = source;
 		source.addEventListener("open", () => {
