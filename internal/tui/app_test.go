@@ -22,6 +22,7 @@ import (
 	"github.com/fluid-movement/prep/internal/mdstore"
 	"github.com/fluid-movement/prep/internal/okf"
 	"github.com/fluid-movement/prep/internal/tui/theme"
+	"github.com/fluid-movement/prep/internal/view"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")
@@ -1453,13 +1454,13 @@ func TestFilterBarSuggestsValues(t *testing.T) {
 	}
 
 	// A typed ! keeps negating the value it completes.
-	if f, err := parseFilterText("--state !open"); err != nil || len(f.NotStates) != 1 || len(f.Text) != 0 {
+	if f, err := view.ParseFilterText("--state !open"); err != nil || len(f.NotStates) != 1 || len(f.Text) != 0 {
 		t.Fatalf("--state !open: %+v, %v", f, err)
 	}
 
 	// --priority takes its value (it used to become a text search).
 	keys(m, "enter")
-	f, err := parseFilterText(m.filters[m.current().name])
+	f, err := view.ParseFilterText(m.filters[m.current().name])
 	if err != nil || len(f.Priorities) != 1 || f.Priorities[0] != domain.PriorityHigh || len(f.Text) != 0 {
 		t.Fatalf("applied filter %+v, %v", f, err)
 	}
@@ -1628,7 +1629,7 @@ func TestManyChildren(t *testing.T) {
 		if m.tree.Issues[r.id].Parent != ids["export"] {
 			continue
 		}
-		rank := stateRank(m.tree.State(r.id))
+		rank := view.StateRank(m.tree.State(r.id))
 		if rank < last {
 			t.Fatalf("children not ordered by state: %v", rowIDs(m))
 		}

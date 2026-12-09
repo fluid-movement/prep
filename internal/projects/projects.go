@@ -168,9 +168,62 @@ func Remove(query string) ([]string, error) {
 	return roots, save(kept)
 }
 
+// Scan returns the registry as stored, newest first, without changing it
+// and without running git: roots that no longer exist are kept, and the
+// identity is what the file last recorded. Worktree is set from the root's
+// .git being a file (a linked worktree) and Collision from the names.
+func Scan() ([]Project, error) {
+	ps, err := readRegistry()
+	if err != nil {
+		return nil, err
+	}
+	return finish(ps), nil
+}
+
+// Main is the one rule for which checkouts to show: linked worktrees are
+// hidden and each separate clone is kept. It keeps the order of ps.
+func Main(ps []Project) []Project {
+	out := []Project{}
+	for _, p := range ps {
+		if !p.Worktree {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// isLinkedWorktree reports whether root is a linked worktree: git writes a
+// .git file there, where a clone has a .git directory.
+func isLinkedWorktree(root string) bool {
+	fi, err := os.Lstat(filepath.Join(root, ".git"))
+	return err == nil && fi.Mode().IsRegular()
+}
+
+// finish orders ps newest first and derives Worktree and Collision.
+func finish(ps []Project) []Project {
+	sort.SliceStable(ps, func(i, j int) bool { return ps[i].LastUsed.After(ps[j].LastUsed) })
+	keys := map[string]map[string]bool{}
+	for k := range ps {
+		p := &ps[k]
+		p.Worktree = isLinkedWorktree(p.Root)
+		if keys[p.Name] == nil {
+			keys[p.Name] = map[string]bool{}
+		}
+		keys[p.Name][p.key()] = true
+	}
+	for k := range ps {
+		ps[k].Collision = len(keys[ps[k].Name]) > 1
+	}
+	if ps == nil {
+		ps = []Project{}
+	}
+	return ps
+}
+
 // List returns the recorded projects that still exist, newest first, with
 // their identity read fresh from each checkout. It rewrites the registry
-// when it dropped missing ones or an identity changed.
+// when it dropped missing ones or an identity changed. Scan is its
+// read-only counterpart.
 func List() ([]Project, error) {
 	ps, err := load()
 	if err != nil {
@@ -200,21 +253,7 @@ func List() ([]Project, error) {
 			return nil, err
 		}
 	}
-	sort.SliceStable(kept, func(i, j int) bool { return kept[i].LastUsed.After(kept[j].LastUsed) })
-	keys := map[string]map[string]bool{}
-	for _, p := range kept {
-		if keys[p.Name] == nil {
-			keys[p.Name] = map[string]bool{}
-		}
-		keys[p.Name][p.key()] = true
-	}
-	for k := range kept {
-		kept[k].Collision = len(keys[kept[k].Name]) > 1
-	}
-	if kept == nil {
-		kept = []Project{}
-	}
-	return kept, nil
+	return finish(kept), nil
 }
 
 // Describe reads the identity of the project at root: ID and name from its
@@ -391,6 +430,28 @@ func SanitizeName(s string) string {
 }
 
 func load() ([]Project, error) {
+	ps, err := readRegistry()
+	if err != nil {
+		return nil, err
+	}
+	f := file{Projects: ps}
+	kept := f.Projects[:0]
+	for _, project := range f.Projects {
+		if _, err := os.Stat(project.Root); errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		kept = append(kept, project)
+	}
+	if len(kept) != len(f.Projects) {
+		if err := save(kept); err != nil {
+			return nil, err
+		}
+	}
+	return kept, nil
+}
+
+// readRegistry reads the registry file as stored: no pruning, no writing.
+func readRegistry() ([]Project, error) {
 	p, err := Path()
 	if err != nil {
 		return nil, err
@@ -407,19 +468,7 @@ func load() ([]Project, error) {
 		// A damaged registry is rebuilt from the next touches.
 		return nil, nil
 	}
-	kept := f.Projects[:0]
-	for _, project := range f.Projects {
-		if _, err := os.Stat(project.Root); errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
-		kept = append(kept, project)
-	}
-	if len(kept) != len(f.Projects) {
-		if err := save(kept); err != nil {
-			return nil, err
-		}
-	}
-	return kept, nil
+	return f.Projects, nil
 }
 
 // save writes the registry atomically, creating its directory.

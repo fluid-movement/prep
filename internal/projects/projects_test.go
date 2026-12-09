@@ -3,6 +3,7 @@ package projects
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -238,5 +239,89 @@ func TestAddAndRemove(t *testing.T) {
 	b, _ := os.ReadFile(filepath.Join(api, ".prep", "project.md"))
 	if !strings.Contains(string(b), "name: api") {
 		t.Fatal("the project changed")
+	}
+}
+
+func TestScanReadsWithoutWriting(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	live := project(t)
+	missing := filepath.Join(t.TempDir(), "gone")
+	if err := save([]Project{{Root: missing, Name: "gone", LastUsed: time.Unix(10, 0)}, {Root: live, Name: "live", LastUsed: time.Unix(20, 0)}}); err != nil {
+		t.Fatal(err)
+	}
+	path, _ := Path()
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A fake git that records a call proves Scan runs none.
+	bin := t.TempDir()
+	mark := filepath.Join(bin, "ran")
+	script := "#!/bin/sh\ntouch " + mark + "\n"
+	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	ps, err := Scan()
+	if err != nil || len(ps) != 2 || ps[0].Root != live || ps[1].Root != missing {
+		t.Fatalf("scan: %+v %v", ps, err)
+	}
+	after, _ := os.ReadFile(path)
+	if string(after) != string(before) {
+		t.Fatalf("registry changed:\n%s\n--\n%s", before, after)
+	}
+	if _, err := os.Stat(mark); err == nil {
+		t.Fatal("Scan ran git")
+	}
+}
+
+// linkedFixture makes a clone and a linked worktree of one repository.
+func linkedFixture(t *testing.T) (clone, linked string) {
+	t.Helper()
+	clone = project(t)
+	run := func(dir string, args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null",
+			"GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@t", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@t")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Skipf("git %v: %v %s", args, err, out)
+		}
+	}
+	run(clone, "init", "-q")
+	run(clone, "commit", "-q", "--allow-empty", "-m", "x")
+	linked = filepath.Join(t.TempDir(), "linked")
+	run(clone, "worktree", "add", "-q", "-b", "wt", linked)
+	if err := os.Mkdir(filepath.Join(linked, ".prep"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return clone, linked
+}
+
+func TestScanMarksLinkedWorktreesAndMainHidesThem(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	clone, linked := linkedFixture(t)
+	other := project(t) // a separate clone of another project
+	t0 := time.Date(2026, 10, 10, 12, 0, 0, 0, time.UTC)
+	if err := save([]Project{
+		{Root: clone, ID: "01M4AAAAAAAAAAAAAAAAAAAP11", Name: "p", LastUsed: t0},
+		{Root: linked, ID: "01M4AAAAAAAAAAAAAAAAAAAP11", Name: "p", LastUsed: t0.Add(time.Hour)},
+		{Root: other, ID: "01M4AAAAAAAAAAAAAAAAAAAP11", Name: "p", LastUsed: t0.Add(2 * time.Hour)},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	ps, err := Scan()
+	if err != nil || len(ps) != 3 {
+		t.Fatalf("scan: %+v %v", ps, err)
+	}
+	for _, p := range ps {
+		if p.Worktree != (p.Root == linked) {
+			t.Fatalf("%s: Worktree = %v", p.Root, p.Worktree)
+		}
+	}
+	main := Main(ps)
+	if len(main) != 2 || main[0].Root != other || main[1].Root != clone {
+		t.Fatalf("main: %+v", main)
 	}
 }

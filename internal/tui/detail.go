@@ -4,112 +4,62 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
-	"time"
 
 	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/tui/ui"
+	"github.com/fluid-movement/prep/internal/view"
 )
 
 // mdLinkRe matches markdown links; the detail shows them as text plus path,
 // since terminals cannot follow knowledge links and Glamour wraps URLs badly.
 var mdLinkRe = regexp.MustCompile(`\[([^\]]+)\]\(([^)\s]+)\)`)
 
-// detailMarkdown builds the detail document of an issue as markdown; the
-// detail pane renders it with ui.Markdown.
+// detailMarkdown builds the detail document of an issue as markdown from
+// view.IssueDetail; the detail pane renders it with ui.Markdown.
 func detailMarkdown(t *domain.Tree, id string) string {
-	i := t.Issues[id]
-	if i == nil {
+	d := view.IssueDetail(t, id)
+	if d == nil {
 		return ""
 	}
 	var b strings.Builder
 	p := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
 
-	p("# %s\n\n", i.Title)
-	meta := []string{"**" + ui.StateLabel(t.State(id)) + "**", string(i.Kind), "`" + id + "`"}
-	if p := i.Priority.Effective(); p != domain.PriorityMedium {
-		meta = append(meta, "priority **"+string(p)+"**")
+	p("# %s\n\n", d.Title)
+	meta := []string{"**" + ui.StateLabel(d.State) + "**", string(d.Kind), "`" + id + "`"}
+	if d.Priority != domain.PriorityMedium {
+		meta = append(meta, "priority **"+string(d.Priority)+"**")
 	}
-	if t.Stale(id) {
+	if d.Stale {
 		meta = append(meta, "**stale**: the requirement changed since the newest baseline")
 	}
-	if t.Blocked(id) {
+	if d.Blocked {
 		meta = append(meta, "blocked")
 	}
-	if n := len(t.Children(id)); n > 0 {
-		pr := t.ChildProgress(id)
-		meta = append(meta, fmt.Sprintf("%d/%d children resolved", pr.Done+pr.Dropped, pr.Total))
+	if d.Children != nil {
+		meta = append(meta, fmt.Sprintf("%d/%d children resolved", d.Children.Done+d.Children.Dropped, d.Children.Total))
 	}
 	p("%s\n", strings.Join(meta, " · "))
-	if len(i.Tags) > 0 {
-		p("\n%s\n", "#"+strings.Join(i.Tags, " #"))
+	if len(d.Tags) > 0 {
+		p("\n%s\n", "#"+strings.Join(d.Tags, " #"))
 	}
-	return b.String() + detailSections(t, id)
+	return b.String() + sectionsMarkdown(d)
 }
 
 // detailSections is the detail document without its title and meta line:
 // requirement, open questions, context, decisions and the records after.
 // The Agent screen's Issue view shows it under its own summary.
 func detailSections(t *domain.Tree, id string) string {
-	i := t.Issues[id]
-	if i == nil {
+	d := view.IssueDetail(t, id)
+	if d == nil {
 		return ""
 	}
-	var b strings.Builder
-	p := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
-	section := func(title, body string) {
-		if strings.TrimSpace(body) == "" {
-			return
-		}
-		p("\n## %s\n\n%s\n", title, strings.TrimSpace(body))
-	}
+	return sectionsMarkdown(d)
+}
 
-	section("Requirement", i.Prose)
-	section("Open questions", i.OpenQuestions)
-	section("Context", i.Context)
-	if len(i.Criteria) > 0 {
-		var c strings.Builder
-		for k, x := range i.Criteria {
-			mark := " "
-			if x.Checked {
-				mark = "x"
-			}
-			fmt.Fprintf(&c, "- [%s] **%d.** %s\n", mark, k+1, x.Text)
-		}
-		section("Acceptance", c.String())
-	}
-	for _, e := range t.IssueRecords(id) {
-		body := e.Description + "\n\n" + e.Body
-		if e.Outcome {
-			body = "**outcome**\n\n" + body
-		}
-		if e.Superseded {
-			body = "**superseded**\n\n" + body
-		}
-		section(e.Type+": "+e.Title, body)
-	}
-	section("History", i.History)
-	if r := i.Resolution; r != nil {
-		var c strings.Builder
-		fmt.Fprintf(&c, "**%s** by %s at %s\n", r.Outcome, r.By, r.At.UTC().Format(time.RFC3339))
-		if r.Reason != "" {
-			c.WriteString("\nReason: " + r.Reason + "\n")
-		}
-		if r.Evidence != "" {
-			c.WriteString("\nEvidence: `" + r.Evidence + "`\n")
-		}
-		if d := r.Documentation; d != nil {
-			for _, e := range d.Entries {
-				c.WriteString("\n- Knowledge: `" + e + "`")
-			}
-			if d.NoImpact != "" {
-				c.WriteString("\n- No knowledge impact: " + d.NoImpact)
-			}
-			c.WriteString("\n")
-		}
-		if r.Note != "" {
-			c.WriteString("\n" + r.Note + "\n")
-		}
-		section("Resolution", c.String())
+func sectionsMarkdown(d *view.Detail) string {
+	var b strings.Builder
+	for _, s := range d.Sections {
+		fmt.Fprintf(&b, "\n## %s\n\n%s\n", s.Title, s.Body)
 	}
 	return mdLinkRe.ReplaceAllString(b.String(), "$1 (`$2`)")
 }

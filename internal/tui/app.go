@@ -24,6 +24,7 @@ import (
 	"github.com/fluid-movement/prep/internal/projects"
 	"github.com/fluid-movement/prep/internal/tui/theme"
 	"github.com/fluid-movement/prep/internal/tui/ui"
+	"github.com/fluid-movement/prep/internal/view"
 	"github.com/fluid-movement/prep/internal/watch"
 )
 
@@ -366,9 +367,9 @@ func (m *Model) rebuild() {
 			selected[tb.name] = tb.rows[c].id
 		}
 	}
-	names := domain.ViewNames(m.tree.Project.Config)
-	if len(names) == 0 {
-		names = []string{"All"}
+	var names []string
+	for _, v := range view.Views(m.tree.Project.Config) {
+		names = append(names, v.Name)
 	}
 	m.tabs = m.tabs[:0]
 	for _, n := range names {
@@ -421,186 +422,26 @@ func (m *Model) rebuild() {
 // childTabName names the children view after its parent.
 func childTabName(title string) string { return "↳ " + ui.Fit(title, 24) }
 
-// stateRank orders issues by lifecycle state for the children view: open
-// first, resolved last.
-func stateRank(s domain.State) int {
-	return slices.Index([]domain.State{domain.StateOpen, domain.StateDefined, domain.StateReady, domain.StateInProgress, domain.StateDone, domain.StateDropped}, s)
-}
-
-// byState reorders a laid-out list whose first entry is root: the root
-// stays first, and each direct child moves with its subtree, ordered by
-// the child's state (stable, so priority order holds within a state).
-func byState(t *domain.Tree, root string, list []string) []string {
-	if len(list) == 0 || list[0] != root {
-		return list
-	}
-	var chunks [][]string
-	for _, id := range list[1:] {
-		if t.Issues[id].Parent == root || len(chunks) == 0 {
-			chunks = append(chunks, nil)
-		}
-		chunks[len(chunks)-1] = append(chunks[len(chunks)-1], id)
-	}
-	slices.SortStableFunc(chunks, func(a, b []string) int { return stateRank(t.State(a[0])) - stateRank(t.State(b[0])) })
-	out := []string{root}
-	for _, c := range chunks {
-		out = append(out, c...)
-	}
-	return out
-}
-
-// buildTab queries a view, narrows it to the focused parent's subtree, and
-// lays it out flat or as a tree with context ancestors; byStateOrder orders
-// the focused parent's children by state, open first.
+// buildTab queries a view through internal/view and prefixes the rows for
+// the tree drawing; byStateOrder orders the focused parent's children by
+// state, open first.
 func buildTab(t *domain.Tree, name, flags, filter string, scope []string, treeMode, byStateOrder bool, folded map[string]bool) tab {
 	tb := tab{name: name, flags: flags}
-	f, err := domain.ParseFilter(strings.Fields(flags))
-	var ids []string
-	if err == nil {
-		ids, err = t.Query(f)
-	}
+	res, err := view.Rows(t, view.Query{Flags: flags, Filter: filter, Scope: scope, Tree: treeMode, ByState: byStateOrder, Folded: folded})
+	tb.count = res.Count
 	if err != nil {
 		tb.err = err
 		return tb
 	}
-	tb.count = len(ids)
-	if filter != "" {
-		ff, err := parseFilterText(filter)
-		var keep []string
-		if err == nil {
-			keep, err = t.Query(ff)
-		}
-		if err != nil {
-			tb.err = err
-			return tb
-		}
-		in := map[string]bool{}
-		for _, id := range keep {
-			in[id] = true
-		}
-		var kept []string
-		for _, id := range ids {
-			if in[id] {
-				kept = append(kept, id)
-			}
-		}
-		ids = kept
-	}
-
-	root := ""
-	inScope := map[string]bool{}
-	if len(scope) > 0 {
-		root = scope[len(scope)-1]
-		inScope[root] = true
-		for _, d := range t.Descendants(root) {
-			inScope[d] = true
-		}
-		var kept []string
-		for _, id := range ids {
-			if inScope[id] {
-				kept = append(kept, id)
-			}
-		}
-		ids = kept
-	}
-	matched := map[string]bool{}
-	for _, id := range ids {
-		matched[id] = true
-	}
-
-	var list []string
-	if treeMode {
-		all := t.WithAncestors(ids)
-		if root != "" {
-			all = append(all, root)
-			var kept []string
-			for _, id := range all {
-				if inScope[id] {
-					kept = append(kept, id)
-				}
-			}
-			all = kept
-		}
-		list = t.TreeOrder(all)
-	} else {
-		if root != "" && !matched[root] {
-			list = append(list, root)
-		}
-		list = append(list, ids...)
-	}
-	if byStateOrder && root != "" {
-		if !treeMode {
-			// Flat: the root first, then everything below by state.
-			rest := slices.DeleteFunc(slices.Clone(list), func(id string) bool { return id == root })
-			slices.SortStableFunc(rest, func(a, b string) int { return stateRank(t.State(a)) - stateRank(t.State(b)) })
-			list = append([]string{root}, rest...)
-		} else {
-			list = byState(t, root, list)
-		}
-	}
-	if treeMode && len(folded) > 0 {
-		var visible []string
-		for _, id := range list {
-			hidden := false
-			for _, a := range t.Ancestors(id) {
-				if folded[a] {
-					hidden = true
-					break
-				}
-			}
-			if !hidden {
-				visible = append(visible, id)
-			}
-		}
-		list = visible
-	}
-
-	inList := map[string]bool{}
-	for _, id := range list {
-		inList[id] = true
-	}
-	depths := make([]int, len(list))
-	if treeMode {
-		for k, id := range list {
-			for _, a := range t.Ancestors(id) {
-				if inList[a] {
-					depths[k]++
-				}
-			}
-		}
+	depths := make([]int, len(res.Rows))
+	for k, r := range res.Rows {
+		depths[k] = r.Depth
 	}
 	prefixes := ui.TreePrefixes(depths)
-	for k, id := range list {
-		tb.rows = append(tb.rows, row{id: id, context: !matched[id], prefix: prefixes[k]})
+	for k, r := range res.Rows {
+		tb.rows = append(tb.rows, row{id: r.ID, context: r.Context, prefix: prefixes[k]})
 	}
 	return tb
-}
-
-// parseFilterText reads filter bar input: prep list flags, with bare words
-// joined into one --text phrase (repeated --text flags would OR). A word
-// starting with - is a flag (perhaps half typed), never a title search.
-func parseFilterText(s string) (domain.Filter, error) {
-	var args, words []string
-	fields := strings.Fields(s)
-	for k := 0; k < len(fields); k++ {
-		f := fields[k]
-		if !strings.HasPrefix(f, "-") {
-			words = append(words, f)
-			continue
-		}
-		args = append(args, f)
-		name := strings.TrimPrefix(f, "--")
-		kind := domain.FlagKind(name)
-		takesValue := !strings.Contains(name, "=") && (kind == domain.FlagList || kind == domain.FlagText)
-		if takesValue && k+1 < len(fields) {
-			k++
-			args = append(args, fields[k])
-		}
-	}
-	if len(words) > 0 {
-		args = append(args, "--text", strings.Join(words, " "))
-	}
-	return domain.ParseFilter(args)
 }
 
 func (tb *tab) index(id string) int {
@@ -940,7 +781,7 @@ func (m *Model) filterKey(k tea.KeyPressMsg) tea.Cmd {
 			return nil
 		}
 		if text != "" {
-			if _, err := parseFilterText(text); err != nil {
+			if _, err := view.ParseFilterText(text); err != nil {
 				m.filterErr = err.Error()
 				return nil
 			}
@@ -969,7 +810,7 @@ func (m *Model) filterChanged() {
 	}
 	text := strings.TrimSpace(m.input.Value())
 	if text != "" {
-		if _, err := parseFilterText(text); err != nil {
+		if _, err := view.ParseFilterText(text); err != nil {
 			return
 		}
 	}

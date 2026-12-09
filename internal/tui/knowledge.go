@@ -1,8 +1,8 @@
 package tui
 
 import (
-	"cmp"
 	"fmt"
+	"github.com/fluid-movement/prep/internal/view"
 	"slices"
 	"strings"
 
@@ -49,30 +49,10 @@ func (m *Model) openKnowledge(path string) tea.Cmd {
 
 // knowledgePaths are the entries listed now: the filter, then attention.
 func (m *Model) knowledgePaths() ([]string, error) {
-	f, err := domain.ParseKnowledgeFilter(strings.Fields(m.know.filter))
+	paths, err := view.KnowledgePaths(m.tree, m.know.filter, m.know.showSuperseded)
 	if err != nil {
 		return nil, err
 	}
-	paths := m.tree.QueryKnowledge(f)
-	paths = slices.DeleteFunc(paths, func(p string) bool {
-		return m.tree.Knowledge[p].Superseded && !m.know.showSuperseded
-	})
-	slices.SortStableFunc(paths, func(a, b string) int {
-		x, y := m.tree.Knowledge[a], m.tree.Knowledge[b]
-		if (x.ID != "") != (y.ID != "") {
-			if x.ID != "" {
-				return -1
-			}
-			return 1
-		}
-		if x.ID != "" {
-			if c := cmp.Compare(y.Date, x.Date); c != 0 {
-				return c
-			}
-			return cmp.Compare(y.ID, x.ID)
-		}
-		return cmp.Compare(a, b)
-	})
 	if m.know.attention {
 		paths = slices.DeleteFunc(paths, func(p string) bool { return len(m.attentionOf(p)) == 0 })
 	}
@@ -204,10 +184,7 @@ func (m *Model) openEntryLinks() tea.Cmd {
 			d.items = append(d.items, action{key: linkKeys[n : n+1], label: label, run: run})
 		}
 	}
-	issues := m.tree.EntryIssues(e.Path)
-	if e.ID != "" {
-		issues = []string{e.Issue}
-	}
+	issues := view.EntryIssues(m.tree, e)
 	for _, id := range issues {
 		if i := m.tree.Issues[id]; i != nil {
 			add("Issue: "+shortID(id)+" "+i.Title, func() tea.Cmd {
@@ -233,20 +210,8 @@ func (m *Model) openEntryLinks() tea.Cmd {
 // recordLinks resolves both directions of the supersession relationship.
 func (m *Model) recordLinks(e *domain.Entry) []relation {
 	var out []relation
-	for _, id := range e.Supersedes {
-		if r, err := m.tree.ResolveRecord(id); err == nil {
-			out = append(out, relation{"Supersedes", r.Path})
-		}
-	}
-	var newer []string
-	for p, r := range m.tree.Knowledge {
-		if e.ID != "" && slices.Contains(r.Supersedes, e.ID) {
-			newer = append(newer, p)
-		}
-	}
-	slices.Sort(newer)
-	for _, p := range newer {
-		out = append(out, relation{"Superseded by", p})
+	for _, r := range view.RecordLinks(m.tree, e) {
+		out = append(out, relation{r.Label, r.Path})
 	}
 	return out
 }

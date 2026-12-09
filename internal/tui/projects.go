@@ -35,9 +35,14 @@ func (m *Model) openProjects() tea.Cmd {
 	if err != nil {
 		return m.flash("projects: " + err.Error())
 	}
+	// The projects.Main rule, and always the project being shown.
+	shown := map[string]bool{}
+	for _, p := range projects.Main(ps) {
+		shown[p.Root] = true
+	}
 	visible := ps[:0]
 	for _, p := range ps {
-		if !p.Worktree || p.Root == m.opts.Root {
+		if shown[p.Root] || p.Root == m.opts.Root {
 			visible = append(visible, p)
 		}
 	}
