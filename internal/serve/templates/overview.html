@@ -1,0 +1,10 @@
+{{define "content"}}
+<h1>Projects</h1>
+{{if .Cards}}
+<div class="cards">
+{{range .Cards}}{{template "c-card" .}}{{end}}
+</div>
+{{else}}
+<p class="empty">No projects are registered yet. Run a prep command inside a project to register it.</p>
+{{end}}
+{{end}}

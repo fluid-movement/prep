@@ -1,0 +1,97 @@
+package serve
+
+import (
+	"embed"
+	"fmt"
+	"io/fs"
+	"net/http"
+	"strings"
+
+	"github.com/fluid-movement/prep/internal/domain"
+	"github.com/fluid-movement/prep/internal/palette"
+)
+
+//go:embed templates static
+var assets embed.FS
+
+// layers are the cascade layers in order; each has a file static/css/<name>.css.
+// The tokens layer also carries the primitives generated from the palette.
+var layers = []string{"reset", "tokens", "base", "components", "utilities"}
+
+// themes maps the two color schemes to the palette that draws them.
+var themes = struct{ Light, Dark string }{Light: palette.Light, Dark: palette.Default}
+
+// stylesheet joins the layers into the one stylesheet pages link: the layer
+// order, then each file wrapped in its layer. The tokens layer starts with
+// the generated primitives.
+func stylesheet() (string, error) {
+	var b strings.Builder
+	b.WriteString("@layer " + strings.Join(layers, ", ") + ";\n")
+	for _, l := range layers {
+		src, err := assets.ReadFile("static/css/" + l + ".css")
+		if err != nil {
+			return "", err
+		}
+		prim := ""
+		if l == "tokens" {
+			if prim, err = primitives(); err != nil {
+				return "", err
+			}
+		}
+		fmt.Fprintf(&b, "\n@layer %s {\n%s\n%s}\n", l, prim, src)
+	}
+	return b.String(), nil
+}
+
+// primitives generates the palette tier of the tokens: every palette token
+// as --p-<token>: light-dark(<light>, <dark>), and the state colors drawn
+// from the same tokens as the TUI draws them.
+func primitives() (string, error) {
+	light, err := palette.Resolve(themes.Light)
+	if err != nil {
+		return "", err
+	}
+	dark, err := palette.Resolve(themes.Dark)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	b.WriteString(":root {\n\tcolor-scheme: light dark;\n")
+	for _, t := range palette.Tokens() {
+		fmt.Fprintf(&b, "\t--p-%s: light-dark(%s, %s);\n", t, light.Colors[t].Hex, dark.Colors[t].Hex)
+	}
+	for _, s := range stateNames {
+		fmt.Fprintf(&b, "\t--state-%s: var(--p-%s);\n", s, palette.StateToken(s))
+	}
+	b.WriteString("}\n")
+	return b.String(), nil
+}
+
+func (s *Server) serveCSS(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/css; charset=utf-8")
+	s.cacheHeader(w, r)
+	fmt.Fprint(w, s.css)
+}
+
+// staticJS serves the embedded ES modules.
+func (s *Server) staticJS() http.Handler {
+	sub, _ := fs.Sub(assets, "static/js")
+	fileServer := http.FileServerFS(sub)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.cacheHeader(w, r)
+		fileServer.ServeHTTP(w, r)
+	})
+}
+
+// cacheHeader lets a versioned asset URL (?v=<build>) be cached for good
+// and everything else be revalidated.
+func (s *Server) cacheHeader(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get("v") == s.cfg.Build {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		return
+	}
+	w.Header().Set("Cache-Control", "no-cache")
+}
+
+// stateNames lists the states in lifecycle order, for the gallery and CSS.
+var stateNames = []domain.State{domain.StateOpen, domain.StateDefined, domain.StateReady, domain.StateInProgress, domain.StateDone, domain.StateDropped}

@@ -1,0 +1,54 @@
+{{/* Named components. Each root element carries data-c with the component's
+name; the gallery shows every one of them. Styling lives in static/css. */}}
+
+{{define "c-badge"}}<span class="badge" data-c="badge" data-tone="{{.Tone}}">{{.Text}}</span>{{end}}
+
+{{define "c-tag"}}<span class="tag" data-c="tag">{{.}}</span>{{end}}
+
+{{define "c-note"}}<span class="note" data-c="note" data-tone="{{.Tone}}">{{.Text}}</span>{{end}}
+
+{{define "c-alert"}}<p class="alert" data-c="alert" data-tone="{{.Tone}}" role="alert">{{.Text}}</p>{{end}}
+
+{{define "c-progress"}}<span class="progress" data-c="progress"><progress value="{{.Done}}" max="{{.Total}}">{{.Done}}/{{.Total}}</progress><span class="progress-text">{{.Done}}/{{.Total}}</span></span>{{end}}
+
+{{define "c-copy"}}<prep-copy data-c="copy"><code class="id">{{.}}</code><button type="button" class="copy-button">Copy ID</button><span class="copy-status" role="status"></span></prep-copy>{{end}}
+
+{{define "c-row"}}<li class="row" id="{{.ID}}" data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}">
+<div class="row-main">
+{{template "c-badge" .State}}
+<a class="row-title" href="{{.Href}}">{{.Title}}</a>
+{{range .Tags}}{{template "c-tag" .}}{{end}}
+{{with .Note}}{{template "c-note" .}}{{end}}
+{{with .Progress}}{{template "c-progress" .}}{{end}}
+</div>
+<div class="row-side">
+{{template "c-badge" .Kind}}
+{{with .Priority}}{{template "c-badge" .}}{{end}}
+{{template "c-copy" .ID}}
+</div>
+</li>{{end}}
+
+{{define "c-tabs"}}<nav class="tabs" data-c="tabs" aria-label="Saved views">
+{{range .}}<a class="tab" href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>
+{{end}}</nav>{{end}}
+
+{{define "c-filter"}}<form class="filter" data-c="filter" method="get">
+<input type="hidden" name="view" value="{{.View}}">
+{{if .Flat}}<input type="hidden" name="flat" value="1">{{end}}
+<input class="filter-input" type="search" name="q" value="{{.Q}}" placeholder="Filter: words or flags such as --state open" aria-label="Filter">
+<button type="submit">Filter</button>
+</form>{{end}}
+
+{{define "c-section"}}<details class="section" data-c="section" open>
+<summary>{{.Title}}</summary>
+<pre class="section-body">{{.Body}}</pre>
+</details>{{end}}
+
+{{define "c-card"}}<article class="card" data-c="card" data-failed="{{ne .Err ""}}">
+<h2 class="card-title"><a href="{{.Href}}">{{.Name}}</a></h2>
+<p class="card-root">{{.Root}}</p>
+{{if .Err}}{{template "c-alert" (note .Err "error")}}{{else}}
+<p class="card-total">{{.Total}} issues</p>
+<p class="card-counts">{{range .Counts}}<span class="count">{{template "c-badge" .State}} {{.N}}</span>{{end}}</p>
+{{end}}
+</article>{{end}}

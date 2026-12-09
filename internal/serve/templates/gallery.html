@@ -1,0 +1,43 @@
+{{define "content"}}
+<h1>Gallery</h1>
+<p class="subtle">Every component and variant, in both themes.</p>
+{{$g := .}}
+{{range .Themes}}
+<section class="gallery-theme" data-theme="{{.Name}}">
+<h2>{{.Name}} theme</h2>
+
+<h3>badge</h3>
+<p class="gallery-line">{{range $g.States}}{{template "c-badge" .}} {{end}}{{range $g.Kinds}}{{template "c-badge" .}} {{end}}{{range $g.Priority}}{{template "c-badge" .}} {{end}}</p>
+
+<h3>tag</h3>
+<p class="gallery-line">{{range $g.Tags}}{{template "c-tag" .}} {{end}}</p>
+
+<h3>note</h3>
+<p class="gallery-line">{{range $g.Notes}}{{template "c-note" .}} {{end}}</p>
+
+<h3>alert</h3>
+{{range $g.Alerts}}{{template "c-alert" .}}{{end}}
+
+<h3>progress</h3>
+<p class="gallery-line">{{range $g.Progress}}{{template "c-progress" .}} {{end}}</p>
+
+<h3>copy</h3>
+<p class="gallery-line">{{template "c-copy" "01GALLERYCOPY0000000000000"}}</p>
+
+<h3>row</h3>
+<ol class="rows">{{range .Rows}}{{template "c-row" .}}{{end}}</ol>
+
+<h3>tabs</h3>
+{{template "c-tabs" $g.Tabs}}
+
+<h3>filter</h3>
+{{template "c-filter" $g.Filter}}
+
+<h3>section</h3>
+{{template "c-section" $g.Section}}
+
+<h3>card</h3>
+<div class="cards">{{range $g.Cards}}{{template "c-card" .}}{{end}}</div>
+</section>
+{{end}}
+{{end}}

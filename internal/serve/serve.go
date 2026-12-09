@@ -1,0 +1,175 @@
+// Package serve is prep's web UI: a read-only, local-only HTTP server that
+// renders every registered project from prep's domain. Pages are server
+// rendered html/template over the shared internal/view package, with plain
+// CSS and ES modules embedded in the binary. It never imports internal/cli or
+// internal/tui, and it never writes in a project or in the registry.
+package serve
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"runtime/debug"
+	"strconv"
+	"time"
+
+	"github.com/fluid-movement/prep/internal/projects"
+)
+
+// DefaultPort is the port prep serve listens on unless told otherwise.
+const DefaultPort = 9239
+
+// Config configures a Server; the zero value serves the real registry.
+type Config struct {
+	// Projects lists the registry read-only; default projects.Scan.
+	Projects func() ([]projects.Project, error)
+	// Build identifies this build in asset URLs; default BuildID().
+	Build string
+	// Log receives panics and server errors; default discards.
+	Log *log.Logger
+}
+
+// Server renders the web UI.
+type Server struct {
+	cfg   Config
+	pages map[string]*pageSet
+	mux   *http.ServeMux
+	css   string
+}
+
+// New builds a server. It fails only when the embedded templates do not
+// parse, which tests catch.
+func New(cfg Config) (*Server, error) {
+	if cfg.Projects == nil {
+		cfg.Projects = projects.Scan
+	}
+	if cfg.Build == "" {
+		cfg.Build = BuildID()
+	}
+	if cfg.Log == nil {
+		cfg.Log = log.New(io.Discard, "", 0)
+	}
+	pages, err := parsePages()
+	if err != nil {
+		return nil, err
+	}
+	css, err := stylesheet()
+	if err != nil {
+		return nil, err
+	}
+	s := &Server{cfg: cfg, pages: pages, css: css, mux: http.NewServeMux()}
+	s.routes()
+	return s, nil
+}
+
+func (s *Server) routes() {
+	s.mux.HandleFunc("GET /{$}", s.overview)
+	s.mux.HandleFunc("GET /p/{key}/{$}", s.projectPage)
+	s.mux.HandleFunc("GET /p/{key}/i/{id}", s.issuePage)
+	s.mux.HandleFunc("GET /_prep/gallery", s.gallery)
+	s.mux.HandleFunc("GET /_prep/static/prep.css", s.serveCSS)
+	s.mux.Handle("GET /_prep/static/js/", http.StripPrefix("/_prep/static/js/", s.staticJS()))
+	s.mux.HandleFunc("/", s.notFound)
+}
+
+// Handler is the whole server for a listener on port: the guards around the
+// routes. A request must name this machine as its Host on port, and may not
+// come from another site.
+func (s *Server) Handler(port int) http.Handler {
+	allowed := map[string]bool{
+		net.JoinHostPort("127.0.0.1", strconv.Itoa(port)): true,
+		net.JoinHostPort("localhost", strconv.Itoa(port)): true,
+	}
+	return s.recoverer(guard(allowed, s.mux))
+}
+
+// guard refuses DNS-rebinding (a Host that is not this machine) and
+// requests another web site makes through the user's browser, and sets the
+// headers every response carries.
+func guard(allowed map[string]bool, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !allowed[r.Host] || r.Header.Get("Sec-Fetch-Site") == "cross-site" {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
+		h := w.Header()
+		h.Set("Content-Security-Policy", "script-src 'self'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		next.ServeHTTP(w, r)
+	})
+}
+
+// recoverer turns a panic in a handler into a logged 500.
+func (s *Server) recoverer(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if v := recover(); v != nil {
+				s.cfg.Log.Printf("panic serving %s: %v\n%s", r.URL.Path, v, debug.Stack())
+				http.Error(w, "internal error", http.StatusInternalServerError)
+			}
+		}()
+		next.ServeHTTP(w, r)
+	})
+}
+
+// Run serves on 127.0.0.1:port in the foreground until ctx ends. It prints
+// the address it listens on to out.
+func Run(ctx context.Context, port int, out io.Writer, cfg Config) error {
+	s, err := New(cfg)
+	if err != nil {
+		return err
+	}
+	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+	if err != nil {
+		return fmt.Errorf("port %d: %w; use --port to choose another", port, err)
+	}
+	if port == 0 {
+		port = ln.Addr().(*net.TCPAddr).Port
+	}
+	srv := &http.Server{Handler: s.Handler(port), ReadHeaderTimeout: 10 * time.Second, ErrorLog: s.cfg.Log}
+	fmt.Fprintf(out, "prep serve: http://127.0.0.1:%d/\n", port)
+	done := make(chan error, 1)
+	go func() { done <- srv.Serve(ln) }()
+	select {
+	case err := <-done:
+		return err
+	case <-ctx.Done():
+	}
+	shutdown, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdown); err != nil {
+		return err
+	}
+	if err := <-done; !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+
+// BuildID identifies this build: a hash of the executable, so development
+// builds with one version string still differ. Without a readable
+// executable it is "dev".
+func BuildID() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return "dev"
+	}
+	f, err := os.Open(exe)
+	if err != nil {
+		return "dev"
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "dev"
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12]
+}

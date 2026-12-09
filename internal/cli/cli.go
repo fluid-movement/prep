@@ -164,6 +164,14 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		return exitOK
 	}
+	// The web server serves every registered project, not the one here; the
+	// command is hidden from help for now.
+	if len(rest) > 0 && rest[0] == "serve" {
+		if err := cmdServe(a, rest[1:]); err != nil {
+			return a.fail(err)
+		}
+		return exitOK
+	}
 	if err := a.resolveProject(); err != nil {
 		return a.fail(err)
 	}

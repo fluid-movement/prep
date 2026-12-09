@@ -23,7 +23,11 @@ const Dir = ".prep"
 // Store reads and writes a .prep tree rooted at Root (the repository root).
 type Store struct {
 	Root string
-	held bool // Hold has the exclusive checkout lock; Load and Apply must not lock again
+	// NoCreateLock makes reads lock only a write.lock that already exists and
+	// read unlocked when there is none, so a read-only client (prep serve)
+	// never creates files in a project. Writes and Hold still create it.
+	NoCreateLock bool
+	held         bool // Hold has the exclusive checkout lock; Load and Apply must not lock again
 }
 
 // Open returns a store for the repository root.

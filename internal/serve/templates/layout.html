@@ -1,0 +1,17 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · prep</title>
+<link rel="stylesheet" href="/_prep/static/prep.css?v={{.Build}}">
+<script type="module" src="/_prep/static/js/prep.js?v={{.Build}}"></script>
+</head>
+<body>
+<header class="site-header"><a class="site-name" href="/">prep</a></header>
+<main class="page">
+{{template "content" .Body}}
+</main>
+</body>
+</html>
+{{end}}

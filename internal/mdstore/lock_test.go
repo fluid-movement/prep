@@ -58,3 +58,30 @@ func TestApplyAllowsBaselinePath(t *testing.T) {
 		t.Fatalf("baseline was not written: %v", err)
 	}
 }
+
+func TestNoCreateLockReadsWithoutCreatingTheLockFile(t *testing.T) {
+	root := t.TempDir()
+	transactionIssue(t, Open(root))
+	local := filepath.Join(root, Dir, "local")
+	if err := os.RemoveAll(local); err != nil {
+		t.Fatal(err)
+	}
+	s := Open(root)
+	s.NoCreateLock = true
+	if _, _, _, err := s.Load(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.LoadConfig(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(local); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("a no-create read created %s: %v", local, err)
+	}
+	// An existing lock is still taken and released.
+	if _, _, _, err := Open(root).Load(); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := s.Load(); err != nil {
+		t.Fatal(err)
+	}
+}

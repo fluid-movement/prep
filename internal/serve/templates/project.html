@@ -1,0 +1,19 @@
+{{define "content"}}
+<nav class="crumbs"><a href="/">Projects</a></nav>
+<h1>{{.Name}}</h1>
+<p class="subtle">{{.Root}}</p>
+{{if .Err}}
+{{template "c-alert" (note .Err "error")}}
+{{else}}
+{{template "c-tabs" .Tabs}}
+<div class="toolbar">
+{{template "c-filter" .}}
+<a class="toggle" href="{{.LayoutToggle.Href}}">{{.LayoutToggle.Label}}</a>
+</div>
+{{if .FilterErr}}{{template "c-alert" (note .FilterErr "error")}}{{end}}
+<p class="count-line">{{.Shown}} shown, {{.Count}} in the view</p>
+<ol class="rows">
+{{range .Rows}}{{template "c-row" .}}{{end}}
+</ol>
+{{end}}
+{{end}}

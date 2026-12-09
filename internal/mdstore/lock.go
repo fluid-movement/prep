@@ -24,10 +24,31 @@ func (s *Store) lock(create bool) (func(), error) {
 		return nil, err
 	}
 	lockPath := s.abs(lockFile)
+	if !create && s.NoCreateLock {
+		return s.lockExisting(lockPath)
+	}
 	if err := os.MkdirAll(filepath.Dir(lockPath), 0o700); err != nil {
 		return nil, err
 	}
 	f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	unlock, err := lockFileHandle(f)
+	if err != nil {
+		f.Close()
+		return nil, err
+	}
+	return func() { _ = unlock(); _ = f.Close() }, nil
+}
+
+// lockExisting locks an existing lock file; without one it locks nothing and
+// creates nothing.
+func (s *Store) lockExisting(lockPath string) (func(), error) {
+	f, err := os.OpenFile(lockPath, os.O_RDWR, 0)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
