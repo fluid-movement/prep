@@ -1,0 +1,5 @@
+- [ ] prep serve restart --if-running does nothing when no daemon runs and otherwise replaces the daemon like prep serve with a different build; tested
+- [ ] prep update runs the new binary's 'serve restart --if-running' next to its existing setup --refresh exec; a failed restart prints 'updated; daemon not restarted: <reason>; run prep serve' and the update exits 0; a test with a fake exec fails under the mutation 'return the restart error'
+- [ ] just install runs the new binary's serve restart --if-running after installing
+- [ ] While a stream is open, the daemon compares its executable's build ID on the 5 s tick; when it changed, pages show 'prep was updated; run prep serve'; tested with an injected build reader
+- [ ] A page whose stream hello carries another build ID reloads itself (covered by a test of the hello handling)

@@ -1,0 +1,9 @@
+- [ ] A page route requested with Accept: text/event-stream streams that route: hello with the build ID, then the current view; after that it sends only when the rendered HTML's hash changes; tested with an injected clock; the mutation 'send on every tick' fails it
+- [ ] With an injected clock on a synthetic tree, a write by temp file and rename, a git checkout of a changed issue file and an in-place edit each reach an open stream within one directory tick (500 ms; 2 s for the overview) or one file tick (5 s) respectively; tested
+- [ ] Each project's memo loads one at a time, at most once per tick interval, and stores the fingerprint taken before the load: a test that writes during a load sees the change on the next tick; the mutation 'store the fingerprint taken after the load' fails it
+- [ ] While streams tick continuously on prep's own .prep, an agent's prep write waits under 100 ms (measured; result logged on the issue)
+- [ ] With no open stream no ticks, stats or loads happen (test counts them), and a memo is dropped after it has been unused for a while
+- [ ] A failed load keeps the last good view and the page shows a one-line 'last update failed: <error>' note until a load succeeds; tested
+- [ ] The <prep-live> custom element opens the stream while the tab is visible and closes it when hidden (Page Visibility API), morphs updates with vendored idiomorph keeping details elements open, matches rows by stable id equal to the issue ID, shows 'disconnected' and retries at a capped interval, and reloads the page when hello carries another build ID
+- [ ] Spike result logged on the issue: in Safari, Firefox and Chrome, with 300 rows, open details and the page scrolled halfway, a change, a reorder, an insert above the viewport and a new child under a closed parent keep scroll and open state and appear in under 1 s
+- [ ] Pages render absolute timestamps that the browser formats as relative times; no page output depends on the server clock

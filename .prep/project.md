@@ -14,3 +14,4 @@ Workflow engine and memory for coding agents. Built with prep itself since the f
 - prep check reports no errors
 - prep fmt --check passes
 - knowledge entries describing changed behavior are updated
+- Tests never read or write the real HOME, XDG state or XDG config directories; packages that touch them guard this in TestMain

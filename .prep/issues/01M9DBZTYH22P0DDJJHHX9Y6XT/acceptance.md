@@ -1,0 +1,2 @@
+- [ ] A test with two overlapping loads where the older finishes last shows the newer tree; it fails without the fix
+- [ ] The existing TUI tests and goldens pass unchanged

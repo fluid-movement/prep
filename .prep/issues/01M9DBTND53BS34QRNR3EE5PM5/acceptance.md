@@ -1,0 +1,2 @@
+- [ ] All child issues are done
+- [ ] The user has run prep serve against their registered projects, watched an agent's changes appear live, and accepted the result

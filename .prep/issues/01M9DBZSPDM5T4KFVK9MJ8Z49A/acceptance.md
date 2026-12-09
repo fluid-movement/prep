@@ -1,0 +1,6 @@
+- [ ] A test fails when E_CONFLICT no longer maps to exit code 3 (internal/cli/cli.go around 331)
+- [ ] A test fails when the CLI's --tree output no longer increments depth for children (it checks depth, not only IDs)
+- [ ] A test fails when internal/watch's coalescing drops an earlier pending Tree flag
+- [ ] A test fails when prep update stops running the new binary's post-install step (internal/cli/update.go around 57-60)
+- [ ] A test fails when mdstore writes a file in place instead of by temp file and rename
+- [ ] A test fails when --json=false is treated as --json (internal/cli/cli.go around 256)
