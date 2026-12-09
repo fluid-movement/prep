@@ -20,13 +20,18 @@ type Detail struct {
 	// Children is the progress of the children; nil without children.
 	Children *domain.Progress
 	Tags     []string
-	Sections []Section
+	// Knowledge are the entries in play for the issue, in IssueEntries order.
+	Knowledge []*domain.Entry
+	Sections  []Section
 }
 
 // Section is a titled markdown part of a detail; empty ones are left out.
+// Base is the bundle path the body is written in, for resolving its links:
+// an entry's own path for a record, else "/" for the issue's text.
 type Section struct {
 	Title string
 	Body  string
+	Base  string
 }
 
 // IssueDetail builds the detail of an issue: its facts, then requirement,
@@ -46,16 +51,21 @@ func IssueDetail(t *domain.Tree, id string) *Detail {
 		pr := t.ChildProgress(id)
 		d.Children = &pr
 	}
-	section := func(title, body string) {
+	for _, p := range t.IssueEntries(id) {
+		if e := t.Knowledge[p]; e != nil {
+			d.Knowledge = append(d.Knowledge, e)
+		}
+	}
+	section := func(title, body, base string) {
 		if strings.TrimSpace(body) == "" {
 			return
 		}
-		d.Sections = append(d.Sections, Section{title, strings.TrimSpace(body)})
+		d.Sections = append(d.Sections, Section{title, strings.TrimSpace(body), base})
 	}
 
-	section("Requirement", i.Prose)
-	section("Open questions", i.OpenQuestions)
-	section("Context", i.Context)
+	section("Requirement", i.Prose, "/")
+	section("Open questions", i.OpenQuestions, "/")
+	section("Context", i.Context, "/")
 	if len(i.Criteria) > 0 {
 		var c strings.Builder
 		for k, x := range i.Criteria {
@@ -65,7 +75,7 @@ func IssueDetail(t *domain.Tree, id string) *Detail {
 			}
 			fmt.Fprintf(&c, "- [%s] **%d.** %s\n", mark, k+1, x.Text)
 		}
-		section("Acceptance", c.String())
+		section("Acceptance", c.String(), "/")
 	}
 	for _, e := range t.IssueRecords(id) {
 		body := e.Description + "\n\n" + e.Body
@@ -75,9 +85,9 @@ func IssueDetail(t *domain.Tree, id string) *Detail {
 		if e.Superseded {
 			body = "**superseded**\n\n" + body
 		}
-		section(e.Type+": "+e.Title, body)
+		section(e.Type+": "+e.Title, body, e.Path)
 	}
-	section("History", i.History)
+	section("History", i.History, "/")
 	if r := i.Resolution; r != nil {
 		var c strings.Builder
 		fmt.Fprintf(&c, "**%s** by %s at %s\n", r.Outcome, r.By, r.At.UTC().Format(time.RFC3339))
@@ -99,7 +109,7 @@ func IssueDetail(t *domain.Tree, id string) *Detail {
 		if r.Note != "" {
 			c.WriteString("\n" + r.Note + "\n")
 		}
-		section("Resolution", c.String())
+		section("Resolution", c.String(), "/")
 	}
 	return d
 }

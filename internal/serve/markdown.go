@@ -1,0 +1,166 @@
+package serve
+
+import (
+	"bytes"
+	"html/template"
+	"net/url"
+	"strings"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/renderer"
+	"github.com/yuin/goldmark/util"
+
+	"github.com/fluid-movement/prep/internal/domain"
+	"github.com/fluid-movement/prep/internal/okf"
+)
+
+// links says where a markdown text lives, so its links resolve to pages.
+type links struct {
+	// base is the project's page, ending in a slash.
+	base string
+	// from is the bundle path the text is written in ("/" for issue text).
+	from string
+}
+
+// markdown renders record and issue text as HTML: GitHub-flavoured markdown
+// (tables, task lists, strikethrough, bare URLs). Raw HTML is shown as
+// escaped text, and images show their alt text rather than loading. Links go
+// through links.resolve. The output is safe to print unescaped: every node a
+// record can carry markup in is written here.
+func markdown(src string, l links) template.HTML {
+	md := goldmark.New(
+		goldmark.WithExtensions(
+			extension.Strikethrough,
+			extension.Linkify,
+			extension.TaskList,
+			// Alignment as an align attribute, not an inline style.
+			extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
+		),
+		// goldmark's HTML renderer is at priority 1000 and a lower value
+		// registers later, so this one replaces its functions.
+		goldmark.WithRendererOptions(renderer.WithNodeRenderers(
+			util.Prioritized(&mdRenderer{l}, 0),
+		)),
+	)
+	var b bytes.Buffer
+	if err := md.Convert([]byte(src), &b); err != nil {
+		return template.HTML(template.HTMLEscapeString(src))
+	}
+	return template.HTML(b.String())
+}
+
+// mdRenderer overrides the HTML renderer for the nodes that carry links or
+// raw markup. Everything else renders as goldmark's default.
+type mdRenderer struct{ l links }
+
+func (r *mdRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
+	reg.Register(ast.KindLink, r.link)
+	reg.Register(ast.KindAutoLink, r.autoLink)
+	reg.Register(ast.KindImage, r.image)
+	reg.Register(ast.KindRawHTML, r.rawHTML)
+	reg.Register(ast.KindHTMLBlock, r.htmlBlock)
+}
+
+func (r *mdRenderer) link(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	ln := n.(*ast.Link)
+	href, ext, ok := r.l.resolve(string(ln.Destination))
+	if !ok {
+		// Plain text: the children still render, without the anchor.
+		return ast.WalkContinue, nil
+	}
+	if entering {
+		writeAnchor(w, href, ext)
+	} else {
+		_, _ = w.WriteString("</a>")
+	}
+	return ast.WalkContinue, nil
+}
+
+func (r *mdRenderer) autoLink(w util.BufWriter, src []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if !entering {
+		return ast.WalkContinue, nil
+	}
+	an := n.(*ast.AutoLink)
+	label := util.EscapeHTML(an.Label(src))
+	href, ext, ok := r.l.resolve(string(an.URL(src)))
+	if !ok {
+		_, _ = w.Write(label)
+		return ast.WalkContinue, nil
+	}
+	writeAnchor(w, href, ext)
+	_, _ = w.Write(label)
+	_, _ = w.WriteString("</a>")
+	return ast.WalkContinue, nil
+}
+
+// image writes nothing for the image itself, so its alt text shows as text.
+func (r *mdRenderer) image(_ util.BufWriter, _ []byte, _ ast.Node, _ bool) (ast.WalkStatus, error) {
+	return ast.WalkContinue, nil
+}
+
+func (r *mdRenderer) rawHTML(w util.BufWriter, src []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if !entering {
+		return ast.WalkSkipChildren, nil
+	}
+	seg := n.(*ast.RawHTML).Segments
+	for i := 0; i < seg.Len(); i++ {
+		sg := seg.At(i)
+		_, _ = w.Write(util.EscapeHTML(sg.Value(src)))
+	}
+	return ast.WalkSkipChildren, nil
+}
+
+func (r *mdRenderer) htmlBlock(w util.BufWriter, src []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	hb := n.(*ast.HTMLBlock)
+	if entering {
+		lines := hb.Lines()
+		for i := 0; i < lines.Len(); i++ {
+			ln := lines.At(i)
+			_, _ = w.Write(util.EscapeHTML(ln.Value(src)))
+		}
+	} else if hb.HasClosure() {
+		_, _ = w.Write(util.EscapeHTML(hb.ClosureLine.Value(src)))
+	}
+	return ast.WalkContinue, nil
+}
+
+func writeAnchor(w util.BufWriter, href string, ext bool) {
+	_, _ = w.WriteString(`<a href="`)
+	_, _ = w.Write(util.EscapeHTML([]byte(href)))
+	_, _ = w.WriteString(`"`)
+	if ext {
+		_, _ = w.WriteString(` target="_blank" rel="noopener"`)
+	}
+	_, _ = w.WriteString(`>`)
+}
+
+// resolve maps a link destination to where it goes. http and https links
+// stay external (ext is true). A bare issue ID goes to the issue's page. A
+// link to a markdown file is a bundle link, resolved as okf resolves them,
+// and goes to the entry's page. Anything else is not a link: ok is false and
+// the text shows plain.
+func (l links) resolve(dest string) (href string, ext, ok bool) {
+	u, err := url.Parse(dest)
+	if err != nil {
+		return "", false, false
+	}
+	if u.Scheme != "" {
+		if (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" {
+			return u.String(), true, true
+		}
+		return "", false, false
+	}
+	if u.Host != "" {
+		return "", false, false // a scheme-relative URL, //host/...
+	}
+	p := u.Path
+	switch {
+	case domain.ValidID(p):
+		return l.base + "i/" + url.PathEscape(p), false, true
+	case strings.HasSuffix(p, ".md"):
+		return entryHref(l.base, okf.ResolveLink(l.from, p)), false, true
+	}
+	return "", false, false
+}

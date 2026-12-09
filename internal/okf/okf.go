@@ -101,6 +101,17 @@ func splitEntry(raw string) (fm, body string, err error) {
 	return rest[:loc[0]], rest[loc[1]:], nil
 }
 
+// ResolveLink resolves a link target written in the entry at from, a bundle
+// path, to a clean bundle path: a target starting with / already is one, and
+// any other is relative to from's directory. A link in text that is not an
+// entry resolves from "/", the bundle root.
+func ResolveLink(from, target string) string {
+	if !strings.HasPrefix(target, "/") {
+		target = path.Join(path.Dir(from), target)
+	}
+	return path.Clean(target)
+}
+
 func parseEntry(bpath, raw string) (*domain.Entry, error) {
 	fm, body, err := splitEntry(raw)
 	if err != nil {
@@ -151,10 +162,7 @@ func parseEntry(bpath, raw string) (*domain.Entry, error) {
 		if t == "" || strings.Contains(t, "://") || strings.HasPrefix(t, "mailto:") || !strings.HasSuffix(t, ".md") {
 			continue
 		}
-		if !strings.HasPrefix(t, "/") {
-			t = path.Join(path.Dir(bpath), t)
-		}
-		t = path.Clean(t)
+		t = ResolveLink(bpath, t)
 		if !seen[t] {
 			seen[t] = true
 			e.Links = append(e.Links, t)

@@ -36,6 +36,9 @@
 <h3>section</h3>
 {{template "c-section" $g.Section}}
 
+<h3>entry</h3>
+<ol class="rows">{{range .Entries}}{{template "c-entry" .}}{{end}}</ol>
+
 <h3>card</h3>
 <div class="cards">{{range $g.Cards}}{{template "c-card" .}}{{end}}</div>
 </section>

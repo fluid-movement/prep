@@ -73,6 +73,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /{$}", s.overview)
 	s.mux.HandleFunc("GET /p/{key}/{$}", s.projectPage)
 	s.mux.HandleFunc("GET /p/{key}/i/{id}", s.issuePage)
+	s.mux.HandleFunc("GET /p/{key}/k/{$}", s.knowledgeList)
+	s.mux.HandleFunc("GET /p/{key}/k/{path...}", s.entryView)
 	s.mux.HandleFunc("GET /_prep/gallery", s.gallery)
 	s.mux.HandleFunc("GET /_prep/static/prep.css", s.serveCSS)
 	s.mux.Handle("GET /_prep/static/js/", http.StripPrefix("/_prep/static/js/", s.staticJS()))

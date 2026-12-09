@@ -15,7 +15,7 @@ import (
 // pageSet is the layout, the components and one page's content.
 type pageSet struct{ t *template.Template }
 
-var pageNames = []string{"overview", "project", "issue", "notfound", "gallery"}
+var pageNames = []string{"overview", "project", "issue", "knowledge", "entry", "notfound", "gallery"}
 
 // funcs build component data inside templates.
 var funcs = template.FuncMap{
@@ -108,7 +108,10 @@ type badgeCount struct {
 	N     int
 }
 
-type section struct{ Title, Body string }
+type section struct {
+	Title string
+	Body  template.HTML
+}
 
 // rowFor builds an issue's row from the domain's facts.
 func rowFor(t *domain.Tree, base, id string, depth int, context bool) rowData {
@@ -261,6 +264,7 @@ type issuePage struct {
 	Stale, Blocked           bool
 	Parent                   *rowData
 	Children                 []rowData
+	Knowledge                []entryRow
 	Sections                 []section
 }
 
@@ -288,8 +292,11 @@ func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 	for _, c := range t.Children(id) {
 		p.Children = append(p.Children, rowFor(t, base, c, 0, false))
 	}
+	for _, e := range d.Knowledge {
+		p.Knowledge = append(p.Knowledge, entryRowFor(base, e, ""))
+	}
 	for _, sec := range d.Sections {
-		p.Sections = append(p.Sections, section{sec.Title, sec.Body})
+		p.Sections = append(p.Sections, section{sec.Title, markdown(sec.Body, links{base: base, from: sec.Base})})
 	}
 	s.render(w, http.StatusOK, "issue", d.Title, p)
 }
@@ -297,8 +304,9 @@ func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 // ---- gallery ----
 
 type galleryTheme struct {
-	Name string
-	Rows []rowData
+	Name    string
+	Rows    []rowData
+	Entries []entryRow
 }
 
 type galleryPage struct {
@@ -345,6 +353,10 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	hi := sample("01GALLERYHIGH00000000000000", "A high priority issue", 1, false, "open")
 	hi.Priority = &badge{"high", "priority-high"}
 	ctx := sample("01GALLERYCONTEXT000000000000", "A context row", 0, true, "done")
+	entries := []entryRow{
+		{Title: "A decision", Href: "#", Description: "Why it was made.", Kind: badge{"decision", "kind"}, Note: &note{"superseded", "muted"}},
+		{Label: "Supersedes", Title: "A finding", Href: "#", Description: "What was found.", Kind: badge{"finding", "kind"}},
+	}
 	// Each theme gets its own rows, so the page has no duplicate IDs.
 	for _, th := range []string{"light", "dark"} {
 		var rows []rowData
@@ -352,14 +364,14 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 			r.ID += "-" + th
 			rows = append(rows, r)
 		}
-		g.Themes = append(g.Themes, galleryTheme{th, rows})
+		g.Themes = append(g.Themes, galleryTheme{th, rows, entries})
 	}
 	g.Tabs = []tab{{"All", "#", true}, {"Actionable", "#", false}}
 	g.Cards = []card{
 		{Name: "prep", Root: "/work/prep", Href: "#", Total: 12, Counts: []badgeCount{{badge{"open", "open"}, 4}, {badge{"done", "done"}, 8}}},
 		{Name: "broken", Root: "/work/gone", Href: "#", Err: "not found at /work/gone"},
 	}
-	g.Section = section{"Requirement", "Plain text of a section.\nA second line."}
+	g.Section = section{"Requirement", markdown("Text of a section with a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).\n\n- [x] A task.", links{base: "/p/gallery/"})}
 	g.Filter = projectPage{View: "All", Q: "web"}
 	g.Alerts = []note{{"Something failed to load.", "error"}, {"Heads up.", "warning"}}
 	s.render(w, http.StatusOK, "gallery", "Gallery", g)

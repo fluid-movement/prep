@@ -1,0 +1,16 @@
+{{define "content"}}
+<nav class="crumbs"><a href="/">Projects</a> / <a href="{{.ProjectHref}}">{{.ProjectName}}</a> / <a href="{{.ProjectHref}}k/">Knowledge</a></nav>
+<header class="issue-head">
+<h1>{{.Title}}</h1>
+<div class="issue-facts">
+{{template "c-badge" .Kind}}
+{{range .Notes}}{{template "c-note" .}}{{end}}
+{{range .Scope}}{{template "c-tag" .}}{{end}}
+</div>
+{{with .ID}}{{template "c-copy" .}}{{end}}
+</header>
+<p class="entry-description">{{.Description}}</p>
+{{if .Relations}}<h2>Records</h2><ol class="rows">{{range .Relations}}{{template "c-entry" .}}{{end}}</ol>{{end}}
+{{if .Issues}}<h2>Issues</h2><ol class="rows">{{range .Issues}}{{template "c-row" .}}{{end}}</ol>{{end}}
+{{with .Body}}<div class="prose">{{.}}</div>{{end}}
+{{end}}

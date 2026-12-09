@@ -1,0 +1,6 @@
+{{define "content"}}
+<nav class="crumbs"><a href="/">Projects</a> / <a href="{{.ProjectHref}}">{{.ProjectName}}</a></nav>
+<h1>Knowledge</h1>
+<p class="subtle">Decisions and findings, in the order the TUI lists them.</p>
+{{if .Entries}}<ol class="rows">{{range .Entries}}{{template "c-entry" .}}{{end}}</ol>{{else}}<p>No decisions or findings yet.</p>{{end}}
+{{end}}
