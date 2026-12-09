@@ -1,12 +1,12 @@
-- [ ] prep serve spawns prep serve run detached in a new session (setsid), stdin closed, output to serve.log, and returns after the daemon is serving, printing its URL; a manual check that the daemon survives closing the terminal on macOS is logged on the issue
-- [ ] The daemon is alive exactly while it holds an exclusive flock on $XDG_STATE_HOME/prep/serve.lock; it writes serve.json (mode 0600: pid, port, version, build ID, start time) atomically after binding; two concurrent prep serve leave one daemon (test); the mutation 'bind and write serve.json before taking the lock' fails a test
-- [ ] prep serve with a running daemon of the same build and port prints 'already running' with the URL and exits 0; with another build, another port, or no answer from /_prep/status within 1 s, it stops that daemon and starts a new one; tested with fake daemons
-- [ ] A port held by another program fails with E_CONFLICT whose next step names --port; the parent prints the log tail; the parent waits until serve.json names the child's pid, the child exits, or 3 s pass; tested
-- [ ] prep serve stop sends SIGTERM to the pid in serve.json, waits up to 3 s for the lock, then SIGKILL; reports 'not running' and exits 0 when the lock is free; a graceful shutdown ends streams within a deadline and removes serve.json; a test stops a fake daemon that ignores SIGTERM
-- [ ] prep serve status [--json] reports running:false with exit 0 when no daemon runs, otherwise URL, pid, version and build match; follows the CLI JSON contract
-- [ ] prep serve open opens the URL with open or xdg-open without waiting, prints the URL when no opener exists, and fails with E_NOT_FOUND and next step 'prep serve' when no daemon runs; no hook or other command starts a daemon (test)
-- [ ] serve is dispatched before project resolution, works outside a prep project, and starts the daemon with an environment without PREP_* variables; tested
-- [ ] serve.log is truncated only after the lock is taken; the build ID is a hash of the executable
-- [ ] On Windows (build tag), prep serve prints that it is not supported and exits non-zero
-- [ ] internal/serve tests refuse to run in TestMain unless HOME and XDG directories point into a temporary directory; they bind 127.0.0.1:0 with an injected state directory
-- [ ] prep help lists serve, stop, status and open; the generated command reference in docs/ is regenerated and the docs mention prep serve
+- [x] prep serve spawns prep serve run detached in a new session (setsid), stdin closed, output to serve.log, and returns after the daemon is serving, printing its URL; a manual check that the daemon survives closing the terminal on macOS is logged on the issue
+- [x] The daemon is alive exactly while it holds an exclusive flock on $XDG_STATE_HOME/prep/serve.lock; it writes serve.json (mode 0600: pid, port, version, build ID, start time) atomically after binding; two concurrent prep serve leave one daemon (test); the mutation 'bind and write serve.json before taking the lock' fails a test
+- [x] prep serve with a running daemon of the same build and port prints 'already running' with the URL and exits 0; with another build, another port, or no answer from /_prep/status within 1 s, it stops that daemon and starts a new one; tested with fake daemons
+- [x] A port held by another program fails with E_CONFLICT whose next step names --port; the parent prints the log tail; the parent waits until serve.json names the child's pid, the child exits, or 3 s pass; tested
+- [x] prep serve stop sends SIGTERM to the pid in serve.json, waits up to 3 s for the lock, then SIGKILL; reports 'not running' and exits 0 when the lock is free; a graceful shutdown ends streams within a deadline and removes serve.json; a test stops a fake daemon that ignores SIGTERM
+- [x] prep serve status [--json] reports running:false with exit 0 when no daemon runs, otherwise URL, pid, version and build match; follows the CLI JSON contract
+- [x] prep serve open opens the URL with open or xdg-open without waiting, prints the URL when no opener exists, and fails with E_NOT_FOUND and next step 'prep serve' when no daemon runs; no hook or other command starts a daemon (test)
+- [x] serve is dispatched before project resolution, works outside a prep project, and starts the daemon with an environment without PREP_* variables; tested
+- [x] serve.log is truncated only after the lock is taken; the build ID is a hash of the executable
+- [x] On Windows (build tag), prep serve prints that it is not supported and exits non-zero
+- [x] internal/serve tests refuse to run in TestMain unless HOME and XDG directories point into a temporary directory; they bind 127.0.0.1:0 with an injected state directory
+- [x] prep help lists serve, stop, status and open; the generated command reference in docs/ is regenerated and the docs mention prep serve

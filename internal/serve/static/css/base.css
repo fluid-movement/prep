@@ -25,7 +25,7 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 }
 
 .page {
-	max-inline-size: 72rem;
+	max-inline-size: 144rem;
 	margin-inline: auto;
 	padding: var(--space-6);
 	display: flex;

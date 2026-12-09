@@ -1,0 +1,1 @@
+- 2026-12-09T12:58:08Z claude-code: orchestrate: impl haiku, check gate-only, wt ../prep-wt/s8ps

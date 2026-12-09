@@ -1,0 +1,9 @@
+- 2026-12-09T12:42:28Z claude-code: orchestrate: impl sonnet, check gate-only, wt ../prep-wt/35hm
+
+- 2026-12-09T12:50:15Z claude-code: Implemented, ready for check: Implemented the detached `prep serve` daemon with `stop`, `status`, `open` and hidden `run` in the worktree /Users/andre/coding/tooling/prep-wt/35hm (uncommitted). It adds the shared lock package internal/flock and `projects.StateDir()`, the lifecycle in internal/serve (daemon.go, control.go, sys_unix.go, sys_windows.go), the CLI in internal/cli/serve.go, tests, docs/serve.md and the regenerated docs/commands.md. Tests for flock, serve, cli, mdstore, projects and docgen pass. A real-binary smoke run in temp dirs showed start, "already running", port change replacing the daemon, status, stop and a second stop.
+
+- 2026-12-09T12:50:15Z claude-code: Problems: - Not done: the manual check that the daemon survives closing the terminal on macOS (criterion 1) must be logged on the issue by a human or the orchestrator. I only verified the session-detach (a distinct sid, cwd `/`) in tests and a smoke run from this non-interactive shell. - Not done: knowledge entries. I was told not to touch `.prep`, so knowledge describing the daemon lifecycle (and anything touching mdstore's lock helper) still needs updating by the orchestrator. - Not done, belongs to a later slice: `prep serve restart --if-running` after update and install, and the build-changed banner. - The mdstore lock files were removed with `git rm`, so the deletions are staged while the rest of the change is unstaged.
+
+- 2026-12-09T12:52:12Z claude-code: manual check (orchestrator, macOS): daemon started via prep serve in a rex session with temp XDG dirs, session killed; daemon reparented to pid 1, still served 200; prep serve stop stopped it
+
+- 2026-12-09T12:52:13Z claude-code: gate 34d1227: vet+test ok, check 0 errors, fmt ok; rebase conflict in serve.go routes resolved by keeping both; separate check skipped (economy)

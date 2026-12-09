@@ -383,3 +383,32 @@
 * [List URL parameters](/decisions/01M9DD4DAEBNJ5ZZ49EGQFVHYJ.md) - `?view=<name>` (default: the first saved view, via `view.DefaultView`), `?q=<filter text>` (intersected by `view.Rows`), `?flat=1` (tree is the default).
 * [Detail page shows sections as preformatted text](/decisions/01M9DD4DAHW5V2QZZXC1VDWEZY.md) - Markdown rendering is slice 3, so `view.IssueDetail` sections are escaped text in `<details open><pre>`.
 * [Copy element](/decisions/01M9DD4DAKPDB6C22VCABJHMJE.md) - `<prep-copy>` holds `<code class="id">FULL-ID</code>`, a button and a status span.
+* [Raw HTML is escaped by overriding goldmark's raw HTML and HTML block renderers](/decisions/01M9DDJFVG4YFRQZJQACXH98XW.md) - goldmark's default drops raw HTML as `<!-- raw HTML omitted -->`, which hides `<id>` placeholders in records.
+* [Images show their alt text and are not loaded](/decisions/01M9DDJFVKMKSFJY8V80QD3CQ4.md) - Records and issues should not make the browser fetch remote images.
+* [Link resolution rules](/decisions/01M9DDJFVP5V8Z96AY0DQK4HT8.md) - http and https links stay external with `target="_blank" rel="noopener"`.
+* [Issue text resolves relative links from the bundle root](/decisions/01M9DDJFVSPH1ZG34VQE2TKVBB.md) - Relative `.md` links in issue text (requirement, context, history and so on) resolve from "/", the bundle root.
+* [okf link resolution is exported as okf.ResolveLink](/decisions/01M9DDJFVWEBT2MV381XAWYBQP.md) - The rule (absolute targets stay, others are joined to the source entry's directory, then cleaned) moved unchanged out of parseEntry so serve uses the same rule.
+* [The knowledge list shows decisions and findings only, in view.KnowledgePaths order](/decisions/01M9DDJFVZEKY2GDK34AQ0CEQ1.md) - The list uses filter `--type decision,finding` with showSuperseded false, as the brief asks.
+* [Sections carry the bundle path they are written in](/decisions/01M9DDJFW2758J6ASTN1RPTCHJ.md) - `view.Section` gained `Base`: an entry's own path for record sections and "/" otherwise.
+* [Section bodies and gallery](/decisions/01M9DDJFW5HZ25H5AF1QA2NYFX.md) - `c-section` now prints rendered HTML in a `div.prose` instead of a `<pre>`.
+* [Tables align through the align attribute, not inline style](/decisions/01M9DDJFW8V85AERR4WP2FMDGT.md) - goldmark's default writes alignment as `style="text-align:..."`, which breaks the no-inline-styles rule.
+* [goldmark is a direct dependency](/decisions/01M9DDJFWBA1H6D13EZNDEYMKG.md) - Only the require line moved from indirect to direct.
+* [Lock helper is internal/flock with Lock and TryLock](/decisions/01M9DDNG517PBW5BZBXW7JMN2X.md) - mdstore's lockFileHandle moved into the new package (unix flock, windows LockFileEx).
+* [A starting daemon retries its lock for 400 ms](/decisions/01M9DDNG540JHJ0XBZ3Y8DE3C5.md) - Status, stop and start probe the lock by taking it for an instant.
+* [Child exit codes carry the outcome](/decisions/01M9DDNG570T0PTAY6E397AZP7.md) - `serve run` exits 0 when it lost the lock (it logs a line), 3 (E_CONFLICT) when the port is taken, 1 otherwise.
+* [The log is appended by the parent and truncated by the daemon](/decisions/01M9DDNG5AHA1STT9QDA7NEGRJ.md) - The parent opens serve.log with O_APPEND and never truncates it.
+* [The daemon removes a stale serve.json after taking the lock](/decisions/01M9DDNG5C0DTFQW0DYNK2F0CK.md) - A SIGKILLed daemon leaves serve.json behind.
+* [Status is the lock plus serve.json; "already running" needs an answer](/decisions/01M9DDNG5F4WHSHRMZMJB4E3SY.md) - A daemon counts as running while the lock is held.
+* [Daemon spawn details](/decisions/01M9DDNG5HN1J2PAAT4KPP1FFD.md) - Setsid, stdin /dev/null, stdout and stderr to serve.log, cwd `/`, environment without any PREP_* variable (daemonEnv).
+* [Server.serve split out of Run, shutdown falls back to Close](/decisions/01M9DDNG5KPVKH0X346CVPPEZS.md) - `Run` now listens and calls `Server.serve`; RunDaemon listens, writes serve.json, then calls `serve`.
+* [Help lists one `serve` line; `run` stays hidden](/decisions/01M9DDNG5PRJTP1GSZFCQD328B.md) - A command-table entry `serve [--port N] | stop | status | open` shows in help.
+* [Windows](/decisions/01M9DDNG5RGTN1TYJAA95Q32GE.md) - `serve.Supported` is a per-platform constant.
+* [Tests run daemons as re-executions of the test binary](/decisions/01M9DDNG5V6DDGPE1ZR223ZKZH.md) - TestMain dispatches `helper-daemon` (the real RunDaemon) and `helper-fake` (a fake daemon in ok, hung or stubborn mode, the last two ignoring SIGTERM).
+* [Change detection is a generation counter per project](/decisions/01M9DDW0PSYXV32CY2YTWBSNDH.md) - `tracker` keeps a cached map of directory mtimes under `.prep/` (minus `local/`) and a cached file list with (mtime, size).
+* [Memo takes the fingerprint before the load, under its own mutex](/decisions/01M9DDW0PW34GESR1KXXJ4FKHF.md) - `ensure` polls, then compares with the stored value, then loads, and stores the pre-load value.
+* [Stream renders by calling the normal route handler](/decisions/01M9DDW0PZ7Y1T9Y1AN6DZ592H.md) - `live()` is a middleware around the mux.
+* [Stream render reads the memo without polling](/decisions/01M9DDW0Q1WXGCCSW51R0MK3EE.md) - `s.read(w, root)` is used by `overview` and `lookup`.
+* [Clock injection](/decisions/01M9DDW0Q466HND8G4595S9NR3.md) - `Config.Now` and `Config.Tick` (defaults: `time.Now`, a `time.Ticker`).
+* [Memo lifetime](/decisions/01M9DDW0Q729JQKA5QDB3E8CKG.md) - `acquire` drops memos not used for `memoTTL` (2 min) whenever any project is acquired.
+* [Client](/decisions/01M9DDW0Q9WYD8W9C6TSZAWEHT.md) - `<prep-live build="...">` wraps the layout.
+* [Pages and time](/decisions/01M9DDW0QCXK61NRZZ3N6EKFEP.md) - Failed-load note: `c-failed` component, "last update failed: <error>", shown on project, issue and overview cards while the last good data is shown; a project never loaded still shows the old error alert.

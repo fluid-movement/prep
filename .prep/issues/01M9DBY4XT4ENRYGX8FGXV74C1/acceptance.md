@@ -1,5 +1,5 @@
-- [ ] /p/<key>/k/ lists decisions and findings in internal/view's knowledge order; /p/<key>/k/<entry-path> shows the entry with links to the issues citing it and to its superseding entry; unknown entries give a not-found page; tested
-- [ ] Issue detail shows its knowledge links as links to the entry pages; tested
-- [ ] Markdown uses goldmark with the GFM extension: a fixture with a table and a task list renders both; tested
-- [ ] Raw HTML in records is shown as escaped text: a fixture with <id> and <script> shows both as text; the mutation 'allow raw HTML' fails the test
-- [ ] A link resolver maps knowledge-bundle links (okf's resolution rule) to /p/<key>/k/..., issue IDs to /p/<key>/i/..., keeps http and https links external with rel=noopener, and renders anything else as plain text; one test per case
+- [x] /p/<key>/k/ lists decisions and findings in internal/view's knowledge order; /p/<key>/k/<entry-path> shows the entry with links to the issues citing it and to its superseding entry; unknown entries give a not-found page; tested
+- [x] Issue detail shows its knowledge links as links to the entry pages; tested
+- [x] Markdown uses goldmark with the GFM extension: a fixture with a table and a task list renders both; tested
+- [x] Raw HTML in records is shown as escaped text: a fixture with <id> and <script> shows both as text; the mutation 'allow raw HTML' fails the test
+- [x] A link resolver maps knowledge-bundle links (okf's resolution rule) to /p/<key>/k/..., issue IDs to /p/<key>/i/..., keeps http and https links external with rel=noopener, and renders anything else as plain text; one test per case
