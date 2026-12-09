@@ -8,32 +8,82 @@ import (
 	"testing"
 	"time"
 	"unicode/utf8"
+
+	"github.com/fluid-movement/prep/internal/domain"
+	"github.com/fluid-movement/prep/internal/mdstore"
+	"github.com/fluid-movement/prep/internal/okf"
+	"github.com/fluid-movement/prep/internal/view"
 )
 
-func TestListHidesResolvedByDefault(t *testing.T) {
+func writeViews(t *testing.T, h *harness, yaml string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(h.dir, ".prep", "config.yaml"), []byte(yaml), 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func listSet(h *harness, args ...string) map[string]bool {
+	var out struct{ Issues []struct{ ID string } }
+	h.jsonOf(&out, append([]string{"list"}, args...)...)
+	ids := map[string]bool{}
+	for _, i := range out.Issues {
+		ids[i.ID] = true
+	}
+	return ids
+}
+
+func TestListTextDefaultIsTheFirstView(t *testing.T) {
 	h := newHarness(t)
 	open := h.newIssue("--kind", "code", "--title", "Still open")
 	dropped := h.newIssue("--kind", "code", "--title", "Resolved issue")
 	h.ok("drop", dropped, "--reason", "Unneeded")
+	writeViews(t, h, "views:\n  Active: --state not-dropped,not-done\n  Everything: --kind code\n")
 	out := h.ok("list")
-	if !strings.Contains(out, open) || strings.Contains(out, dropped) || !strings.HasSuffix(out, "1 resolved issues hidden; --state all shows them\n") {
+	if !strings.Contains(out, open) || strings.Contains(out, dropped) || strings.Contains(out, "hidden") {
 		t.Fatalf("default list: %s", out)
 	}
-	for _, args := range [][]string{{"list", "--state", "all"}, {"list", "--state=dropped"}, {"list", "--state", "not-open"}, {"list", "--json"}} {
+	// A state filter replaces the default view; JSON never applies it.
+	for _, args := range [][]string{{"list", "--state", "all"}, {"list", "--state=dropped"}, {"list", "--json"}, {"list", "--view", "Everything"}} {
 		out := h.ok(args...)
 		if !strings.Contains(out, dropped) || strings.Contains(out, "hidden") {
 			t.Fatalf("%v: %s", args, out)
 		}
 	}
-	// Saved views retain their query semantics even without a state filter.
-	if err := os.WriteFile(filepath.Join(h.dir, ".prep", "config.yaml"), []byte("views:\n  everything: --kind code\n"), 0644); err != nil {
-		t.Fatal(err)
-	}
-	if out := h.ok("list", "--view", "everything"); !strings.Contains(out, dropped) || strings.Contains(out, "hidden") {
-		t.Fatalf("view: %s", out)
-	}
-	if out := h.ok("list", "--tree"); strings.Contains(out, dropped) || !strings.Contains(out, "1 resolved issues hidden") {
+	if out := h.ok("list", "--tree"); strings.Contains(out, dropped) || !strings.Contains(out, open) {
 		t.Fatalf("tree: %s", out)
+	}
+	// Other filters combine with the default view.
+	if out := h.ok("list", "--kind", "code"); strings.Contains(out, dropped) || !strings.Contains(out, open) {
+		t.Fatalf("default view and filter: %s", out)
+	}
+	// Without saved views the default view is All.
+	writeViews(t, h, "")
+	if out := h.ok("list"); !strings.Contains(out, dropped) {
+		t.Fatalf("no views: %s", out)
+	}
+}
+
+func TestListViewAndFiltersIntersect(t *testing.T) {
+	h := newHarness(t)
+	code := h.newIssue("--kind", "code", "--title", "Code one")
+	other := h.newIssue("--kind", "research", "--title", "Research one")
+	dropped := h.newIssue("--kind", "code", "--title", "Code dropped")
+	h.ok("drop", dropped, "--reason", "Unneeded")
+	writeViews(t, h, "views:\n  Code: --kind code\n")
+	got := listSet(h, "--view", "Code", "--state", "dropped")
+	if len(got) != 1 || !got[dropped] {
+		t.Fatalf("view and filter: %v", got)
+	}
+	got = listSet(h, "--view", "Code", "--kind", "research")
+	if len(got) != 0 {
+		t.Fatalf("disjoint view and filter must be empty: %v", got)
+	}
+	got = listSet(h, "--view", "Code")
+	if len(got) != 2 || !got[code] || got[other] {
+		t.Fatalf("view alone: %v", got)
+	}
+	if got := listSet(h); len(got) != 3 {
+		t.Fatalf("json without view: %v", got)
 	}
 }
 
@@ -134,5 +184,39 @@ func TestShowBoundsLargeChildList(t *testing.T) {
 	h.jsonOf(&shown, "show", parent)
 	if len(shown.Children) != 31 {
 		t.Fatalf("JSON lost children: %+v", shown)
+	}
+}
+
+func TestKnowledgeListUsesViewOrder(t *testing.T) {
+	h := newHarness(t)
+	for _, title := range []string{"First", "Second", "Third"} {
+		h.now = h.now.Add(24 * time.Hour)
+		h.ok("decide", "--project-wide", "--title", title, "--description", "Choice")
+	}
+	tree, err := domain.Load(mdstore.Open(h.dir), &okf.Store{Root: h.dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := view.KnowledgePaths(tree, "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out struct{ Entries []struct{ Path string } }
+	h.jsonOf(&out, "knowledge", "list")
+	var got []string
+	for _, e := range out.Entries {
+		got = append(got, e.Path)
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") || len(got) < 4 {
+		t.Fatalf("CLI order %v, view order %v", got, want)
+	}
+	text := h.ok("knowledge", "list", "--all")
+	last := -1
+	for _, p := range want {
+		k := strings.Index(text, p)
+		if k < last {
+			t.Fatalf("text order differs from view order:\n%s", text)
+		}
+		last = k
 	}
 }

@@ -5,6 +5,7 @@
 - Before changing code, look for decisions about it with prep knowledge find <area>; follow them, or record a new decision with prep decide --supersedes <id> first.
 - Record a decision with prep decide when it is made, including one the user states, with the reason given; name an issue, the narrowest --scope that covers the code it constrains, or --project-wide. Your own small implementation choices need no record.
 - Read and write records only through prep commands, never the files; search knowledge with prep knowledge find and read it with prep knowledge show.
+- `prep list --view <v>` with filters returns the intersection of both. Text `prep list` without --view or --state starts from the first saved view; `--state all` or --json shows every issue.
 - Give parallel implementers separate git worktrees.
 - Run live evals only with the user's OK.
 - Keep command output short, and never read back a saved output file.

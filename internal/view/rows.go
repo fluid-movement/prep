@@ -29,6 +29,9 @@ type Query struct {
 	Flags string
 	// Filter is the filter bar text, intersected with the view.
 	Filter string
+	// Match is an already parsed filter, used instead of Filter when set
+	// (the CLI parses its arguments itself, so values may hold spaces).
+	Match *domain.Filter
 	// Scope is a path of focused parents; the last is the root the rows
 	// are narrowed to (itself and its descendants).
 	Scope []string
@@ -59,8 +62,14 @@ func Rows(t *domain.Tree, q Query) (Result, error) {
 		return res, err
 	}
 	res.Count = len(ids)
-	if q.Filter != "" {
-		ff, err := ParseFilterText(q.Filter)
+	if q.Filter != "" || q.Match != nil {
+		var ff domain.Filter
+		var err error
+		if q.Match != nil {
+			ff = *q.Match
+		} else {
+			ff, err = ParseFilterText(q.Filter)
+		}
 		var keep []string
 		if err == nil {
 			keep, err = t.Query(ff)

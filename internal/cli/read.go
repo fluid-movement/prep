@@ -20,6 +20,7 @@ import (
 	"github.com/fluid-movement/prep/internal/mdstore"
 	"github.com/fluid-movement/prep/internal/projects"
 	"github.com/fluid-movement/prep/internal/update"
+	pview "github.com/fluid-movement/prep/internal/view"
 )
 
 // summary is the list view of one issue.
@@ -156,65 +157,38 @@ func cmdList(a *app, args []string) error {
 		return err
 	}
 	a.noteRead(activity.Event{Op: "list", Verb: "listed issues", Area: activity.AreaIssue})
-	if view != "" {
-		flags, ok := t.Project.Config.Views[view]
-		if !ok {
-			return &domain.Error{Code: domain.ErrNotFound, Message: fmt.Sprintf("no saved view %q; see prep views", view)}
-		}
-		query = append(strings.Fields(flags), query...)
-	}
 	f, err := domain.ParseFilter(query)
 	if err != nil {
 		return usageErr("%v", err)
 	}
-	ids, err := t.Query(f)
-	if err != nil {
-		return err
-	}
-	hidden := 0
-	defaultState := !a.json && view == "" && !f.StateSpecified
-	if defaultState {
-		visible := make([]string, 0, len(ids))
-		for _, id := range ids {
-			if t.State(id).Terminal() {
-				hidden++
-			} else {
-				visible = append(visible, id)
-			}
+	// A saved view and the filters intersect, as in the TUI (internal/view).
+	// Text without --view or a state filter starts from the default view;
+	// JSON without --view returns every matching issue.
+	viewFlags := ""
+	switch {
+	case view != "":
+		flags, ok := t.Project.Config.Views[view]
+		if !ok {
+			return &domain.Error{Code: domain.ErrNotFound, Message: fmt.Sprintf("no saved view %q; see prep views", view)}
 		}
-		ids = visible
+		viewFlags = flags
+	case !a.json && !f.StateSpecified:
+		viewFlags = pview.DefaultView(t.Project.Config).Flags
 	}
-	matched := len(ids)
-	if max > 0 && !tree && len(ids) > max {
-		ids = ids[:max]
+	res, err := pview.Rows(t, pview.Query{Flags: viewFlags, Match: &f, Tree: tree})
+	if err != nil {
+		return usageErr("%v", err)
+	}
+	matched := len(res.Rows)
+	rows := res.Rows
+	if max > 0 && !tree && len(rows) > max {
+		rows = rows[:max]
 	}
 	var out []summary
-	if tree {
-		matched := map[string]bool{}
-		for _, id := range ids {
-			matched[id] = true
-		}
-		all := t.TreeOrder(t.WithAncestors(ids))
-		if defaultState {
-			all = slices.DeleteFunc(all, func(id string) bool { return t.State(id).Terminal() })
-		}
-		set := map[string]bool{}
-		for _, id := range all {
-			set[id] = true
-		}
-		for _, id := range all {
-			s := summarize(t, id)
-			for _, anc := range t.Ancestors(id) {
-				if set[anc] {
-					s.Depth++
-				}
-			}
-			out = append(out, s)
-		}
-	} else {
-		for _, id := range ids {
-			out = append(out, summarize(t, id))
-		}
+	for _, r := range rows {
+		s := summarize(t, r.ID)
+		s.Depth = r.Depth
+		out = append(out, s)
 	}
 	if a.json {
 		if out == nil {
@@ -230,9 +204,6 @@ func cmdList(a *app, args []string) error {
 	a.printSummaries(out)
 	if matched > len(out) && !tree {
 		a.printf("(%d of %d shown; --max N changes that)\n", len(out), matched)
-	}
-	if hidden > 0 {
-		a.printf("%d resolved issues hidden; --state all shows them\n", hidden)
 	}
 	return nil
 }

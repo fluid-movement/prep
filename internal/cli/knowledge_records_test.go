@@ -46,7 +46,7 @@ func TestKnowledgeRecords(t *testing.T) {
 		}
 	}
 	h.jsonOf(&listed, "knowledge", "list", "--type", "decision")
-	if len(listed.Entries) != 2 || !listed.Entries[0].Superseded || listed.Entries[0].Issue != issue {
+	if len(listed.Entries) != 2 || !listed.Entries[1].Superseded || listed.Entries[1].Issue != issue {
 		t.Fatalf("records: %+v", listed)
 	}
 	var shown struct {

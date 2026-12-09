@@ -29,7 +29,7 @@ func TestDecideRequiresDelivery(t *testing.T) {
 	h.ok(append(args, "--project-wide", "--supersedes", old)...)
 	var shown struct{ Entries []domain.Entry }
 	h.jsonOf(&shown, "knowledge", "list", "--type", "decision")
-	if len(shown.Entries) != 2 || len(shown.Entries[1].Scope) != 1 || shown.Entries[1].Scope[0] != "**" {
+	if len(shown.Entries) != 2 || len(shown.Entries[0].Scope) != 1 || shown.Entries[0].Scope[0] != "**" {
 		t.Fatalf("project-wide scope: %+v", shown)
 	}
 	issue := h.newIssue("--title", "Planning", "--kind", "decision")

@@ -3,6 +3,7 @@ package cli
 import (
 	"flag"
 	"fmt"
+	pview "github.com/fluid-movement/prep/internal/view"
 	"slices"
 	"strconv"
 	"strings"
@@ -84,6 +85,12 @@ func knowledgeList(a *app, args []string) error {
 	}
 	a.noteRead(activity.Event{Op: "knowledge list", Verb: "listed knowledge", Area: activity.AreaKnowledge})
 	paths := t.QueryKnowledge(f)
+	// The TUI's order, with superseded entries behind the current ones so
+	// the bounded text list shows what still holds first.
+	pview.SortKnowledge(t, paths)
+	slices.SortStableFunc(paths, func(a, b string) int {
+		return boolRank(t.Knowledge[a].Superseded) - boolRank(t.Knowledge[b].Superseded)
+	})
 	if a.json {
 		out := make([]entryLine, 0, len(paths))
 		for _, p := range paths {
@@ -92,22 +99,6 @@ func knowledgeList(a *app, args []string) error {
 		a.emit(map[string]any{"entries": out})
 		return nil
 	}
-	slices.SortFunc(paths, func(a, b string) int {
-		x, y := t.Knowledge[a], t.Knowledge[b]
-		if x.Superseded != y.Superseded {
-			if x.Superseded {
-				return 1
-			}
-			return -1
-		}
-		if c := strings.Compare(y.Date, x.Date); c != 0 {
-			return c
-		}
-		if c := strings.Compare(y.ID, x.ID); c != 0 {
-			return c
-		}
-		return strings.Compare(a, b)
-	})
 	total := len(paths)
 	if !all && len(paths) > limit {
 		paths = paths[:limit]
@@ -310,4 +301,11 @@ func knowledgeShow(a *app, args []string) error {
 		}
 	}
 	return nil
+}
+
+func boolRank(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
 }

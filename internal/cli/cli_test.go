@@ -377,7 +377,7 @@ func TestSkillContainsRules(t *testing.T) {
 	if strings.Contains(rulesText, "Implementers claim") || strings.Contains(rulesText, "Checkers verify") || strings.Contains(rulesText, "pass these rules on to every subagent") || strings.Contains(rulesText, "run prep guide <id>") {
 		t.Fatal("rules keep the old role rules")
 	}
-	if strings.Contains(skillText, "`prep edit") || len(skillText) > 2500 {
+	if strings.Contains(skillText, "`prep edit") || len(skillText) > 2700 {
 		t.Fatal("the skill is a short intro and the rules, with no command reference")
 	}
 }
