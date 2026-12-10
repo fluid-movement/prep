@@ -7,7 +7,7 @@
 		gap: var(--space-2);
 		margin: 0;
 		padding: 0 0 0 var(--space-4);
-		border-inline-start: var(--stroke) solid var(--border);
+		border-inline-start: var(--stroke) solid var(--line);
 		list-style: none;
 	}
 	& .timeline-event {

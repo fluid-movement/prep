@@ -30,7 +30,7 @@
 	}
 	& .check[data-checked="true"] {
 		& .check-mark { border-color: var(--success); background: var(--success); }
-		& .check-mark::after { content: "\2713"; color: var(--page-bg); font-weight: var(--weight-bold); }
+		& .check-mark::after { content: "\2713"; color: var(--page-bg); font-weight: var(--weight-semibold); }
 		& .check-text { color: var(--text-muted); }
 	}
 	& .check-text { overflow-wrap: anywhere; }

@@ -5,5 +5,5 @@
 	border-radius: var(--radius-1);
 	& rect[data-tone="done"] { fill: var(--tone-done); }
 	& rect[data-tone="active"] { fill: var(--tone-in-progress); }
-	& rect[data-tone="open"] { fill: var(--bar-open); }
+	& rect[data-tone="open"] { fill: var(--line-strong); }
 }

@@ -6,14 +6,14 @@
 	& .filter-input {
 		flex: 1;
 		padding: var(--space-1) var(--space-3);
-		border: var(--stroke) solid var(--button-border);
+		border: var(--stroke) solid var(--line-strong);
 		border-radius: var(--radius-1);
-		background: var(--surface);
+		background: var(--bg);
 	}
 	& button {
 		padding-inline: var(--space-3);
-		border: var(--stroke) solid var(--button-border);
+		border: var(--stroke) solid var(--line-strong);
 		border-radius: var(--radius-1);
-		background: var(--button-bg);
+		background: var(--fill);
 	}
 }

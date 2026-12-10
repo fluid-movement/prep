@@ -1,14 +1,20 @@
+/* The sections of a project as nav pills; the current one is a fill. */
 .switch {
 	display: flex;
 	align-items: center;
-	gap: var(--space-3);
+	gap: var(--space-1);
 	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
 	& a {
+		display: inline-flex;
+		align-items: center;
+		block-size: var(--control-height);
+		padding-inline: var(--space-2);
+		border-radius: var(--radius-2);
 		color: var(--text-muted);
 		text-decoration: none;
-		padding-block: var(--space-1);
-		border-block-end: var(--stroke-thick) solid transparent;
-		&[aria-current="page"] { color: var(--text); border-block-end-color: var(--tab-current); }
+		transition: background var(--duration-1) var(--ease), color var(--duration-1) var(--ease);
+		&:hover { background: var(--fill-hover); color: var(--text); }
+		&[aria-current="page"] { background: var(--fill); color: var(--text); }
 	}
-	& a + a::before { content: "|"; margin-inline-end: var(--space-3); color: var(--border); }
 }

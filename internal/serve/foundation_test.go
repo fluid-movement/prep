@@ -17,16 +17,16 @@ func execComponent(t *testing.T, s *Server, name string, data any) string {
 	return buf.String()
 }
 
-func TestCrumbsAreAnOrderedListWithTheCurrentPageMarked(t *testing.T) {
+func TestCrumbsAreAnOrderedListOfContainersWithoutACurrentStep(t *testing.T) {
 	s, _ := newServer(t)
-	html := execComponent(t, s, "c-crumbs", []crumb{{"Projects", "/"}, {"p", "/p/x/"}, {"Issue", ""}})
-	for _, want := range []string{`<ol data-c="crumbs">`, `<li><a href="/">Projects</a></li>`, `<li aria-current="page">Issue</li>`} {
+	html := execComponent(t, s, "c-crumbs", []crumb{{"Projects", "/"}, {"p", "/p/x/"}, {"Plain", ""}})
+	for _, want := range []string{`<ol data-c="crumbs">`, `<li><a href="/">Projects</a></li>`, `<li>Plain</li>`} {
 		if !strings.Contains(html, want) {
 			t.Errorf("crumbs lack %q:\n%s", want, html)
 		}
 	}
-	if strings.Count(html, "aria-current") != 1 {
-		t.Errorf("exactly the last item is current:\n%s", html)
+	if strings.Contains(html, "aria-current") {
+		t.Errorf("the crumbs mark a current step; the nav pill does:\n%s", html)
 	}
 	if got := strings.TrimSpace(execComponent(t, s, "c-crumbs", []crumb(nil))); got != "" {
 		t.Errorf("an empty trail renders %q", got)

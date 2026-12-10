@@ -2,8 +2,8 @@
 	--badge-color: var(--text-muted);
 	display: inline-block;
 	padding-inline: var(--space-2);
-	border-radius: var(--badge-radius);
-	background: var(--badge-bg);
+	border-radius: var(--radius-1);
+	background: var(--fill);
 	color: var(--badge-color);
 	font-size: var(--text-sm);
 	white-space: nowrap;

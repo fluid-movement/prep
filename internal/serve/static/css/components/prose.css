@@ -1,7 +1,8 @@
 /* Markdown from records and issues: text, tables, task lists, code. */
 .prose {
 	overflow-wrap: anywhere;
-	line-height: var(--leading-body);
+	font-size: var(--text-prose);
+	line-height: var(--leading-copy);
 	& > :first-child { margin-block-start: 0; }
 	& > :last-child { margin-block-end: 0; }
 	& :is(p, ul, ol, pre, table, blockquote) { margin-block: var(--space-2); }
@@ -12,18 +13,18 @@
 		padding: var(--space-2) var(--space-3);
 		overflow-x: auto;
 		border-radius: var(--radius-1);
-		background: var(--surface-raised);
+		background: var(--fill);
 		& code { font-size: var(--text-sm); }
 	}
 	& blockquote {
 		padding-inline-start: var(--space-3);
-		border-inline-start: var(--stroke-thick) solid var(--border);
+		border-inline-start: var(--stroke-thick) solid var(--line-strong);
 		color: var(--text-muted);
 	}
 	& table { border-collapse: collapse; }
 	& th, & td {
 		padding: var(--space-1) var(--space-2);
-		border: var(--stroke) solid var(--border);
+		border: var(--stroke) solid var(--line-strong);
 		text-align: start;
 		vertical-align: top;
 	}

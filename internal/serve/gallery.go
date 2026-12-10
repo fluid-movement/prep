@@ -134,7 +134,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	g.CopyShort = copyID{ID: "01GALLERYCOPYSHORT0000000", Head: "01GALLERYCOPYSHORT0", Tail: "000000"}
 	g.Alerts = []note{{"Something failed to load.", "error"}, {"Heads up.", "warning"}}
 	g.Switch = []tab{{"Issues", "#", true}, {"Knowledge", "#", false}}
-	g.Header = headerBar{Crumbs: []crumb{{"Projects", "/"}, {"prep", "#"}, {"Issues", ""}}, Switch: g.Switch}
+	g.Header = headerBar{Crumbs: []crumb{{"Projects", "/"}, {"prep", "#"}}, Switch: g.Switch}
 	g.Projects = []projectRow{
 		{Name: "prep", Href: "#", Root: "/work/prep", Issues: 309, InProgress: 3, Ready: 12, Last: g.Time,
 			Running: []titleLink{{"Web UI foundation", "#"}, {"Overview and header", "#"}}, More: 1, Bar: barFor(240, 3, 66)},
@@ -142,7 +142,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 		{Name: "broken", Href: "#", Root: "/work/gone", Err: "not found at /work/gone"},
 	}
 	g.Bars = []tableBar{barFor(3, 1, 2), barFor(5, 0, 0), barFor(0, 0, 0)}
-	g.Crumbs = []crumb{{"Projects", "/"}, {"Gallery", ""}}
+	g.Crumbs = []crumb{{"Projects", "/"}, {"prep", "#"}}
 	for i, th := range []string{"light", "dark"} {
 		g.Themes[i].Detail = galleryDetailFor("-"+th, g.Time)
 	}
@@ -197,3 +197,6 @@ func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 	}
 	return d
 }
+
+// crumbs is the gallery's own trail: the container it is in.
+func (galleryPage) crumbs() []crumb { return []crumb{{"Projects", "/"}} }

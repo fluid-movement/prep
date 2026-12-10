@@ -2,12 +2,12 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--space-4);
-	border-block-end: var(--stroke) solid var(--border);
+	border-block-end: var(--stroke) solid var(--line);
 	& .tab {
 		padding-block: var(--space-2);
 		text-decoration: none;
 		color: var(--text-muted);
 		border-block-end: var(--stroke-thick) solid transparent;
-		&[aria-current="page"] { color: var(--text); border-block-end-color: var(--tab-current); }
+		&[aria-current="page"] { color: var(--text); border-block-end-color: var(--accent); }
 	}
 }

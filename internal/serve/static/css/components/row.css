@@ -13,7 +13,7 @@ copy action sit on the right. One line on a wide row. */
 	padding-block: var(--space-1);
 	padding-inline: var(--space-2);
 	padding-inline-start: calc(var(--space-2) + var(--depth) * var(--row-indent));
-	border-block-end: var(--stroke) solid var(--border);
+	border-block-end: var(--stroke) solid var(--line);
 	&:hover, &:focus-within, &[data-preview="hover"] { background: var(--row-hover); }
 	&[data-context="true"] { color: var(--text-subtle); }
 	&[data-depth="1"] { --depth: 1; }

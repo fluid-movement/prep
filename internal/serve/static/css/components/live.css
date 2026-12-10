@@ -3,7 +3,7 @@
 	padding: var(--space-1) var(--space-3);
 	border: var(--stroke) solid var(--accent);
 	border-radius: var(--radius-2);
-	background: color-mix(in oklab, var(--accent) var(--tint-strength), var(--page-bg));
+	background: var(--notice-bg);
 	color: var(--text);
 	font-size: var(--text-sm);
 	&[hidden] { display: none; }
@@ -14,7 +14,7 @@
 	padding: var(--space-1) var(--space-3);
 	border: var(--stroke) solid var(--danger);
 	border-radius: var(--radius-2);
-	background: color-mix(in oklab, var(--danger) var(--tint-strength), var(--page-bg));
+	background: var(--alert-bg);
 	color: var(--danger);
 	font-size: var(--text-sm);
 	&[hidden] { display: none; }
@@ -24,26 +24,37 @@
    re-established (reconnecting). Without a state it is a quiet grey. */
 [data-live-dot] {
 	display: inline-block;
-	inline-size: var(--mark-size);
-	block-size: var(--mark-size);
-	border-radius: 50%;
+	inline-size: var(--dot-size);
+	block-size: var(--dot-size);
+	border-radius: var(--radius-full);
 	background: var(--text-subtle);
 	&[data-state="live"] { background: var(--success); }
 	&[data-state="reconnecting"] { background: var(--warning); }
 }
 
-/* A row that changed in a live update fades its background for 2 s. */
+/* The dot with its label: the word says what the color means. */
+.live {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+	font-weight: var(--weight-medium);
+	line-height: var(--leading-label);
+}
+
+/* A row that changed in a live update fades its background for 1.6s. */
 @keyframes row-changed {
-	from { background: color-mix(in oklab, var(--accent) 28%, var(--page-bg)); }
+	from { background: var(--flash); }
 	to { background: transparent; }
 }
 [data-c="row"][data-changed],
 [data-c="entry"][data-changed] {
-	animation: row-changed 2s ease-out;
+	animation: row-changed var(--duration-flash) ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
 	[data-c="row"][data-changed],
-	[data-c="entry"][data-changed] { animation: none; background: color-mix(in oklab, var(--accent) 18%, var(--page-bg)); }
+	[data-c="entry"][data-changed] { animation: none; background: var(--flash); }
 }
 
 /* Copy feedback: one polite live region, shown as a small toast while it

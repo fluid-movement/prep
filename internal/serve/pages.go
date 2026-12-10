@@ -102,7 +102,11 @@ func (s *Server) render(w http.ResponseWriter, status int, name, title string, b
 	if c, ok := body.(crumbed); ok {
 		trail = c.crumbs()
 	}
-	p.Header = headerBar{Crumbs: trail, Switch: projectSwitch(ps.def.Section, trail)}
+	section := ps.def.Section
+	if nf, ok := body.(notFoundPage); ok && nf.Project != nil {
+		section = nf.Section
+	}
+	p.Header = headerBar{Crumbs: trail, Switch: projectSwitch(section, trail)}
 	var buf bytes.Buffer
 	if err := ps.t.ExecuteTemplate(&buf, "layout", p); err != nil {
 		s.cfg.Log.Printf("render %s: %v", name, err)
@@ -121,6 +125,9 @@ type notFoundPage struct {
 	Message string
 	Project *crumb
 	Back    crumb
+	// Section is the project section the page was looked up in, for the
+	// header's nav pills.
+	Section string
 }
 
 func (p notFoundPage) crumbs() []crumb {
@@ -128,7 +135,7 @@ func (p notFoundPage) crumbs() []crumb {
 	if p.Project != nil {
 		c = append(c, *p.Project)
 	}
-	return append(c, crumb{"Not found", ""})
+	return c
 }
 
 func (s *Server) notFoundMsg(w http.ResponseWriter, msg string) {
@@ -143,7 +150,7 @@ func (s *Server) notFoundIn(w http.ResponseWriter, e entry, section, msg string)
 	if section == "knowledge" {
 		back = crumb{"Back to the knowledge of " + e.Name, base + "k/"}
 	}
-	s.render(w, http.StatusNotFound, "notfound", "Not found", notFoundPage{Message: msg, Project: &crumb{e.Name, base}, Back: back})
+	s.render(w, http.StatusNotFound, "notfound", "Not found", notFoundPage{Message: msg, Project: &crumb{e.Name, base}, Back: back, Section: section})
 }
 
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {

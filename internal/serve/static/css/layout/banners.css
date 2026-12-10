@@ -3,7 +3,7 @@
 	flex-direction: column;
 	gap: var(--space-2);
 	position: sticky;
-	inset-block-start: 0;
+	inset-block-start: var(--header-height);
 	z-index: 1;
 	&:not(:has(> :not([hidden]))) { display: none; }
 }

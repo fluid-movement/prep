@@ -7,7 +7,7 @@ used by the gallery, so it is a template of its own. */}}
 <a class="site-name" href="/">prep</a>
 <nav class="crumbs" data-frame="crumbs" aria-label="Breadcrumb">{{template "c-crumbs" .Crumbs}}</nav>
 {{with .Switch}}{{template "c-switch" .}}{{end}}
-<span class="live-dot" data-live-dot aria-hidden="true"></span>
+<span class="live"><span class="live-dot" data-live-dot aria-hidden="true"></span><span class="live-label" data-live-label>Live</span></span>
 <button type="button" class="keys-hint" data-keys-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
 </div></header>{{end}}
 

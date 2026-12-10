@@ -11,7 +11,7 @@ import (
 // projectPage is the issue list of a project; with Err set it is the
 // "project unavailable" page every project page falls back to (see lookup).
 type projectPage struct {
-	Name, Root, Err string
+	Name, Key, Root, Err string
 	// Failed is the error of the last load when the last good data is shown.
 	Failed  string
 	Tabs    []tab
@@ -27,7 +27,9 @@ type projectPage struct {
 	FilterErr string
 }
 
-func (p projectPage) crumbs() []crumb { return []crumb{{"Projects", "/"}, {p.Name, ""}} }
+func (p projectPage) crumbs() []crumb {
+	return []crumb{{"Projects", "/"}, {p.Name, projectHref(p.Key)}}
+}
 
 func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 	e, t, loadErr, ok := s.lookup(w, r.PathValue("key"))
@@ -35,7 +37,7 @@ func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	base := projectHref(e.Key)
-	data := projectPage{Name: e.Name, Root: e.Root}
+	data := projectPage{Name: e.Name, Key: e.Key, Root: e.Root}
 	if loadErr != nil {
 		data.Failed = loadErr.Error()
 	}

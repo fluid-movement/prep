@@ -30,7 +30,7 @@ type issuePage struct {
 }
 
 func (p issuePage) crumbs() []crumb {
-	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}, {p.Title, ""}}
+	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}}
 }
 
 // recentEvents is how many history events show before the rest fold away.

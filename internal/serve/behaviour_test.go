@@ -59,6 +59,12 @@ func TestLiveSource(t *testing.T) {
 			t.Errorf("prep-live.js lacks %s", want)
 		}
 	}
+	// A morph of <main> into the incoming <main> must be outerHTML: with
+	// innerHTML idiomorph takes the incoming <main> as a child of the old one
+	// and nests a second frame, doubling the page gutter after the first view.
+	if !strings.Contains(live, `morphStyle: "outerHTML"`) || strings.Contains(live, `morphStyle: "innerHTML"`) {
+		t.Error("prep-live.js must morph <main> with morphStyle outerHTML")
+	}
 	if n := strings.Count(live, "location.reload()"); n != 1 {
 		t.Errorf("prep-live.js reloads in %d places, want the one guarded #reload", n)
 	}
@@ -72,7 +78,7 @@ func TestLiveSource(t *testing.T) {
 		t.Error("copy feedback is not through the one live region")
 	}
 	live2 := string(mustAsset(t, "static/css/components/live.css"))
-	for _, want := range []string{"[data-live-dot]", "[data-changed]", "2s", ".copy-live"} {
+	for _, want := range []string{"[data-live-dot]", "[data-changed]", "1.6s", ".copy-live"} {
 		if !strings.Contains(live2, want) {
 			t.Errorf("live.css lacks %s", want)
 		}

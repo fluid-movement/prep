@@ -1,6 +1,6 @@
-{{/* The breadcrumb trail, built in Go as []crumb. Every page ends it with
-its own step, which has no link and is the current page. Nothing is rendered
-for an empty trail. */}}
+{{/* The breadcrumb trail, built in Go as []crumb: the containers of the page
+(Projects, the project), never the page itself, so it never repeats the title.
+A step without a link is plain text. Nothing is rendered for an empty trail. */}}
 {{define "c-crumbs"}}{{if .}}<ol data-c="crumbs">
-{{range .}}{{if .Href}}<li><a href="{{.Href}}">{{.Label}}</a></li>{{else}}<li aria-current="page">{{.Label}}</li>{{end}}
+{{range .}}{{if .Href}}<li><a href="{{.Href}}">{{.Label}}</a></li>{{else}}<li>{{.Label}}</li>{{end}}
 {{end}}</ol>{{end}}{{end}}

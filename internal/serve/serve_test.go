@@ -451,7 +451,7 @@ func TestStylesheetLayersAndTiers(t *testing.T) {
 			t.Errorf("no %s layer", l)
 		}
 	}
-	for _, want := range []string{"color-scheme: light dark", "light-dark(", "color-mix(", "--space-4:", "--text:", "--badge-bg:"} {
+	for _, want := range []string{"color-scheme: light dark", "light-dark(", "color-mix(", "--space-4:", "--text:", "--fill:"} {
 		if !strings.Contains(css, want) {
 			t.Errorf("stylesheet lacks %q (primitives, roles, components, themes)", want)
 		}

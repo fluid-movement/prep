@@ -14,7 +14,7 @@ type knowledgePage struct {
 }
 
 func (p knowledgePage) crumbs() []crumb {
-	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}, {"Knowledge", ""}}
+	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}}
 }
 
 // knowledgeList shows the decisions and findings, in the order the TUI's

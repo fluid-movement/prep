@@ -146,8 +146,11 @@ export class PrepLive extends HTMLElement {
 	#dot(state) {
 		const dot = document.querySelector("[data-live-dot]");
 		if (!dot) return;
+		const label = state === "live" ? "Live" : "Reconnecting";
 		dot.dataset.state = state;
-		dot.title = state === "live" ? "Live" : "Reconnecting";
+		dot.title = label;
+		const text = document.querySelector("[data-live-label]");
+		if (text) text.textContent = label;
 	}
 
 	#morph(html) {
@@ -157,8 +160,11 @@ export class PrepLive extends HTMLElement {
 		if (!main || !incoming) throw new Error("no <main> in the view");
 		const changed = this.#rows.update(snapshot(incoming));
 		document.title = next.title;
+		// outerHTML: main itself is morphed to the incoming main. With innerHTML
+		// the incoming <main> would be taken as a child of the old one, nesting
+		// a second frame (and a second page gutter) inside it.
 		Idiomorph.morph(main, incoming, {
-			morphStyle: "innerHTML",
+			morphStyle: "outerHTML",
 			ignoreActiveValue: true,
 			callbacks: {
 				beforeNodeMorphed: (node, to) =>

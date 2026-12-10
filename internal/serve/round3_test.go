@@ -1,6 +1,7 @@
 package serve
 
 import (
+	"html"
 	"net/http/httptest"
 	"regexp"
 	"strings"
@@ -15,19 +16,39 @@ func TestProjectPageHasNoRoleStatusBesidesTheBanners(t *testing.T) {
 	}
 }
 
-func TestEveryPageEndsItsCrumbsWithItsOwnStepWithoutALink(t *testing.T) {
+// The crumbs name the containers of a page (Projects, the project), never the
+// page itself, so no crumb repeats the h1; the project pages mark where you
+// are in the nav pills.
+func TestCrumbsNeverRepeatTheTitleAndThePillMarksTheSection(t *testing.T) {
 	h, _, ids := knowledgeServer(t)
-	cur := regexp.MustCompile(`<li aria-current="page">([^<]*)</li>`)
+	h1 := regexp.MustCompile(`<h1[^>]*>([^<]*)</h1>`)
+	li := regexp.MustCompile(`<li[^>]*>(?:<a [^>]*>)?([^<]*)`)
 	for _, p := range []string{"/", "/p/" + fixtureID + "/", "/p/" + fixtureID + "/i/" + ids["alpha"],
-		"/p/" + fixtureID + "/k/", entryURL("/decisions/" + newDecision + ".md"), "/nowhere", "/p/" + fixtureID + "/i/none"} {
+		"/p/" + fixtureID + "/k/", entryURL("/decisions/" + newDecision + ".md"), "/nowhere", "/p/" + fixtureID + "/i/none", "/_prep/gallery"} {
 		body := get(h, p).Body.String()
 		crumbs := body[strings.Index(body, `data-c="crumbs"`):]
 		crumbs = crumbs[:strings.Index(crumbs, "</ol>")]
-		if n := strings.Count(crumbs, "aria-current"); n != 1 || !cur.MatchString(crumbs) || !strings.HasSuffix(strings.TrimSpace(crumbs), "</li>") {
-			t.Errorf("%s: crumbs %q", p, crumbs)
+		if strings.Contains(crumbs, "aria-current") {
+			t.Errorf("%s: a crumb is marked current: %q", p, crumbs)
 		}
-		if i := strings.LastIndex(crumbs, "<li"); !strings.HasPrefix(crumbs[i:], `<li aria-current="page">`) {
-			t.Errorf("%s: the last crumb is not the current page: %q", p, crumbs)
+		title := h1.FindStringSubmatch(body)
+		if title == nil {
+			t.Errorf("%s: no h1", p)
+			continue
+		}
+		for _, m := range li.FindAllStringSubmatch(crumbs, -1) {
+			if strings.TrimSpace(html.UnescapeString(m[1])) == strings.TrimSpace(html.UnescapeString(title[1])) {
+				t.Errorf("%s: the crumb %q repeats the h1", p, m[1])
+			}
+		}
+	}
+	for _, p := range []string{"/p/" + fixtureID + "/", "/p/" + fixtureID + "/i/" + ids["alpha"], "/p/" + fixtureID + "/i/none",
+		"/p/" + fixtureID + "/k/", entryURL("/decisions/" + newDecision + ".md")} {
+		body := get(h, p).Body.String()
+		sw := body[strings.Index(body, `class="switch"`):]
+		sw = sw[:strings.Index(sw, "</nav>")]
+		if strings.Count(sw, `aria-current="page"`) != 1 {
+			t.Errorf("%s: the nav pills do not mark exactly one section: %q", p, sw)
 		}
 	}
 }

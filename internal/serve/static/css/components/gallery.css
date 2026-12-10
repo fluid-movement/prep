@@ -1,11 +1,11 @@
 .frame-ruler {
 	padding: var(--space-2) var(--space-3);
-	border: var(--stroke) dashed var(--border);
+	border: var(--stroke) dashed var(--line-strong);
 	border-radius: var(--radius-1);
 	text-align: center;
 	color: var(--text-muted);
 }
-.measure-ruler { outline: var(--stroke) dashed var(--border); }
+.measure-ruler { outline: var(--stroke) dashed var(--line-strong); }
 
 .swatches {
 	list-style: none;
@@ -22,9 +22,11 @@
 	}
 	& code { inline-size: var(--swatch-label); color: var(--text-muted); }
 	& span { padding-inline: var(--space-2); }
-	& .swatch-raised { background: var(--surface-raised); }
-	& .swatch-hover { background: var(--row-hover); }
-	& .swatch-tint { background: color-mix(in oklab, var(--swatch) var(--tint-strength), var(--page-bg)); }
+	& .swatch-fill { background: var(--fill); }
+	& .swatch-hover { background: var(--fill-hover); }
+	& .swatch-active { background: var(--fill-active); }
+	& .swatch-flash { background: var(--flash); }
+	& .swatch-tint { background: color-mix(in oklab, var(--swatch) var(--tint-swatch), var(--page-bg)); }
 	& li[data-token="text"] { --swatch: var(--text); }
 	& li[data-token="muted"] { --swatch: var(--text-muted); }
 	& li[data-token="subtle"] { --swatch: var(--text-subtle); }
@@ -37,7 +39,7 @@
 .gallery-theme {
 	padding: var(--space-4);
 	margin-block-start: var(--space-4);
-	border: var(--stroke) solid var(--border);
+	border: var(--stroke) solid var(--line-strong);
 	border-radius: var(--radius-2);
 	background: var(--page-bg);
 	color: var(--text);

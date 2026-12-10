@@ -21,7 +21,7 @@ type entryPage struct {
 }
 
 func (p entryPage) crumbs() []crumb {
-	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}, {"Knowledge", p.ProjectHref + "k/"}, {p.Title, ""}}
+	return []crumb{{"Projects", "/"}, {p.ProjectName, p.ProjectHref}}
 }
 
 // entryView serves one entry: its text with its description as the lede,

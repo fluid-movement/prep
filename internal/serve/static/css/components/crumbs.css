@@ -1,8 +1,25 @@
+/* The containers of a page, a trail of quiet links; the last step is the
+   container the page is in and takes the text color. */
 [data-c="crumbs"] {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	gap: 0 var(--space-2);
 	list-style: none;
 	padding: 0;
-	& li + li::before { content: "/"; margin-inline-end: var(--space-2); }
+	white-space: nowrap;
+	& li { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+	& li:last-child { color: var(--text); }
+	& li + li::before { content: "/"; margin-inline-end: var(--space-2); color: var(--text-subtle); }
+	& a {
+		color: var(--text-muted);
+		text-decoration: none;
+		transition: color var(--duration-1) var(--ease);
+		&:hover {
+			color: var(--text);
+			text-decoration: underline;
+			text-decoration-color: var(--line-strong);
+			text-underline-offset: var(--underline-offset);
+		}
+	}
+	& li:last-child a { color: var(--text); }
 }

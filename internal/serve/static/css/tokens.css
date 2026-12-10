@@ -1,43 +1,68 @@
 /* Tier 1, primitives: the palette colors are generated above this file's
    content from internal/palette (--p-*, --state-*). The scales follow. */
+/* Round 4 design language (see the knowledge entry "Round 4 design language").
+   The scales follow. */
 :root {
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
 	--space-3: 0.75rem;
 	--space-4: 1rem;
+	--space-5: 1.25rem;
 	--space-6: 1.5rem;
 	--space-8: 2rem;
-	--radius-1: 0.25rem;
-	--radius-2: 0.5rem;
-	--font-sans: system-ui, sans-serif;
+	--space-12: 3rem;
+	--radius-1: 0.25rem;     /* kbd, checkbox */
+	--radius-2: 0.375rem;    /* rows, inputs, buttons, segments, group bands, nav pills */
+	--radius-3: 0.625rem;    /* panels: rail, empty state */
+	--radius-4: 0.875rem;    /* dialog */
+	--radius-full: 999px;    /* dots, rings, bars */
+	--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	--font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-	--text-sm: 0.8125rem;
-	--text-md: 0.9375rem;
-	--text-lg: 1.25rem;
-	--text-xl: 1.625rem;
-	--page-max: 144rem;
-	--page-gutter: var(--space-6);
-	--measure: 75ch;
+	--text-xs: 0.75rem;      /* labels, counts, IDs, kbd */
+	--text-sm: 0.8125rem;    /* secondary: rail values, tags, ages, timeline */
+	--text-md: 0.875rem;     /* UI body: rows, controls */
+	--text-prose: 0.9375rem; /* markdown copy */
+	--text-lg: 1rem;         /* section headings */
+	--text-title: 1.25rem;   /* list page titles */
+	--text-display: 1.5rem;  /* detail titles */
 	--weight-normal: 400;
+	--weight-medium: 500;
 	--weight-semibold: 600;
-	--weight-bold: 700;
 	--leading-tight: 1.25;
-	--leading-body: 1.5;
+	--leading-label: 1.3;
+	--leading-copy: 1.6;
+	--tracking-tight: -0.011em;
 	--stroke: 1px;
 	--stroke-thick: 2px;
+	--stroke-icon: 1.5px;
 	--icon-size: 0.875rem;
 	--mark-size: 0.5rem;
+	--dot-size: 0.375rem;
+	--space-px: 2px;
+	--duration-1: 120ms;
+	--duration-flash: 1600ms;
+	--ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+	--page-max: 144rem;
+	--page-gutter: clamp(1rem, 3vw, 2rem);
+	--measure: 68ch;
 	--underline-offset: 0.2em;
 }
 
 /* Tier 2, semantic roles: what the interface means, drawn from the
    primitives. The page background is the web stylesheet's own choice per
-   theme; every other color comes from the palette. */
+   theme; every other color comes from the palette. The fills are one
+   neutral ladder over the page background, mixed in oklab; only this file
+   mixes colors. */
 :root {
-	--page-bg: light-dark(#fbfbfd, #131318);
-	--surface: var(--page-bg);
-	--surface-raised: color-mix(in oklab, var(--page-bg), var(--p-text) 5%);
-	--surface-selected: var(--p-selection);
+	--page-bg: light-dark(#fcfcfc, #111112);
+	--bg: var(--page-bg);
+	--bg-subtle: color-mix(in oklab, var(--page-bg), var(--p-text) 2.5%);  /* empty panel, group bands */
+	--fill: color-mix(in oklab, var(--page-bg), var(--p-text) 5%);         /* rail, code, kbd, current pill */
+	--fill-hover: color-mix(in oklab, var(--page-bg), var(--p-text) 8%);
+	--fill-active: color-mix(in oklab, var(--page-bg), var(--p-text) 11%);  /* selected row, with an accent bar */
+	--line: color-mix(in oklab, var(--page-bg), var(--p-text) 10%);        /* header edge, timeline rule */
+	--line-strong: color-mix(in oklab, var(--page-bg), var(--p-text) 18%); /* inputs, checkbox, ring track */
+	--shadow-float: 0 12px 32px rgb(0 0 0 / 0.18), 0 0 0 1px var(--line-strong);
 	--text: var(--p-text);
 	--text-muted: var(--p-muted);
 	--text-subtle: var(--p-muted);  /* quiet text meets 4.5:1; p-subtle is decoration only */
@@ -45,7 +70,6 @@
 	--success: var(--p-success);
 	--warning: var(--p-warning);
 	--danger: var(--p-error);
-	--border: color-mix(in oklab, var(--page-bg), var(--p-subtle) 45%);
 	--focus: var(--p-accent);
 	/* Tone roles: what a state means, for badges, glyphs and bars. */
 	/* Done is the success green, dropped the subtle tone, open a muted
@@ -60,16 +84,21 @@
 
 /* Tier 3, components: each component's knobs, set from the roles. */
 :root {
-	--tint-strength: 6%;  /* status tints stay light enough for the text on them to meet 4.5:1 */
-	--badge-bg: color-mix(in oklab, var(--badge-color, var(--text-muted)) var(--tint-strength), transparent);
-	--badge-radius: var(--radius-1);
 	--row-gap: var(--space-3);
-	--row-indent: 1.25rem;
-	--row-hover: color-mix(in oklab, var(--page-bg), var(--surface-selected) 55%);
+	--row-indent: var(--space-5);
+	--row-hover: var(--fill-hover);
+	--row-selected: var(--fill-active);
+	--flash: color-mix(in oklab, var(--page-bg), var(--p-accent) 14%);  /* the one "what moved" signal */
 	--alert-color: var(--danger);
-	--tab-current: var(--accent);
-	--button-bg: var(--surface-raised);
-	--button-border: var(--border);
+	--alert-bg: color-mix(in oklab, var(--alert-color), var(--page-bg) 94%);
+	--notice-bg: color-mix(in oklab, var(--accent), var(--page-bg) 94%);
+	--tint-swatch: 6%;  /* the gallery's tint behind text, as the alert and notice tints */
+	--backdrop: color-mix(in oklab, black 45%, transparent);
+}
+
+/* Motion honours the reader's preference: no transitions, no flash. */
+@media (prefers-reduced-motion: reduce) {
+	:root { --duration-1: 0ms; --duration-flash: 0ms; }
 }
 
 /* The gallery shows both themes side by side by forcing the scheme. */
@@ -79,23 +108,22 @@
 /* Sizes of the components' fixed parts. */
 :root {
 	--header-height: 2.75rem;
-	--col-kind: 5.5rem;
-	--col-age: 5rem;
+	--row-height: 2.25rem;
+	--group-height: 2rem;
+	--control-height: 1.75rem;
+	--col-progress: 3.5rem;
+	--col-kind: 5rem;
+	--col-age: 3.5rem;
+	--col-id: 4.75rem;
 	--entry-glyph: 1rem;
 	--mark-text: 0.6875rem;
-	--crumb-max: 28ch;
 	--row-main-basis: 24rem;
 	--filter-min: 16rem;
-	--dialog-max: 28rem;
-	--rail-width: 18rem;
-	--meter-width: 4rem;
+	--filter-width: 22rem;
+	--dialog-max: 26rem;
+	--rail-width: 17rem;
+	--rail-label: 5.5rem;
 	--bar-width: 10rem;
 	--swatch-label: 6rem;
-	--group-sticky-top: 0px;  /* a header above the list sets where group headers stick */
-}
-
-/* The segments of the project table's bar. They are graphics, not text: done
-   is the success green, active the accent and open a quiet track. */
-:root {
-	--bar-open: color-mix(in oklab, var(--page-bg), var(--text-muted) 35%);
+	--group-sticky-top: var(--header-height);  /* the sticky header above the list */
 }
