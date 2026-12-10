@@ -93,3 +93,13 @@
 * [The doubled gutter was the live morph nesting a second main](/findings/01M9FCBJR5ME8PPC2CNAA3V4ZJ.md) - Idiomorph.morph(main, incomingMain, {morphStyle:"innerHTML"}) treats the incoming main as a child of the old one, nesting main.frame.page inside main.frame.page after the first view event (timing-dependent).
 * [Palette accent, success and warning text miss 4.5:1 on the new light fills](/findings/01M9FCBJR8B6CADTMM1954QZF6.md) - Light theme: accent on --fill-hover 4.32, --fill-active 4.06, --flash 4.12; success on --fill-active 4.23, --flash 4.30; warning on --fill-active 4.25, --flash 4.32.
 * [Heavy pages show Reconnecting in headless shots](/findings/01M9FCBJRCR5JKMBGFSZN1HCXQ.md) - List, tree and issue shots are taken before the stream's open event, so the header reads Reconnecting with the amber dot; the correct initial state.
+* [Light-theme palette limit respected](/findings/01M9FCXG2K0BHWXTE38K3EM5T8.md) - No chromatic text on --fill-hover, --fill-active or --flash.
+* [No knowledge-list empty state yet](/findings/01M9FCXG2VN64WMZMDK37ATKRH.md) - knowledge.html is B's; the component is ready for it.
+* [No in-progress-empty after-shot](/findings/01M9FCXG34WZEMH8TFSXKVNXV3.md) - The main checkout has in-progress issues; that state is shown in the gallery and the unit test only.
+* [Zen headless screenshot method](/findings/01M9FD2YJPRQ9R5YY45KEKB5PB.md) - zen --headless -profile <tmp> --screenshot <png> --window-size W,1100 <url>, with ui.systemUsesDarkTheme in the profile's user.js; the shots are full-page captures.
+* [Rail ID wraps to two lines](/findings/01M9FD2YJT0B0CSQY7YFPF7T50.md) - The 26-character ID wraps in the 17rem rail with a 5.5rem label column; a smaller label column or ID size would fix it.
+* [The rail still uses c-progress](/findings/01M9FD2YJZQSJ95YEYD8QVPXY8.md) - B's ring replaces it once c-progress changes.
+* [Firefox drops repeating-linear-gradient guides with a color-mix var at depth 2 or more](/findings/01M9FD97VJYNXNKW7RC0S9TTPS.md) - With hard stops and var(--line) (a color-mix), Zen painted depth 1 only; a hex colour or a non-repeating tile gradient on ::before works at every depth.
+* [Narrow rows cut tags and titles by ellipsis](/findings/01M9FD97VPNFDQ3E591YGDBPFT.md) - Tags have flex-shrink 100 so they go first; the issue list at 800 keeps every column.
+* [D's Active and Ready rows still render through c-row](/findings/01M9FDBMY4RPA12GNQ7CPK5X19.md) - decorate() in rowFor supplies glyph and short ID; boardRow adds age and blocked glyph; removing Board broke nothing.
+* [The ring renders in the rail only](/findings/01M9FDBMY9MMA8052ATZEA04FD.md) - C dropped the checklist bar; the ring shows in rail Children and link rows; rail.css keeps progress flex: none.

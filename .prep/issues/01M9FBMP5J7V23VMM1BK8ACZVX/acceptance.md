@@ -1,4 +1,4 @@
-- [ ] In overview after-shots the projects table has no row rules, is at most 60rem wide, the bar sits on the row's text line with counts after it, and the legend is gone
-- [ ] Active now uses the list rows; an empty Active now uses the empty-state component with the ready-next rows
-- [ ] One empty-state component serves not-found (with the project nav kept), nothing in progress and a filter with no match (with Clear filter)
-- [ ] After-shots of overview and not-found in both themes at 1440 and 800; go test ./... passes
+- [x] In overview after-shots the projects table has no row rules, is at most 60rem wide, the bar sits on the row's text line with counts after it, and the legend is gone
+- [x] Active now uses the list rows; an empty Active now uses the empty-state component with the ready-next rows
+- [x] One empty-state component serves not-found (with the project nav kept), nothing in progress and a filter with no match (with Clear filter)
+- [x] After-shots of overview and not-found in both themes at 1440 and 800; go test ./... passes
