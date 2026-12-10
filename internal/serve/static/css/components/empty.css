@@ -1,0 +1,45 @@
+/* The empty state: left-aligned at the top of the content, never centred in
+   the viewport. */
+.empty-state {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	justify-items: start;
+	align-items: center;
+	gap: var(--space-1) var(--space-3);
+	padding: var(--space-6);
+	background: var(--bg-subtle);
+	border-radius: var(--radius-3);
+	& .empty-glyph {
+		inline-size: var(--icon-size);
+		block-size: var(--icon-size);
+		fill: none;
+		stroke: var(--text-subtle);
+		stroke-width: var(--stroke-icon);
+	}
+	& .empty-title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); }
+	& .empty-text, & .empty-action { grid-column: 2; }
+	& .empty-text { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+	& .empty-action {
+		display: inline-flex;
+		align-items: center;
+		block-size: var(--control-height);
+		margin-block-start: var(--space-2);
+		padding-inline: var(--space-3);
+		border: var(--stroke) solid var(--line-strong);
+		border-radius: var(--radius-2);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		color: var(--text);
+		text-decoration: none;
+		transition: background var(--duration-1) var(--ease);
+		&:hover { background: var(--fill-hover); }
+	}
+}
+/* What follows an empty Active now: the ready issues, as rows. */
+.ready-next {
+	margin-block: var(--space-6) var(--space-2);
+	padding-inline: var(--space-3);
+	font-size: var(--text-xs);
+	font-weight: var(--weight-medium);
+	color: var(--text-subtle);
+}

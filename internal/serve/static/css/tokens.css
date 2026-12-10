@@ -123,7 +123,8 @@
 	--dialog-max: 26rem;
 	--rail-width: 17rem;
 	--rail-label: 5.5rem;
-	--bar-width: 10rem;
+	--bar-width: 8rem;
+	--table-max: 60rem;
 	--swatch-label: 6rem;
 	--group-sticky-top: var(--header-height);  /* the sticky header above the list */
 }

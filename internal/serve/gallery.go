@@ -52,6 +52,9 @@ type galleryPage struct {
 	Switch   []tab
 	Projects []projectRow
 	Bars     []tableBar
+	// Empties are the empty states: not found, nothing in progress, no
+	// filter match.
+	Empties []empty
 }
 
 func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
@@ -137,11 +140,16 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	g.Header = headerBar{Crumbs: []crumb{{"Projects", "/"}, {"prep", "#"}}, Switch: g.Switch}
 	g.Projects = []projectRow{
 		{Name: "prep", Href: "#", Root: "/work/prep", Issues: 309, InProgress: 3, Ready: 12, Last: g.Time,
-			Running: []titleLink{{"Web UI foundation", "#"}, {"Overview and header", "#"}}, More: 1, Bar: barFor(240, 3, 66)},
+			Bar: barFor(240, 3, 66)},
 		{Name: "stale", Href: "#", Root: "/work/stale", Issues: 3, Ready: 1, Failed: "not found at /work/stale", Bar: barFor(0, 0, 3)},
 		{Name: "broken", Href: "#", Root: "/work/gone", Err: "not found at /work/gone"},
 	}
 	g.Bars = []tableBar{barFor(3, 1, 2), barFor(5, 0, 0), barFor(0, 0, 0)}
+	g.Empties = []empty{
+		{Title: "No issue 01M9 in prep.", Action: &crumb{"Back to the issues of prep", "#"}},
+		overviewPage{Ready: 2}.ActiveEmpty(),
+		*projectPage{Key: "gallery", View: "All", Q: "web"}.Empty(),
+	}
 	g.Crumbs = []crumb{{"Projects", "/"}, {"prep", "#"}}
 	for i, th := range []string{"light", "dark"} {
 		g.Themes[i].Detail = galleryDetailFor("-"+th, g.Time)

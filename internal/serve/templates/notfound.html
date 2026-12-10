@@ -1,6 +1,5 @@
 {{define "head"}}<h1>Not found</h1>{{end}}
 
 {{define "content"}}
-<p>{{.Message}}</p>
-<p><a href="{{.Back.Href}}">{{.Back.Label}}</a></p>
+{{template "c-empty" .Empty}}
 {{end}}

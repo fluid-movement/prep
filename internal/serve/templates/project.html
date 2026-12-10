@@ -16,5 +16,6 @@
 {{if .Tree}}<ol class="rows">
 {{range .Rows}}{{template "c-row" .}}{{end}}
 </ol>{{else}}{{range .Groups}}{{template "c-group" .}}{{end}}{{end}}
+{{with .Empty}}{{template "c-empty" .}}{{end}}
 {{end}}
 {{end}}

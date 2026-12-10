@@ -87,6 +87,9 @@
 
 <h3>table bar (done, in progress, open)</h3>
 <p class="gallery-line">{{range $g.Bars}}{{template "c-table-bar" .}} {{end}}</p>
+
+<h3>empty (not found, nothing in progress, no filter match)</h3>
+{{range $g.Empties}}{{template "c-empty" .}}{{end}}
 <h3>rail (the properties beside a detail)</h3>
 <div class="detail"><div class="detail-grid"><div class="detail-main"><p class="lede">The main column holds the text at the measure.</p></div>{{template "c-rail" .Detail.Rail}}</div></div>
 

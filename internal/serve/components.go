@@ -115,18 +115,11 @@ type headerBar struct {
 type projectRow struct {
 	Key, Name, Href, Root, Err, Failed string
 	Issues, InProgress, Ready          int
-	// Running are up to two of the project's in-progress issues; More counts
-	// the rest.
-	Running []titleLink
-	More    int
-	Bar     tableBar
+	Bar                                tableBar
 	// Last is the newest claim, resolution or ready sign-off; zero when the
 	// project has none.
 	Last time.Time
 }
-
-// titleLink is an issue's title and its page.
-type titleLink struct{ Text, Href string }
 
 // tableBar is a segmented bar of issue counts: each segment's X and W are in
 // issue units, so the SVG viewBox is the total and no widths are computed in
@@ -134,7 +127,9 @@ type titleLink struct{ Text, Href string }
 type tableBar struct {
 	Label string
 	Total int
-	Segs  []barSeg
+	// Done and Open are the counts the bar's text names after it.
+	Done, Open int
+	Segs       []barSeg
 }
 
 type barSeg struct {

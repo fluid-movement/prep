@@ -209,9 +209,9 @@ func usedTokens(css, js string) (defs map[string][]string, used map[string]bool)
 // round 4 entries when the consistency enforcement lands.
 var awaitingRound4 = map[string]bool{
 	"--p-subtle": true, "--p-selection": true,
-	"--space-px": true, "--space-12": true, "--stroke-icon": true, "--radius-3": true,
-	"--bg-subtle": true, "--text-display": true,
-	"--row-height": true, "--group-height": true, "--col-id": true,
+	"--space-px": true, "--space-12": true,
+	"--text-display": true,
+	"--group-height": true, "--col-id": true,
 	"--rail-label": true, "--filter-width": true,
 }
 

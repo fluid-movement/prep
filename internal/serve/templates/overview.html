@@ -1,6 +1,7 @@
 {{define "head"}}<h1>Overview</h1>{{end}}
 
 {{define "content"}}
+{{template "glyph-sprite"}}
 <section aria-labelledby="active-now">
 <h2 id="active-now">Active now</h2>
 {{if .Active}}
@@ -8,8 +9,12 @@
 {{range .Active}}{{template "c-row" .}}{{end}}
 </ol>
 {{else}}
-<p class="empty">Nothing in progress. {{.Ready}} ready.</p>
-{{with .ReadyIssues}}<ul class="ready-list">{{range .}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}{{if $.ReadyMore}}<li class="empty">and {{$.ReadyMore}} more</li>{{end}}</ul>{{end}}
+{{template "c-empty" .ActiveEmpty}}
+{{with .ReadyIssues}}<h3 class="ready-next">Ready next</h3>
+<ol class="rows">
+{{range .}}{{template "c-row" .}}{{end}}
+</ol>
+{{if $.ReadyMore}}<p class="subtle">and {{$.ReadyMore}} more</p>{{end}}{{end}}
 {{end}}
 </section>
 
@@ -18,7 +23,7 @@
 {{if .Projects}}
 {{template "c-table" .Projects}}
 {{else}}
-<p class="empty">No projects are registered yet. Run a prep command inside a project to register it.</p>
+{{template "c-empty" .NoProjects}}
 {{end}}
 </section>
 {{end}}
