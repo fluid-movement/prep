@@ -1,4 +1,4 @@
-- [ ] Rules 1-9 of ux-review.md section 4, adjusted to the final file names, are tests in internal/serve; each is shown by a temporary mutation that the test catches (listed in the report)
-- [ ] The gallery is one ordered page of the final components in both themes
-- [ ] A full after-shot set (every page, both themes, 1440 and 800) is in serve-ux4/after/E-*; every mismatch with target.md and the mockup is fixed or listed in the report
-- [ ] go test ./..., prep check and prep fmt --check pass
+- [x] Rules 1-9 of ux-review.md section 4, adjusted to the final file names, are tests in internal/serve; each is shown by a temporary mutation that the test catches (listed in the report)
+- [x] The gallery is one ordered page of the final components in both themes
+- [x] A full after-shot set (every page, both themes, 1440 and 800) is in serve-ux4/after/E-*; every mismatch with target.md and the mockup is fixed or listed in the report
+- [x] go test ./..., prep check and prep fmt --check pass

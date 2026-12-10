@@ -1,4 +1,4 @@
-- [ ] Tokens and type scale of ux-review.md section 2 are in tokens.css and base.css; contrast tests cover the new fills
-- [ ] Lists, detail pages, overview and empty states match ux-review.md section 3 (as refined in target.md), shown by screenshots in both themes at 1440 and 800
-- [ ] Consistency rules of ux-review.md section 4 are tests, each shown by a temporary mutation
-- [ ] CSP, no inline styles, works without JS, stable morph ids and all existing tests still hold
+- [x] Tokens and type scale of ux-review.md section 2 are in tokens.css and base.css; contrast tests cover the new fills
+- [x] Lists, detail pages, overview and empty states match ux-review.md section 3 (as refined in target.md), shown by screenshots in both themes at 1440 and 800
+- [x] Consistency rules of ux-review.md section 4 are tests, each shown by a temporary mutation
+- [x] CSP, no inline styles, works without JS, stable morph ids and all existing tests still hold
