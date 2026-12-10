@@ -1,0 +1,4 @@
+{{/* A fact of an item as a property: the state's or priority's glyph, then
+its word; a kind is the word alone. Never a pill: the colour comes from the
+glyph, the word stays quiet. Its input is a badge (Text, Tone). */}}
+{{define "c-prop"}}<span class="prop" data-c="prop" data-tone="{{.Tone}}">{{with .Glyph}}{{template "c-glyph" .}}{{end}}<span class="prop-text">{{.Text}}</span></span>{{end}}

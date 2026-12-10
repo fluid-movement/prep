@@ -1,6 +1,6 @@
-{{/* Acceptance criteria as a checklist; the header carries the n/m count. */}}
+{{/* Acceptance criteria as a checklist; the header carries the n/m count as text. */}}
 {{define "c-checklist"}}<section class="checklist section" data-c="checklist" aria-labelledby="checklist-title{{.IDSuffix}}">
-<header class="checklist-head"><h2 id="checklist-title{{.IDSuffix}}">{{.Title}}</h2>{{template "c-progress" .Progress}}</header>
+<header class="checklist-head"><h2 id="checklist-title{{.IDSuffix}}">{{.Title}}</h2><span class="checklist-count">{{.Progress.Done}}/{{.Progress.Total}}</span></header>
 <ol class="checklist-items">
 {{range .Items}}<li class="check" data-checked="{{.Checked}}"><span class="check-mark" aria-hidden="true"></span><span class="visually-hidden">{{if .Checked}}Met: {{else}}Not met: {{end}}</span><span class="check-text">{{.Text}}</span></li>
 {{end}}</ol>

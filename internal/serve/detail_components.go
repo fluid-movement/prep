@@ -34,40 +34,72 @@ func issueLink(title, href string, st domain.State) railLink {
 // railFact is one labelled fact of the rail. Its parts are optional; Text
 // comes before At, which is a stored time shown relative by the browser.
 type railFact struct {
-	// Meta marks the facts the narrow detail shows in one line under the
-	// title (state, kind, priority) instead of in the rail.
-	Meta   bool
-	Label  string
-	Badges []badge
-	Tags   []string
-	Copy   string
-	Text   string
-	At     *time.Time
+	Label string
+	Tags  []string
+	Copy  string
+	Text  string
+	At    *time.Time
 }
 
-// railGroup is a titled list of links in the rail.
+// railLinkCap is how many links of a group show before the rest fold away.
+const railLinkCap = 8
+
+// railGroup is a titled list of links in the rail. ID keeps the fold of the
+// links beyond the cap stable across a live update.
 type railGroup struct {
+	ID       string
 	Title    string
 	Progress *progress
 	Links    []railLink
 }
 
-// rail is the properties column beside a detail.
+// Shown is the links before the cap; More is the rest, folded.
+func (g railGroup) Shown() []railLink { return g.Links[:min(len(g.Links), railLinkCap)] }
+func (g railGroup) More() []railLink {
+	if len(g.Links) <= railLinkCap {
+		return nil
+	}
+	return g.Links[railLinkCap:]
+}
+
+// rail is the properties column beside a detail: one panel of labelled
+// facts, notes and link lists.
 type rail struct {
 	Facts  []railFact
 	Notes  []note
 	Groups []railGroup
 }
 
-// meta is the badges of the rail's meta facts, in order.
-func (r rail) meta() []badge {
-	var out []badge
-	for _, f := range r.Facts {
-		if f.Meta {
-			out = append(out, f.Badges...)
-		}
+// metaLine is the one line under a detail's title: properties (state, kind,
+// priority), tags and the age, separated by dots.
+type metaLine struct {
+	Props []badge
+	Tags  []string
+	// More counts the tags left out of Tags.
+	More int
+	Age  *time.Time
+}
+
+// Glyph is the icon of a property: a state or a priority; none for a kind.
+func (b badge) Glyph() *glyph {
+	if b.Tone == "kind" {
+		return nil
 	}
-	return out
+	return &glyph{b.Tone, b.Text}
+}
+
+// record is one decision or finding of an issue, shown folded in the
+// records list: its kind, title and rendered text.
+type record struct {
+	ID, Kind, Title string
+	Body            template.HTML
+}
+
+// records is the list of an issue's records, all closed by default.
+type records struct {
+	// IDSuffix keeps the heading id unique where a page shows two.
+	IDSuffix string
+	Items    []record
 }
 
 // checkItem is one acceptance criterion; its text is markdown already

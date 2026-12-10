@@ -1,0 +1,10 @@
+{{/* An issue's decisions and findings as one list of closed details after
+the history; each opens to its text. The ids keep an opened record open
+through a live update. */}}
+{{define "c-records"}}<section class="records section" data-c="records" aria-labelledby="records-title{{.IDSuffix}}">
+<h2 id="records-title{{.IDSuffix}}">Records <span class="section-count">{{len .Items}}</span></h2>
+<ul class="record-list">
+{{range .Items}}<li><details class="fold record" id="{{.ID}}"><summary><span class="record-kind" data-kind="{{.Kind}}" aria-hidden="true"></span><span class="visually-hidden">{{.Kind}}: </span><span class="record-title">{{.Title}}</span></summary>
+<div class="record-body prose">{{.Body}}</div></details></li>
+{{end}}</ul>
+</section>{{end}}

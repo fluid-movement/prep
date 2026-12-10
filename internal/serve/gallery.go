@@ -24,6 +24,8 @@ type galleryDetail struct {
 	Checklist   checklist
 	Timeline    timeline
 	KnowEntries []knowEntry
+	Records     records
+	Meta        metaLine
 }
 
 type galleryPage struct {
@@ -163,27 +165,27 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 	d.Rail = rail{
 		Facts: []railFact{
-			{Meta: true, Label: "State", Badges: []badge{{"in-progress", "in-progress"}}},
-			{Meta: true, Label: "Kind", Badges: []badge{{"code", "kind"}}},
-			{Meta: true, Label: "Priority", Badges: []badge{{"high", "priority-high"}}},
 			{Label: "Tags", Tags: []string{"web", "design"}},
 			{Label: "ID", Copy: "01GALLERYRAILID00000000000"},
 			{Label: "Claimed", Text: "by agent", At: &at},
 		},
 		Notes: []note{{"stale", "error"}},
 		Groups: []railGroup{
-			{Title: "Parent", Links: []railLink{func() railLink {
+			{ID: "rail-parent" + suffix, Title: "Parent", Links: []railLink{func() railLink {
 				l := issueLink("A parent issue", "#", domain.StateInProgress)
 				l.Progress = &progress{1, 3}
 				return l
 			}()}},
-			{Title: "Children", Progress: &progress{2, 4}, Links: []railLink{
+			{ID: "rail-children" + suffix, Title: "Children", Progress: &progress{2, 4}, Links: []railLink{
 				issueLink("A child issue", "#", domain.StateDone),
 				issueLink("An open child", "#", domain.StateOpen),
 				issueLink("A dropped child", "#", domain.StateDropped),
 			}},
-			{Title: "Knowledge", Links: []railLink{{Title: "A decision", Href: "#"}}},
+			{ID: "rail-knowledge" + suffix, Title: "Knowledge", Links: []railLink{{Title: "A decision", Href: "#"}}},
 		},
+	}
+	for k := range 7 {
+		d.Rail.Groups[1].Links = append(d.Rail.Groups[1].Links, issueLink("Another child, number "+string(rune('1'+k))+", with a title long enough to be cut at the end of its line", "#", domain.StateReady))
 	}
 	d.Checklist = checklist{IDSuffix: suffix, Title: "Acceptance", Progress: progress{1, 3}, Items: []checkItem{
 		{Text: inlineMarkdown("**1.** A met criterion with `code`.", links{base: "/p/gallery/"}), Checked: true},
@@ -203,6 +205,11 @@ func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 		{ID: "k-gallery-finding" + suffix, Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Glyph: kindGlyph("finding"),
 			Desc: inlineMarkdown("What was found.", links{base: "/p/gallery/"})},
 	}
+	d.Meta = metaLine{Props: []badge{{"in-progress", "in-progress"}, {"code", "kind"}, {"high", "priority-high"}}, Age: &at}
+	d.Records = records{IDSuffix: suffix, Items: []record{
+		{ID: "rec-gallery-decision" + suffix, Kind: "decision", Title: "A decision taken in the issue", Body: markdown("Why it was made, with `code` and a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).", links{base: "/p/gallery/"})},
+		{ID: "rec-gallery-finding" + suffix, Kind: "finding", Title: "A finding made on the way", Body: markdown("What was found.", links{base: "/p/gallery/"})},
+	}}
 	return d
 }
 

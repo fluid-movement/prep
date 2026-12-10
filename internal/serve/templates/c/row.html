@@ -12,12 +12,12 @@ width, so they line up from row to row. */}}
 </div>
 <div class="row-side">
 {{with .Project}}<span class="row-project">{{.}}</span>{{end}}
-{{if .Board}}<span class="row-col row-kind">{{template "c-badge" .Kind}}</span>
+{{if .Board}}<span class="row-col row-kind">{{template "c-prop" .Kind}}</span>
 <span class="row-col row-priority">{{with .PriorityGlyph}}{{template "c-glyph" .}}{{end}}</span>
 <span class="row-col row-age">{{if not .Age.IsZero}}{{template "c-time" .Age}}{{end}}</span>
-{{template "c-copy" .CopyID}}{{else}}{{with .State.Text}}{{template "c-badge" $.State}}{{end}}
-{{template "c-badge" .Kind}}
-{{with .Priority}}{{template "c-badge" .}}{{end}}
+{{template "c-copy" .CopyID}}{{else}}{{with .State.Text}}{{template "c-prop" $.State}}{{end}}
+{{template "c-prop" .Kind}}
+{{with .Priority}}{{template "c-prop" .}}{{end}}
 {{with .ID}}{{template "c-copy" (copyid .)}}{{end}}{{end}}
 </div>
 </li>{{end}}

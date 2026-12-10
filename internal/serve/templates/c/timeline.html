@@ -3,8 +3,8 @@
 <h2 id="timeline-title{{.IDSuffix}}">History</h2>
 {{with .Preamble}}<div class="timeline-preamble">{{.}}</div>{{end}}
 <ol class="timeline-events">{{range .Recent}}{{template "timeline-event" .}}{{end}}</ol>
-{{if .Older}}<details class="timeline-older"><summary>Show {{len .Older}} older</summary>
+{{if .Older}}<details class="fold timeline-older" id="timeline-older{{.IDSuffix}}"><summary>Show {{len .Older}} older</summary>
 <ol class="timeline-events">{{range .Older}}{{template "timeline-event" .}}{{end}}</ol></details>{{end}}
 </section>{{end}}
 
-{{define "timeline-event"}}<li class="timeline-event">{{template "c-time" .At}} {{if .Block}}<div class="timeline-text">{{.Text}}</div>{{else}}<span class="timeline-text">{{.Text}}</span>{{end}}</li>{{end}}
+{{define "timeline-event"}}<li class="timeline-event">{{template "c-time" .At}}{{if .Block}}<div class="timeline-text">{{.Text}}</div>{{else}}<span class="timeline-text">{{.Text}}</span>{{end}}</li>{{end}}

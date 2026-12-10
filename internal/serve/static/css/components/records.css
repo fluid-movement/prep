@@ -1,0 +1,27 @@
+/* The records of an issue: one closed fold per decision or finding. */
+.records {
+	& .record-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+	& .record > summary {
+		min-block-size: var(--control-height);
+		padding-inline-end: var(--space-2);
+		font-size: var(--text-md);
+		color: var(--text);
+	}
+	& .record-title { min-inline-size: 0; overflow-wrap: anywhere; }
+	/* A decision is a filled diamond, a finding a hollow one, drawn from a
+	   turned square. */
+	& .record-kind {
+		flex: none;
+		inline-size: var(--mark-size);
+		block-size: var(--mark-size);
+		margin-inline: var(--space-px);
+		border: var(--stroke-icon) solid var(--text-muted);
+		transform: rotate(45deg);
+		&[data-kind="decision"] { background: var(--text-muted); }
+	}
+	& .record-body {
+		margin-block: var(--space-1) var(--space-3);
+		padding-inline-start: calc(var(--dot-size) + 2 * var(--space-1) + var(--space-2) + var(--mark-size) + 2 * var(--space-px) + var(--space-2));
+		color: var(--text-muted);
+	}
+}

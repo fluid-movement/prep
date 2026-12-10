@@ -1,11 +1,17 @@
-/* Acceptance criteria: a checkbox mark, the text, and the n/m count in the
-   header. A met criterion is marked and its text recedes. */
+/* Acceptance criteria: a checkbox mark, the text, and the n/m count after the
+   heading. A met criterion is a green mark with a check drawn in CSS, and its
+   text recedes. */
 .checklist {
 	& .checklist-head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: var(--space-1) var(--space-3);
+	}
+	& .checklist-count {
+		font-size: var(--text-sm);
+		color: var(--text-subtle);
+		font-variant-numeric: tabular-nums;
 	}
 	& .checklist-items {
 		display: flex;
@@ -14,23 +20,32 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+		font-size: var(--text-prose);
 	}
 	& .check { display: flex; align-items: baseline; gap: var(--space-2); }
 	& .check-mark {
+		position: relative;
 		flex: none;
 		align-self: center;
 		inline-size: var(--icon-size);
 		block-size: var(--icon-size);
-		border: var(--stroke-thick) solid var(--text-muted);
+		border: var(--stroke-icon) solid var(--line-strong);
 		border-radius: var(--radius-1);
-		display: grid;
-		place-items: center;
-		font-size: var(--mark-text);
-		line-height: var(--leading-tight);
 	}
 	& .check[data-checked="true"] {
 		& .check-mark { border-color: var(--success); background: var(--success); }
-		& .check-mark::after { content: "\2713"; color: var(--page-bg); font-weight: var(--weight-semibold); }
+		/* The check: the bottom and right borders of a small box, turned. */
+		& .check-mark::after {
+			content: "";
+			position: absolute;
+			inset-inline-start: 50%;
+			inset-block-start: 45%;
+			inline-size: calc(var(--mark-size) / 2);
+			block-size: var(--mark-size);
+			border-inline-end: var(--stroke-thick) solid var(--page-bg);
+			border-block-end: var(--stroke-thick) solid var(--page-bg);
+			transform: translate(-50%, -50%) rotate(45deg);
+		}
 		& .check-text { color: var(--text-muted); }
 	}
 	& .check-text { overflow-wrap: anywhere; }
