@@ -1,5 +1,5 @@
-- [ ] tokens.css holds the ux-review.md section 2 token block with target.md refinements 1-2 (no --fill-selected; selected = --fill-active plus a 2px accent inset bar); removed tokens have no remaining uses; html root is 16px
-- [ ] Every page's header shows logo, crumbs and nav pills at the same height and x positions, sticky, and the crumbs never repeat the h1 (after-shots of all pages, both themes, 1440)
-- [ ] The status dot carries a visible Live label and the keyboard dialog uses --shadow-float and --radius-4
-- [ ] Ten consecutive shots of tree and overview at 1440 and 800 show the single page gutter, or the doubled-gutter cause is found, fixed and named in the report
-- [ ] Contrast tests cover text on --fill, --fill-hover, --fill-active and --flash in both themes; --weight-bold is rejected by a test; go test ./... passes
+- [x] tokens.css holds the ux-review.md section 2 token block with target.md refinements 1-2 (no --fill-selected; selected = --fill-active plus a 2px accent inset bar); removed tokens have no remaining uses; html root is 16px
+- [x] Every page's header shows logo, crumbs and nav pills at the same height and x positions, sticky, and the crumbs never repeat the h1 (after-shots of all pages, both themes, 1440)
+- [x] The status dot carries a visible Live label and the keyboard dialog uses --shadow-float and --radius-4
+- [x] Ten consecutive shots of tree and overview at 1440 and 800 show the single page gutter, or the doubled-gutter cause is found, fixed and named in the report
+- [x] Contrast tests cover text on --fill, --fill-hover, --fill-active and --flash in both themes; --weight-bold is rejected by a test; go test ./... passes
