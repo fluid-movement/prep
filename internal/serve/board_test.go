@@ -100,7 +100,7 @@ func TestListIsGroupedByStateWithGlyphsShortIDsAndAge(t *testing.T) {
 	if !regexp.MustCompile(`<details class="group" id="group-dropped" data-c="group" data-state="dropped">\s*<summary class="group-head">`).MatchString(body) || strings.Contains(body, "<details class=\"group\" id=\"g-dropped\" open") {
 		t.Error("the dropped group is not a closed <details>")
 	}
-	if !regexp.MustCompile(`<h2 class="group-head">[^\n]*<span class="group-name">open</span><span class="group-count">1</span>`).MatchString(body) {
+	if !regexp.MustCompile(`<h2 class="group-head">[^\n]*<span class="group-name">Open</span><span class="group-count">1</span>`).MatchString(body) {
 		t.Error("the open group header lacks its name and count")
 	}
 
@@ -172,10 +172,10 @@ func TestTreeModeKeepsDepthAndProgressAndGroupsOff(t *testing.T) {
 	if !strings.Contains(rowHTML(t, body, ids["alpha"]), `data-depth="1"`) {
 		t.Error("tree mode lost the depth of a child")
 	}
-	if !strings.Contains(rowHTML(t, body, ids["parent"]), `<progress value="0" max="2" aria-label="Progress: 0 of 2">`) {
+	if !strings.Contains(rowHTML(t, body, ids["parent"]), `aria-label="Progress: 0 of 2"`) {
 		t.Errorf("the parent shows no progress: %s", rowHTML(t, body, ids["parent"]))
 	}
-	if !strings.Contains(body, `href="/p/`+fixtureID+`/?view=`) || !strings.Contains(body, "Group by state") {
+	if !strings.Contains(body, `href="/p/`+fixtureID+`/?view=`) || !strings.Contains(body, ">List") || !regexp.MustCompile(`aria-current="page">Tree`).MatchString(body) {
 		t.Error("tree mode has no way back to the groups")
 	}
 }

@@ -27,20 +27,20 @@ type galleryDetail struct {
 }
 
 type galleryPage struct {
-	Crumbs   []crumb
-	Themes   []galleryTheme
-	States   []badge
-	Kinds    []badge
-	Priority []badge
-	Tags     []string
-	Notes    []note
-	Progress []progress
-	Tabs     []tab
-	Section  section
-	Sections []section
-	Filter   projectPage
-	Alerts   []note
-	Time     time.Time
+	Crumbs    []crumb
+	Themes    []galleryTheme
+	States    []badge
+	Kinds     []badge
+	Priority  []badge
+	Tags      []string
+	Notes     []note
+	Progress  []progress
+	Segmented segmented
+	Section   section
+	Sections  []section
+	Filter    projectPage
+	Alerts    []note
+	Time      time.Time
 	// CopyShort is the copy action of a board row: the tail of the ID shows.
 	CopyShort copyID
 	Prose     string
@@ -67,12 +67,16 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	}
 	g.Tags = []string{"web", "design"}
 	g.Notes = []note{{"stale", "error"}, {"blocked", "warning"}, {"info", "muted"}}
-	g.Progress = []progress{{0, 4}, {2, 4}, {4, 4}}
+	g.Progress = []progress{{0, 4}, {2, 4}, {4, 4}} // the ring at 0, 50 and 100 percent
 	sample := func(id, title string, depth int, ctx bool, st string) rowData {
 		return rowData{
 			ID: id, Href: "#", Title: title, Depth: depth, Context: ctx,
 			State: badge{st, st}, Kind: badge{"code", "kind"}, Tags: []string{"web"},
 		}
+	}
+	decorated := func(r rowData) rowData {
+		r.decorate()
+		return r
 	}
 	parent := sample("01GALLERYPARENT000000000000", "A parent issue", 0, false, "in-progress")
 	parent.State = badge{string(domain.StateInProgress), string(domain.StateInProgress)}
@@ -90,7 +94,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 		var rows []rowData
 		for _, r := range []rowData{parent, stale, hi, hover, done, ctx} {
 			r.ID += "-" + th
-			rows = append(rows, r)
+			rows = append(rows, decorated(r))
 		}
 		g.Themes = append(g.Themes, galleryTheme{Name: th, Rows: rows})
 	}
@@ -100,10 +104,9 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	}
 	g.Glyphs = append(g.Glyphs, glyph{"blocked", "blocked"}, glyph{"priority-critical", "critical priority"}, glyph{"priority-high", "high priority"}, glyph{"priority-low", "low priority"})
 	board := func(r rowData, st string, age time.Duration) rowData {
-		r.Board, r.State = true, badge{st, st}
-		r.StateGlyph = glyph{st, st}
+		r.State = badge{st, st}
 		r.Age = time.Now().Add(-age)
-		r.IDHead, r.IDTail = r.ID[:len(r.ID)-shortIDLen], r.ID[len(r.ID)-shortIDLen:]
+		r.decorate()
 		return r
 	}
 	for i, th := range []string{"light", "dark"} {
@@ -126,7 +129,7 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 		grouped[len(grouped)-2].Collapsed = false // one resolved group shown open
 		g.Themes[i].Groups = grouped
 	}
-	g.Tabs = []tab{{"All", "#", true}, {"Actionable", "#", false}}
+	g.Segmented = segmented{Label: "Saved views", Items: []segItem{{"Unresolved", "#", "5", true}, {"All", "#", "319", false}}}
 	g.Section = section{"Requirement", markdown("Text of a section with a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).\n\n- [x] A task.", links{base: "/p/gallery/"})}
 	g.Filter = projectPage{View: "All", Q: "web"}
 	g.Prose = strings.Repeat("Prose keeps a readable line length however wide the window is. ", 6)
@@ -190,7 +193,7 @@ func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 	d.Timeline = timeline{IDSuffix: suffix, Preamble: markdown("Text before the first dated event.", links{base: "/p/gallery/"}), Recent: events[:recentEvents], Older: events[recentEvents:]}
 	d.KnowEntries = []knowEntry{
 		{ID: "k-gallery-decision" + suffix, Href: "#", Title: "A decision", Kind: badge{"decision", "kind"}, Glyph: kindGlyph("decision"),
-			Desc: inlineMarkdown("Why it was made, with `code` in the text.", links{base: "/p/gallery/"}), Tags: []string{"web"},
+			Desc: inlineMarkdown("Why it was made, with `code` in the text.", links{base: "/p/gallery/"}), Tags: []string{"web", "design", "serve"},
 			Note: &note{"superseded", "muted"}, Date: &at},
 		{ID: "k-gallery-finding" + suffix, Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Glyph: kindGlyph("finding"),
 			Desc: inlineMarkdown("What was found.", links{base: "/p/gallery/"})},

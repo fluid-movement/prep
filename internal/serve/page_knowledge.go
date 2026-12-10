@@ -9,7 +9,7 @@ import (
 type knowledgePage struct {
 	ProjectName, ProjectHref string
 	Failed                   string
-	Tabs                     []tab
+	Kinds                    segmented
 	Entries                  []knowEntry
 }
 
@@ -19,7 +19,7 @@ func (p knowledgePage) crumbs() []crumb {
 
 // knowledgeList shows the decisions and findings, in the order the TUI's
 // knowledge screen lists them, superseded ones left out as the TUI does by
-// default. The tabs narrow it to one kind with ?type=decision or finding.
+// default. The segments narrow it to one kind with ?type=decision or finding.
 func (s *Server) knowledgeList(w http.ResponseWriter, r *http.Request) {
 	e, t, loadErr, ok := s.lookup(w, r.PathValue("key"))
 	if !ok {
@@ -38,11 +38,11 @@ func (s *Server) knowledgeList(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	data := knowledgePage{ProjectName: e.Name, ProjectHref: base, Tabs: []tab{
-		{"All", base + "k/", kind == ""},
-		{"Decisions", base + "k/?type=decision", kind == "decision"},
-		{"Findings", base + "k/?type=finding", kind == "finding"},
-	}}
+	data := knowledgePage{ProjectName: e.Name, ProjectHref: base, Kinds: segmented{Label: "Kinds", Items: []segItem{
+		{Label: "All", Href: base + "k/", Current: kind == ""},
+		{Label: "Decisions", Href: base + "k/?type=decision", Current: kind == "decision"},
+		{Label: "Findings", Href: base + "k/?type=finding", Current: kind == "finding"},
+	}}}
 	if loadErr != nil {
 		data.Failed = loadErr.Error()
 	}

@@ -1,19 +1,34 @@
+/* The compact filter: one field with the / key as a hint at its end. The
+   hint goes while the field is focused or holds text. */
 .filter {
-	display: flex;
-	gap: var(--space-2);
-	flex: 1;
-	min-inline-size: var(--filter-min);
+	position: relative;
+	flex: none;
+	inline-size: var(--filter-width);
 	& .filter-input {
-		flex: 1;
-		padding: var(--space-1) var(--space-3);
+		inline-size: 100%;
+		block-size: var(--control-height);
+		padding-inline: var(--space-3) var(--space-6);
 		border: var(--stroke) solid var(--line-strong);
-		border-radius: var(--radius-1);
-		background: var(--bg);
+		border-radius: var(--radius-2);
+		background: var(--page-bg);
+		color: var(--text);
+		font: inherit;
+		font-size: var(--text-sm);
+		&::placeholder { color: var(--text-subtle); opacity: 1; }
+		&:focus { border-color: var(--accent); }
 	}
-	& button {
-		padding-inline: var(--space-3);
-		border: var(--stroke) solid var(--line-strong);
+	& .filter-key {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-end: var(--space-2);
+		translate: 0 -50%;
+		padding-inline: var(--space-1);
 		border-radius: var(--radius-1);
 		background: var(--fill);
+		color: var(--text-muted);
+		font-family: inherit;
+		font-size: var(--text-xs);
+		pointer-events: none;
 	}
+	&:focus-within .filter-key, &:has(.filter-input:not(:placeholder-shown)) .filter-key { display: none; }
 }

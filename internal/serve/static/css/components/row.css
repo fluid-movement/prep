@@ -1,19 +1,20 @@
-.rows { list-style: none; padding: 0; display: flex; flex-direction: column; }
+/* Every list is a stack of rows with no rules between them. Each row is a
+   grid of the same columns, all fixed but the title, so the columns line up
+   from row to row and from group to group. */
+.rows { list-style: none; margin: 0; padding: 0; }
 
-/* A dense list row: the title leads on the left, the quiet facts and the
-copy action sit on the right. One line on a wide row. */
 .row {
 	--depth: 0;
-	container-type: inline-size;
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0 var(--row-gap);
-	padding-block: var(--space-1);
+	--row-cols: var(--icon-size) minmax(0, 1fr) var(--col-progress) var(--col-kind) var(--icon-size) var(--col-age) var(--col-id);
+	display: grid;
+	grid-template-columns: var(--row-cols);
+	align-items: center;
+	column-gap: var(--row-gap);
+	min-block-size: var(--row-height);
 	padding-inline: var(--space-2);
-	padding-inline-start: calc(var(--space-2) + var(--depth) * var(--row-indent));
-	border-block-end: var(--stroke) solid var(--line);
+	border-radius: var(--radius-2);
+	line-height: var(--leading-label);
+	transition: background var(--duration-1) var(--ease);
 	&:hover, &:focus-within, &[data-preview="hover"] { background: var(--row-hover); }
 	&[data-context="true"] { color: var(--text-subtle); }
 	&[data-depth="1"] { --depth: 1; }
@@ -25,27 +26,72 @@ copy action sit on the right. One line on a wide row. */
 	&[data-depth="7"] { --depth: 7; }
 	&[data-depth="8"] { --depth: 8; }
 	&[data-depth="9"] { --depth: 9; }
-	& .row-main, & .row-side {
+
+	/* The title cell: the title, then its tags, then notes. The tags are cut
+	   first when the cell is short. A child's cell is indented and carries a
+	   guide line per level (a tree). */
+	& .row-main {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 var(--row-gap);
+		align-items: baseline;
+		align-self: stretch;
+		position: relative;
+		gap: var(--space-2);
 		min-inline-size: 0;
+		padding-block: var(--space-2);
+		padding-inline-start: calc(var(--depth) * var(--row-indent));
 	}
-	& .row-main { flex: 1 1 var(--row-main-basis); }
-	& .row-side { font-size: var(--text-sm); color: var(--text-subtle); }
-	& .row-title { color: var(--text); font-weight: var(--weight-semibold); text-decoration: none; overflow-wrap: anywhere; }
+	/* The guides: one hairline per level, drawn in the indent. */
+	& .row-main::before {
+		content: "";
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 0;
+		inline-size: calc(var(--depth) * var(--row-indent));
+		background-image: linear-gradient(
+			to right,
+			transparent calc(50% - var(--stroke) / 2),
+			var(--line) calc(50% - var(--stroke) / 2),
+			var(--line) calc(50% + var(--stroke) / 2),
+			transparent calc(50% + var(--stroke) / 2)
+		);
+		background-size: var(--row-indent) 100%;
+		background-repeat: repeat-x;
+	}
+	& .row-title {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--text);
+		font-size: var(--text-md);
+		font-weight: var(--weight-medium);
+		text-decoration: none;
+		&:hover { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: var(--underline-offset); }
+	}
+	& .row-tags {
+		flex: 0 100 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	& .row-main .note { flex: none; }
+	& .row-project { flex: none; font-size: var(--text-sm); color: var(--text-muted); }
 	&[data-context="true"] .row-title { font-weight: var(--weight-normal); color: var(--text-subtle); }
-	& .row-title:hover { text-decoration: underline; }
+	&[data-state="done"] .row-title { color: var(--text-muted); font-weight: var(--weight-normal); }
 	/* A dropped issue is struck through and quiet. */
 	&[data-state="dropped"] .row-title { color: var(--text-subtle); font-weight: var(--weight-normal); text-decoration: line-through; }
-	& .row-project { color: var(--text-muted); }
-	/* The columns of a board row have a fixed width: kind and age line up
-	   from row to row, whatever is in them. */
-	& .row-col { display: flex; align-items: center; flex: none; }
-	& .row-kind { inline-size: var(--col-kind); justify-content: center; }
-	& .row-priority { inline-size: var(--icon-size); }
-	& .row-age { inline-size: var(--col-age); justify-content: flex-end; }
+
+	/* The fixed columns. */
+	& .row-col { display: flex; align-items: center; min-inline-size: 0; font-size: var(--text-sm); color: var(--text-subtle); }
+	& .row-kind { color: var(--text-muted); white-space: nowrap; }
+	& .row-age { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+	& time { white-space: nowrap; }
+	/* The short ID is mono; the head of the ID stays in the text (it is
+	   copied) but out of sight. */
+	& .id { font-family: var(--font-mono); font-size: var(--text-xs); }
+	& .id-head { display: none; }
 	/* The copy icon shows on hover and on keyboard focus within the row; a
 	   device without hover shows it always. */
 	& prep-copy .copy-button { opacity: 0; }
@@ -53,13 +99,9 @@ copy action sit on the right. One line on a wide row. */
 	@media (hover: none) {
 		& prep-copy .copy-button { opacity: 1; }
 	}
-	/* A board row: the short ID is quiet and mono; the head of the ID stays
-	   in the text (it is copied) but out of sight. */
-	& .id { font-family: var(--font-mono); }
-	& .id-head { display: none; }
-	& time { white-space: nowrap; }
-	/* A narrow row drops the kind to stay on few lines. */
-	@container (inline-size < 36rem) {
-		& .row-kind { display: none; }
+	/* A narrow row drops the progress, the kind and the ID. */
+	@media (width < 36rem) {
+		--row-cols: var(--icon-size) minmax(0, 1fr) var(--icon-size) var(--col-age);
+		& .row-progress, & .row-kind, & .row-id { display: none; }
 	}
 }

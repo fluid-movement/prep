@@ -1,5 +1,7 @@
 .tag {
 	font-size: var(--text-sm);
-	color: var(--text-muted);
-	&::before { content: "#"; color: var(--text-subtle); }
+	color: var(--text-subtle);
+	&::before { content: "#"; }
 }
+/* What a knowledge row leaves out of its two tags. */
+.tag-more { font-size: var(--text-sm); color: var(--text-subtle); }

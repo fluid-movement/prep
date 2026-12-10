@@ -1,23 +1,13 @@
-{{/* The one row of every list: an issue (with ID and copy action) or a
-project name on the overview (with no ID). The title leads; the rest
-is quiet. A board row keeps its kind, priority and age in columns of fixed
-width, so they line up from row to row. */}}
-{{define "c-row"}}<li class="row"{{with .DomID}} id="{{.}}"{{end}} data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}"{{with .State.Text}} data-state="{{.}}"{{end}}{{if .Board}} data-board="true"{{end}}{{with .Preview}} data-preview="{{.}}"{{end}}>
-<div class="row-main">
-{{if .Board}}{{template "c-glyph" .StateGlyph}}{{end}}
-<a class="row-title" href="{{.Href}}">{{.Title}}</a>
-{{range .Tags}}{{template "c-tag" .}}{{end}}
-{{with .Note}}{{template "c-note" .}}{{end}}
-{{with .Progress}}{{template "c-progress" .}}{{end}}
-</div>
-<div class="row-side">
-{{with .Project}}<span class="row-project">{{.}}</span>{{end}}
-{{if .Board}}<span class="row-col row-kind">{{template "c-badge" .Kind}}</span>
+{{/* The one row of every issue list: state glyph, title with its tags,
+progress ring, kind, priority glyph, age and short ID, on the grid every row
+shares (see row.css). The title leads; the rest is quiet. Every cell is
+emitted, empty or not, so the columns line up from row to row. */}}
+{{define "c-row"}}<li class="row"{{with .DomID}} id="{{.}}"{{end}} data-c="row" data-depth="{{.Depth}}" data-context="{{.Context}}"{{with .State.Text}} data-state="{{.}}"{{end}}{{with .Preview}} data-preview="{{.}}"{{end}}>
+{{template "c-glyph" .StateGlyph}}
+<div class="row-main"><a class="row-title" href="{{.Href}}">{{.Title}}</a>{{with .Tags}}<span class="row-tags">{{range .}}{{template "c-tag" .}} {{end}}</span>{{end}}{{with .Note}}{{template "c-note" .}}{{end}}{{with .Project}}<span class="row-project">{{.}}</span>{{end}}</div>
+<span class="row-col row-progress">{{with .Progress}}{{template "c-progress" .}}{{end}}</span>
+<span class="row-col row-kind">{{.Kind.Text}}</span>
 <span class="row-col row-priority">{{with .PriorityGlyph}}{{template "c-glyph" .}}{{end}}</span>
 <span class="row-col row-age">{{if not .Age.IsZero}}{{template "c-time" .Age}}{{end}}</span>
-{{template "c-copy" .CopyID}}{{else}}{{with .State.Text}}{{template "c-badge" $.State}}{{end}}
-{{template "c-badge" .Kind}}
-{{with .Priority}}{{template "c-badge" .}}{{end}}
-{{with .ID}}{{template "c-copy" (copyid .)}}{{end}}{{end}}
-</div>
+<span class="row-col row-id">{{with .ID}}{{template "c-copy" $.CopyID}}{{end}}</span>
 </li>{{end}}

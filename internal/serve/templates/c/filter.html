@@ -1,6 +1,10 @@
-{{define "c-filter"}}<form class="filter" data-c="filter" method="get">
+{{/* The filter: one compact search field. Enter submits (a form with one
+text input needs no button; the button is there for assistive technology).
+The / key focuses it, and the hint says so until the field is used. */}}
+{{define "c-filter"}}<form class="filter" data-c="filter" method="get" role="search">
 <input type="hidden" name="view" value="{{.View}}">
 {{if .Tree}}<input type="hidden" name="tree" value="1">{{end}}
-<input class="filter-input" type="search" name="q" value="{{.Q}}" placeholder="Filter: words or flags such as --state open" aria-label="Filter">
-<button type="submit">Filter</button>
+<input class="filter-input" type="search" name="q" value="{{.Q}}" placeholder="Filter" aria-label="Filter" title="Words or flags such as --state open">
+<kbd class="filter-key" aria-hidden="true">/</kbd>
+<button type="submit" class="visually-hidden">Filter</button>
 </form>{{end}}

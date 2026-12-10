@@ -609,7 +609,7 @@ func BenchmarkRenderIssueList(b *testing.B) {
 		if err != nil {
 			b.Fatal(err)
 		}
-		data := projectPage{Name: "prep", Count: res.Count}
+		data := projectPage{Name: "prep"}
 		for _, r := range res.Rows {
 			data.Rows = append(data.Rows, rowFor(tr, "/p/x/", r.ID, r.Depth, r.Context))
 		}

@@ -3,8 +3,10 @@ package serve
 import (
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
+	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/view"
 )
 
@@ -14,13 +16,13 @@ type projectPage struct {
 	Name, Key, Root, Err string
 	// Failed is the error of the last load when the last good data is shown.
 	Failed  string
-	Tabs    []tab
 	View, Q string
 	// Tree lays the issues out as a tree and turns grouping off; otherwise
 	// they are grouped by state.
-	Tree         bool
-	LayoutToggle tab
-	Count, Shown int
+	Tree bool
+	// Views are the saved views, each with the number of issues it holds;
+	// Layout switches between the grouped list and the tree.
+	Views, Layout segmented
 	// Groups holds the rows by state; Rows holds them as a tree. One is set.
 	Groups    []group
 	Rows      []rowData
@@ -60,16 +62,21 @@ func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 		}
 		return base + "?" + v.Encode()
 	}
+	data.Views = segmented{Label: "Saved views"}
 	for _, v := range views {
-		data.Tabs = append(data.Tabs, tab{Label: v.Name, Href: href(v.Name, data.Tree), Current: v.Name == cur.Name})
+		count := ""
+		if f, err := domain.ParseFilter(strings.Fields(v.Flags)); err == nil {
+			if ids, err := t.Query(f); err == nil {
+				count = strconv.Itoa(len(ids))
+			}
+		}
+		data.Views.Items = append(data.Views.Items, segItem{Label: v.Name, Href: href(v.Name, data.Tree), Count: count, Current: v.Name == cur.Name})
 	}
-	if data.Tree {
-		data.LayoutToggle = tab{Label: "Group by state", Href: href(cur.Name, false)}
-	} else {
-		data.LayoutToggle = tab{Label: "Show as tree", Href: href(cur.Name, true)}
-	}
+	data.Layout = segmented{Label: "Layout", Items: []segItem{
+		{Label: "List", Href: href(cur.Name, false), Current: !data.Tree},
+		{Label: "Tree", Href: href(cur.Name, true), Current: data.Tree},
+	}}
 	res, err := view.Rows(t, view.Query{Flags: cur.Flags, Filter: data.Q, Tree: data.Tree})
-	data.Count = res.Count
 	if err != nil {
 		data.FilterErr = err.Error()
 	}
@@ -77,7 +84,6 @@ func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 	for _, row := range res.Rows {
 		rows = append(rows, boardRow(t, base, row.ID, row.Depth, row.Context))
 	}
-	data.Shown = len(rows)
 	if data.Tree {
 		data.Rows = rows
 	} else {

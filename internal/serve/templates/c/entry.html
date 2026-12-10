@@ -1,15 +1,11 @@
-{{/* A knowledge entry as one line: kind glyph, title, label, tags, notes and
-age, with its description muted on a second line that stays one line long. The
-kind is told by the glyph's shape and hue and, for a screen reader, by a hidden
-label. */}}
+{{/* A knowledge entry as a two-line list item on the shared grid: kind glyph,
+title with at most two tags, and age on the first line; the description,
+muted and cut to one line, on the second. The kind is told by the glyph's
+shape (a filled diamond for a decision, a hollow one with a dot for a
+finding) and, for a screen reader, by a hidden label. */}}
 {{define "c-entry"}}<li class="entry" data-c="entry"{{with .ID}} id="{{.}}"{{end}}>
-<div class="entry-line">
-<span class="entry-glyph" data-kind="{{.Kind.Text}}" aria-hidden="true">{{.Glyph}}</span><span class="visually-hidden">{{.Kind.Text}}: </span>
-<a class="entry-title" href="{{.Href}}">{{.Title}}</a>
-{{with .Label}}<span class="entry-label">{{.}}</span>{{end}}
-{{range .Tags}}{{template "c-tag" .}}{{end}}
-{{with .Note}}{{template "c-note" .}}{{end}}
-{{with .Date}}<span class="entry-age">{{template "c-time" .}}</span>{{end}}
-</div>
+<svg class="entry-glyph" viewBox="0 0 16 16" aria-hidden="true">{{if eq .Kind.Text "decision"}}<path d="M8 1.75l6.25 6.25L8 14.25 1.75 8z" fill="currentColor"/>{{else}}<path d="M8 2.5l5.5 5.5L8 13.5 2.5 8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/>{{end}}</svg>
+<div class="entry-main"><span class="visually-hidden">{{.Kind.Text}}: </span><a class="entry-title" href="{{.Href}}">{{.Title}}</a>{{with .Label}}<span class="entry-label">{{.}}</span>{{end}}{{with .ShownTags}}<span class="entry-tags">{{range .}}{{template "c-tag" .}} {{end}}{{with $.MoreTags}}<span class="tag-more">+{{.}}</span>{{end}}</span>{{end}}{{with .Note}}{{template "c-note" .}}{{end}}</div>
+<span class="entry-age">{{with .Date}}{{template "c-time" .}}{{end}}</span>
 {{with .Desc}}<p class="entry-desc">{{.}}</p>{{end}}
 </li>{{end}}

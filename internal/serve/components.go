@@ -19,9 +19,34 @@ type note struct{ Text, Tone string }
 
 type progress struct{ Done, Total int }
 
+// Pct is the share done, in whole percent, for the progress ring's arc.
+func (p progress) Pct() int {
+	if p.Total <= 0 {
+		return 0
+	}
+	return min(100, p.Done*100/p.Total)
+}
+
+// Complete says whether everything is done (the ring turns green).
+func (p progress) Complete() bool { return p.Total > 0 && p.Done >= p.Total }
+
 type tab struct {
 	Label, Href string
 	Current     bool
+}
+
+// segItem is one segment of a segmented control: a link to another view of
+// the same page; Count is shown quietly after the label.
+type segItem struct {
+	Label, Href, Count string
+	Current            bool
+}
+
+// segmented is a segmented control: a few views of one page, as links.
+// Label names the nav for assistive technology.
+type segmented struct {
+	Label string
+	Items []segItem
 }
 
 // crumb is one step of the breadcrumb trail; the last one is the current page
@@ -44,10 +69,9 @@ type rowData struct {
 	Note     *note
 	Progress *progress
 
-	// The fields below belong to the issue list (see boardRow): a board row
-	// leads with a state glyph and ends with a short ID and the age of the
-	// last activity. Other lists keep the plain row.
-	Board bool
+	// The fields below fill the row's columns (see decorate): a row leads
+	// with a state glyph and ends with a short ID and, on the list, the age
+	// of the last activity.
 	// Resolved is a done or dropped issue: it shows no priority.
 	Resolved bool
 	// StateGlyph is the state's glyph, or blocked's when the issue is blocked.
@@ -57,7 +81,7 @@ type rowData struct {
 	// Age is the time of the last activity; zero when the records have none.
 	Age time.Time
 	// IDHead and IDTail split the ID: the tail (the last six characters) is
-	// what the board shows, the head is hidden, and both are copied.
+	// what the row shows, the head is hidden, and both are copied.
 	IDHead, IDTail string
 }
 
@@ -65,8 +89,7 @@ type rowData struct {
 // a short form, the hidden head and the shown tail of the ID.
 type copyID struct{ ID, Head, Tail string }
 
-// CopyID is the row's copy input: the full ID, shown as its tail on a
-// board row.
+// CopyID is the row's copy input: the full ID, shown as its tail.
 func (r rowData) CopyID() copyID { return copyID{ID: r.ID, Head: r.IDHead, Tail: r.IDTail} }
 
 // glyph is an icon from the inline sprite (templates/c/glyph.html): a state,
@@ -79,10 +102,12 @@ type glyph struct{ Name, Label string }
 type group struct {
 	// ID is the element's id, stable so a live update keeps the fold open.
 	ID, State, Name string
-	Glyph           glyph
-	Count           int
-	Collapsed       bool
-	Rows            []rowData
+	// Title is the name capitalised, for the band of an open group.
+	Title     string
+	Glyph     glyph
+	Count     int
+	Collapsed bool
+	Rows      []rowData
 }
 
 // DomID is the element id of the row: the issue's ID.
@@ -168,7 +193,20 @@ func rowFor(t *domain.Tree, base, id string, depth int, context bool) rowData {
 	case t.Blocked(id):
 		r.Note = &note{"blocked", "warning"}
 	}
+	r.decorate()
 	return r
+}
+
+// decorate fills the row's column fields from its facts: the state glyph,
+// the priority glyph (none for medium) and the split ID.
+func (r *rowData) decorate() {
+	r.StateGlyph = glyph{r.State.Text, r.State.Text}
+	r.PriorityGlyph = nil
+	if r.Priority != nil && r.Priority.Text != string(domain.PriorityMedium) {
+		r.PriorityGlyph = &glyph{"priority-" + r.Priority.Text, r.Priority.Text + " priority"}
+	}
+	cut := max(len(r.ID)-shortIDLen, 0)
+	r.IDHead, r.IDTail = r.ID[:cut], r.ID[cut:]
 }
 
 // entryHref is the page of the bundle entry at bpath (a bundle path such as
@@ -231,23 +269,16 @@ func ulidTime(id string) time.Time {
 	return time.UnixMilli(ms).UTC()
 }
 
-// boardRow is an issue's row on the list: rowFor plus the glyphs, the short
-// ID and the age. A blocked issue shows the blocked glyph in place of its
-// state's and no "blocked" note.
+// boardRow is an issue's row on the list: rowFor plus the age. A blocked
+// issue shows the blocked glyph in place of its state's and no "blocked"
+// note.
 func boardRow(t *domain.Tree, base, id string, depth int, context bool) rowData {
 	r := rowFor(t, base, id, depth, context)
-	r.Board = true
-	r.StateGlyph = glyph{r.State.Text, r.State.Text}
 	if r.Note != nil && r.Note.Text == "blocked" {
 		r.Note = nil
 		r.StateGlyph = glyph{"blocked", "blocked"}
 	}
-	if r.Priority != nil && r.Priority.Text != string(domain.PriorityMedium) {
-		r.PriorityGlyph = &glyph{"priority-" + r.Priority.Text, r.Priority.Text + " priority"}
-	}
 	r.Age = lastActivity(t.Issues[id], true)
-	cut := max(len(id)-shortIDLen, 0)
-	r.IDHead, r.IDTail = id[:cut], id[cut:]
 	return r
 }
 
@@ -260,7 +291,8 @@ var groupOrder = []domain.State{domain.StateInProgress, domain.StateReady, domai
 func groupRows(rows []rowData, idSuffix string) []group {
 	var out []group
 	for _, st := range groupOrder {
-		g := group{ID: "group-" + string(st) + idSuffix, State: string(st), Name: strings.ReplaceAll(string(st), "-", " "), Glyph: glyph{string(st), string(st)}, Collapsed: st == domain.StateDone || st == domain.StateDropped}
+		name := strings.ReplaceAll(string(st), "-", " ")
+		g := group{ID: "group-" + string(st) + idSuffix, State: string(st), Name: name, Title: strings.ToUpper(name[:1]) + name[1:], Glyph: glyph{string(st), string(st)}, Collapsed: st == domain.StateDone || st == domain.StateDropped}
 		for _, r := range rows {
 			if r.State.Text == string(st) {
 				g.Rows = append(g.Rows, r)
@@ -272,3 +304,13 @@ func groupRows(rows []rowData, idSuffix string) []group {
 	}
 	return out
 }
+
+// maxEntryTags is how many tags a knowledge row shows; the rest is a count.
+const maxEntryTags = 2
+
+// ShownTags are the first tags of a knowledge row, at most maxEntryTags, so
+// a long list of file paths cannot grow the row.
+func (k knowEntry) ShownTags() []string { return k.Tags[:min(len(k.Tags), maxEntryTags)] }
+
+// MoreTags is how many tags ShownTags leaves out.
+func (k knowEntry) MoreTags() int { return max(len(k.Tags)-maxEntryTags, 0) }

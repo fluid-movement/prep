@@ -1,0 +1,30 @@
+/* A segmented control: views of one page, as links. The current one is a
+   raised segment (a hairline ring, not a shadow); a count follows quietly. */
+.segmented {
+	display: inline-flex;
+	flex: none;
+	padding: var(--space-px);
+	background: var(--fill);
+	border-radius: var(--radius-2);
+	& .segment {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		block-size: var(--control-height);
+		padding-inline: var(--space-3);
+		border-radius: calc(var(--radius-2) - var(--space-px));
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		text-decoration: none;
+		white-space: nowrap;
+		transition: color var(--duration-1) var(--ease), background var(--duration-1) var(--ease);
+		&:hover { color: var(--text); }
+		&[aria-current="page"] {
+			background: var(--bg);
+			box-shadow: 0 0 0 var(--stroke) var(--line);
+			color: var(--text);
+		}
+	}
+	& .segment-count { color: var(--text-subtle); font-weight: var(--weight-normal); font-variant-numeric: tabular-nums; }
+}

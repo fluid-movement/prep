@@ -1,1 +1,3 @@
-{{define "c-progress"}}<span class="progress" data-c="progress"><progress value="{{.Done}}" max="{{.Total}}" aria-label="Progress: {{.Done}} of {{.Total}}">{{.Done}}/{{.Total}}</progress><span class="progress-text" aria-hidden="true">{{.Done}}/{{.Total}}</span></span>{{end}}
+{{/* Progress as a ring and the count. The arc is drawn with pathLength and
+stroke-dasharray attributes, so no style is needed. */}}
+{{define "c-progress"}}<span class="progress" data-c="progress" role="img" aria-label="Progress: {{.Done}} of {{.Total}}"{{if .Complete}} data-complete="true"{{end}}><svg class="progress-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="progress-track" cx="8" cy="8" r="6" fill="none"/><circle class="progress-arc" cx="8" cy="8" r="6" fill="none" pathLength="100" stroke-dasharray="{{.Pct}} 100" transform="rotate(-90 8 8)"/></svg><span class="progress-text" aria-hidden="true">{{.Done}}/{{.Total}}</span></span>{{end}}

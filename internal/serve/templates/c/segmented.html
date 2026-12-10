@@ -1,0 +1,6 @@
+{{/* A segmented control: a few views of one page, as links (so it works
+without script). The current view is marked with aria-current; a count
+follows its label quietly. The input is a segmented. */}}
+{{define "c-segmented"}}<nav class="segmented" data-c="segmented" aria-label="{{.Label}}">
+{{range .Items}}<a class="segment" href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}{{with .Count}} <span class="segment-count">{{.}}</span>{{end}}</a>
+{{end}}</nav>{{end}}

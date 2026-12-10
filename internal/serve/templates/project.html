@@ -1,17 +1,18 @@
-{{define "head"}}<h1 title="{{.Root}}">Issues</h1>{{end}}
+{{define "head"}}<div class="toolbar">
+<h1 title="{{.Root}}">Issues</h1>
+{{if not .Err}}<div class="toolbar-tools">
+{{template "c-filter" .}}
+{{template "c-segmented" .Views}}
+{{template "c-segmented" .Layout}}
+</div>{{end}}
+</div>{{end}}
 
 {{define "content"}}
 {{if .Err}}
 {{template "c-alert" (note .Err "error")}}
 {{else}}
 {{template "c-failed" .Failed}}
-{{template "c-tabs" .Tabs}}
-<div class="toolbar">
-{{template "c-filter" .}}
-<a class="toggle" href="{{.LayoutToggle.Href}}">{{.LayoutToggle.Label}}</a>
-</div>
 {{if .FilterErr}}{{template "c-alert" (note .FilterErr "error")}}{{end}}
-<p class="count-line">{{.Shown}} shown, {{.Count}} in the view</p>
 {{template "glyph-sprite"}}
 {{if .Tree}}<ol class="rows">
 {{range .Rows}}{{template "c-row" .}}{{end}}

@@ -1,5 +1,6 @@
-/* A knowledge entry: one line of glyph, title, label, tags and age, with the
-   description muted and cut to one line below it. */
+/* A knowledge entry: a two-line list item on the row grid. Line one is the
+   kind glyph, the title with at most two tags, and the age; line two is the
+   description, muted and cut to one line, under the title. */
 .entries {
 	display: flex;
 	flex-direction: column;
@@ -8,40 +9,57 @@
 	list-style: none;
 }
 .entry {
+	display: grid;
+	grid-template-columns: var(--icon-size) minmax(0, 1fr) var(--col-age);
+	align-items: center;
+	column-gap: var(--row-gap);
 	padding-block: var(--space-2);
 	padding-inline: var(--space-2);
-	border-block-end: var(--stroke) solid var(--line);
+	border-radius: var(--radius-2);
+	transition: background var(--duration-1) var(--ease);
 	&:hover { background: var(--row-hover); }
-	& .entry-line {
+	& .entry-glyph { inline-size: var(--icon-size); block-size: var(--icon-size); color: var(--text-muted); }
+	& .entry-main {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: baseline;
-		gap: var(--space-1) var(--space-3);
+		gap: var(--space-2);
 		min-inline-size: 0;
-	}
-	& .entry-glyph {
-		flex: none;
-		inline-size: var(--entry-glyph);
-		text-align: center;
-		color: var(--text-subtle);
-		/* A decision is the accent, a finding the quiet tone, so the two
-		   differ in hue as well as in shape. */
-		&[data-kind="decision"] { color: var(--accent); }
+		line-height: var(--leading-label);
 	}
 	& .entry-title {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		color: var(--text);
-		font-weight: var(--weight-semibold);
+		font-size: var(--text-md);
+		font-weight: var(--weight-medium);
 		text-decoration: none;
-		overflow-wrap: anywhere;
-		&:hover { text-decoration: underline; }
+		&:hover { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: var(--underline-offset); }
 	}
-	& .entry-label { font-size: var(--text-sm); color: var(--text-muted); }
-	& .entry-age { margin-inline-start: auto; font-size: var(--text-sm); color: var(--text-subtle); }
+	& .entry-label { flex: none; font-size: var(--text-sm); color: var(--text-muted); }
+	& .entry-tags {
+		flex: 0 100 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	& .entry-main .note { flex: none; }
+	& .entry-age {
+		justify-self: end;
+		font-size: var(--text-sm);
+		color: var(--text-subtle);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
 	& .entry-desc {
+		grid-column: 2 / -1;
 		margin: 0;
-		padding-inline-start: calc(var(--entry-glyph) + var(--space-3));
 		font-size: var(--text-sm);
 		color: var(--text-muted);
+		line-height: var(--leading-label);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

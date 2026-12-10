@@ -1,36 +1,64 @@
+/* A group of the list: a quiet band (the state's glyph, name and count) over
+   its rows. The band sticks under the header. A resolved group is one toggle
+   row at row height. */
 .group {
-	margin-block-end: var(--space-3);
-	/* The header sticks below whatever the page keeps fixed at the top. */
+	margin-block-end: var(--space-4);
 	& .group-head {
 		position: sticky;
 		inset-block-start: var(--group-sticky-top);
 		z-index: 1;
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
-		margin: 0;
-		padding-block: var(--space-2);
+		gap: var(--row-gap);
+		min-block-size: var(--group-height);
+		margin: 0 0 var(--space-1);
 		padding-inline: var(--space-2);
-		background: var(--page-bg);
-		border-block-end: var(--stroke) solid var(--line);
-		font-size: var(--text-md);
+		border-radius: var(--radius-2);
+		background: var(--bg-subtle);
+		font-size: var(--text-sm);
 		font-weight: var(--weight-semibold);
+		line-height: var(--leading-label);
 		color: var(--text);
 		list-style: none;
 	}
-	& .group-count { color: var(--text-muted); font-weight: var(--weight-normal); font-size: var(--text-sm); }
+	& .group-count {
+		margin-inline-start: calc(var(--space-1) - var(--row-gap));
+		color: var(--text-subtle);
+		font-weight: var(--weight-normal);
+		font-variant-numeric: tabular-nums;
+	}
 }
-/* A resolved group is a closed <details>: the whole summary is the toggle. It
-   names its action ("Show 258 done", "Hide 258 done") and has a chevron. */
-details.group > summary {
-	cursor: pointer;
-	&:hover { background: var(--row-hover); }
-	& .group-chevron::before { content: "\25B8"; color: var(--text-muted); }
-	& .group-name { color: var(--text-muted); font-weight: var(--weight-normal); }
+/* A resolved group is a closed <details>: the whole summary is the toggle,
+   a row with a chevron and its action ("Show 258 done"). */
+details.group {
+	margin-block-end: 0;
+	& > summary.group-head {
+		position: static;
+		min-block-size: var(--row-height);
+		margin: 0;
+		background: transparent;
+		color: var(--text-muted);
+		font-size: var(--text-md);
+		font-weight: var(--weight-medium);
+		cursor: pointer;
+		transition: background var(--duration-1) var(--ease);
+		&:hover { background: var(--row-hover); }
+	}
+	& .group-chevron {
+		display: inline-block;
+		flex: none;
+		inline-size: var(--dot-size);
+		block-size: var(--dot-size);
+		margin-inline: calc((var(--icon-size) - var(--dot-size)) / 2);
+		border-inline-end: var(--stroke-icon) solid currentColor;
+		border-block-end: var(--stroke-icon) solid currentColor;
+		transform: rotate(-45deg);
+		transition: transform var(--duration-1) var(--ease);
+	}
 	& .group-hide { display: none; }
 }
-details.group[open] > summary {
-	& .group-chevron::before { content: "\25BE"; }
+details.group[open] {
+	& .group-chevron { transform: rotate(45deg); }
 	& .group-show { display: none; }
 	& .group-hide { display: inline; }
 }
