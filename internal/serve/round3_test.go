@@ -60,7 +60,7 @@ func TestNotFoundInAProjectKeepsTheCrumbsAndLinksBack(t *testing.T) {
 		t.Fatalf("status %d", w.Code)
 	}
 	body := w.Body.String()
-	if !strings.Contains(body, `<a href="/p/`+fixtureID+`/">Back to the issues of`) || !strings.Contains(body, `<li><a href="/p/`+fixtureID+`/">`) {
+	if !strings.Contains(body, `<a href="/p/`+fixtureID+`/" class="empty-action">Back to the issues of`) || !strings.Contains(body, `<li><a href="/p/`+fixtureID+`/">`) {
 		t.Errorf("not-found lacks the project crumb or link:\n%s", body)
 	}
 }
@@ -70,7 +70,7 @@ func TestEmptyActiveNowNamesAndLinksTheReadyIssues(t *testing.T) {
 	s, _ := newServer(t)
 	w := httptest.NewRecorder()
 	s.render(w, 200, "overview", "prep", page)
-	for _, want := range []string{`<a href="/p/a/i/r1">First ready</a>`, `<a href="/p/a/i/r2">Second ready</a>`} {
+	for _, want := range []string{`<a class="row-title" href="/p/a/i/r1">First ready</a>`, `<a class="row-title" href="/p/a/i/r2">Second ready</a>`} {
 		if !strings.Contains(w.Body.String(), want) {
 			t.Errorf("missing %s", want)
 		}

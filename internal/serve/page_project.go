@@ -23,6 +23,8 @@ type projectPage struct {
 	// Views are the saved views, each with the number of issues it holds;
 	// Layout switches between the grouped list and the tree.
 	Views, Layout segmented
+	// Shown is how many issues the list shows, after the filter.
+	Shown int
 	// Groups holds the rows by state; Rows holds them as a tree. One is set.
 	Groups    []group
 	Rows      []rowData
@@ -84,6 +86,7 @@ func (s *Server) projectPage(w http.ResponseWriter, r *http.Request) {
 	for _, row := range res.Rows {
 		rows = append(rows, boardRow(t, base, row.ID, row.Depth, row.Context))
 	}
+	data.Shown = len(rows)
 	if data.Tree {
 		data.Rows = rows
 	} else {

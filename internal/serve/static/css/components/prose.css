@@ -7,7 +7,13 @@
 	& > :last-child { margin-block-end: 0; }
 	& :is(p, ul, ol, pre, table, blockquote) { margin-block: var(--space-2); }
 	& :is(h1, h2, h3, h4, h5, h6) { margin-block: var(--space-3) var(--space-1); font-size: var(--text-md); }
-	& a { color: var(--accent); }
+	/* Links are quiet text with an underline; the accent shows on hover. */
+	& a {
+		color: var(--text);
+		text-decoration: underline;
+		text-decoration-color: var(--text-subtle);
+		&:hover { color: var(--accent); text-decoration-color: currentColor; }
+	}
 	& code { font-family: var(--font-mono); font-size: var(--text-sm); }
 	& pre {
 		padding: var(--space-2) var(--space-3);

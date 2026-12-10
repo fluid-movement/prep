@@ -209,7 +209,6 @@ func usedTokens(css, js string) (defs map[string][]string, used map[string]bool)
 // round 4 entries when the consistency enforcement lands.
 var awaitingRound4 = map[string]bool{
 	"--p-subtle": true, "--p-selection": true,
-	"--radius-3": true, "--text-display": true, "--rail-label": true,
 }
 
 func TestNoTokenIsUnused(t *testing.T) {
@@ -507,7 +506,7 @@ func TestGalleryHasACellForEveryVariant(t *testing.T) {
 		comp, attr string
 		values     []string
 	}{
-		{"badge", "data-tone", append(slices.Clone(states), append(priorities, "kind")...)},
+		{"prop", "data-tone", append(slices.Clone(states), append(priorities, "kind")...)},
 		{"glyph", "data-glyph", glyphs},
 		{"group", "data-state", groups},
 		{"note", "data-tone", []string{"error", "warning", "muted"}},

@@ -24,6 +24,8 @@ type galleryDetail struct {
 	Checklist   checklist
 	Timeline    timeline
 	KnowEntries []knowEntry
+	Records     records
+	Meta        metaLine
 }
 
 type galleryPage struct {
@@ -52,6 +54,9 @@ type galleryPage struct {
 	Switch   []tab
 	Projects []projectRow
 	Bars     []tableBar
+	// Empties are the empty states: not found, nothing in progress, no
+	// filter match.
+	Empties []empty
 }
 
 func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
@@ -140,11 +145,16 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 	g.Header = headerBar{Crumbs: []crumb{{"Projects", "/"}, {"prep", "#"}}, Switch: g.Switch}
 	g.Projects = []projectRow{
 		{Name: "prep", Href: "#", Root: "/work/prep", Issues: 309, InProgress: 3, Ready: 12, Last: g.Time,
-			Running: []titleLink{{"Web UI foundation", "#"}, {"Overview and header", "#"}}, More: 1, Bar: barFor(240, 3, 66)},
+			Bar: barFor(240, 3, 66)},
 		{Name: "stale", Href: "#", Root: "/work/stale", Issues: 3, Ready: 1, Failed: "not found at /work/stale", Bar: barFor(0, 0, 3)},
 		{Name: "broken", Href: "#", Root: "/work/gone", Err: "not found at /work/gone"},
 	}
 	g.Bars = []tableBar{barFor(3, 1, 2), barFor(5, 0, 0), barFor(0, 0, 0)}
+	g.Empties = []empty{
+		{Title: "No issue 01M9 in prep.", Action: &crumb{"Back to the issues of prep", "#"}},
+		overviewPage{Ready: 2}.ActiveEmpty(),
+		*projectPage{Key: "gallery", View: "All", Q: "web"}.Empty(),
+	}
 	g.Crumbs = []crumb{{"Projects", "/"}, {"prep", "#"}}
 	for i, th := range []string{"light", "dark"} {
 		g.Themes[i].Detail = galleryDetailFor("-"+th, g.Time)
@@ -158,27 +168,27 @@ func (s *Server) gallery(w http.ResponseWriter, r *http.Request) {
 func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 	d.Rail = rail{
 		Facts: []railFact{
-			{Meta: true, Label: "State", Badges: []badge{{"in-progress", "in-progress"}}},
-			{Meta: true, Label: "Kind", Badges: []badge{{"code", "kind"}}},
-			{Meta: true, Label: "Priority", Badges: []badge{{"high", "priority-high"}}},
 			{Label: "Tags", Tags: []string{"web", "design"}},
 			{Label: "ID", Copy: "01GALLERYRAILID00000000000"},
 			{Label: "Claimed", Text: "by agent", At: &at},
 		},
 		Notes: []note{{"stale", "error"}},
 		Groups: []railGroup{
-			{Title: "Parent", Links: []railLink{func() railLink {
+			{ID: "rail-parent" + suffix, Title: "Parent", Links: []railLink{func() railLink {
 				l := issueLink("A parent issue", "#", domain.StateInProgress)
 				l.Progress = &progress{1, 3}
 				return l
 			}()}},
-			{Title: "Children", Progress: &progress{2, 4}, Links: []railLink{
+			{ID: "rail-children" + suffix, Title: "Children", Progress: &progress{2, 4}, Links: []railLink{
 				issueLink("A child issue", "#", domain.StateDone),
 				issueLink("An open child", "#", domain.StateOpen),
 				issueLink("A dropped child", "#", domain.StateDropped),
 			}},
-			{Title: "Knowledge", Links: []railLink{{Title: "A decision", Href: "#"}}},
+			{ID: "rail-knowledge" + suffix, Title: "Knowledge", Links: []railLink{{Title: "A decision", Href: "#"}}},
 		},
+	}
+	for k := range 7 {
+		d.Rail.Groups[1].Links = append(d.Rail.Groups[1].Links, issueLink("Another child, number "+string(rune('1'+k))+", with a title long enough to be cut at the end of its line", "#", domain.StateReady))
 	}
 	d.Checklist = checklist{IDSuffix: suffix, Title: "Acceptance", Progress: progress{1, 3}, Items: []checkItem{
 		{Text: inlineMarkdown("**1.** A met criterion with `code`.", links{base: "/p/gallery/"}), Checked: true},
@@ -198,6 +208,11 @@ func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 		{ID: "k-gallery-finding" + suffix, Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Glyph: kindGlyph("finding"),
 			Desc: inlineMarkdown("What was found.", links{base: "/p/gallery/"})},
 	}
+	d.Meta = metaLine{Props: []badge{{"in-progress", "in-progress"}, {"code", "kind"}, {"high", "priority-high"}}, Age: &at}
+	d.Records = records{IDSuffix: suffix, Items: []record{
+		{ID: "rec-gallery-decision" + suffix, Kind: "decision", Title: "A decision taken in the issue", Body: markdown("Why it was made, with `code` and a [link](01M4AAAAAAAAAAAAAAAAAAAAAA).", links{base: "/p/gallery/"})},
+		{ID: "rec-gallery-finding" + suffix, Kind: "finding", Title: "A finding made on the way", Body: markdown("What was found.", links{base: "/p/gallery/"})},
+	}}
 	return d
 }
 

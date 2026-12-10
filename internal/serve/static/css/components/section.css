@@ -1,10 +1,43 @@
-/* One style for Requirement, Context, Acceptance and History: a heading and
-   its body. The checklist and the timeline carry the class too. */
+/* One style for Requirement, Acceptance, Context, History and Records: the
+   section heading and its body. The checklist, the timeline and the records
+   carry the class too. */
 .section {
 	margin-block: var(--space-6) var(--space-2);
-	& h2 { font-size: var(--text-lg); }
 	& > h2 { margin: 0 0 var(--space-2); }
 	& > header { margin-block-end: var(--space-2); }
 	& > header > h2 { margin: 0; }
 	& .section-body { margin: 0; }
+	/* The count after a heading ("Records 12"). */
+	& .section-count {
+		font-size: var(--text-sm);
+		font-weight: var(--weight-normal);
+		color: var(--text-subtle);
+		font-variant-numeric: tabular-nums;
+	}
 }
+
+/* A fold is a native details element: its summary is a row with a chevron
+   drawn in CSS that turns when it opens. */
+.fold > summary {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	cursor: pointer;
+	list-style: none;
+	border-radius: var(--radius-2);
+	color: var(--text-muted);
+	transition: background var(--duration-1) var(--ease);
+	&:hover { background: var(--fill-hover); }
+	&::before {
+		content: "";
+		flex: none;
+		inline-size: var(--dot-size);
+		block-size: var(--dot-size);
+		margin-inline: var(--space-1);
+		border-inline-end: var(--stroke-icon) solid currentColor;
+		border-block-end: var(--stroke-icon) solid currentColor;
+		transform: rotate(-45deg);
+		transition: transform var(--duration-1) var(--ease);
+	}
+}
+.fold[open] > summary::before { transform: rotate(45deg); }

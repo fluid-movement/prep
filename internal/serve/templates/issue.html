@@ -1,7 +1,7 @@
-{{/* A detail: the title in the head; the content in a main column at the
-measure and the properties rail beside it (layout/detail.css). On a narrow
-detail the state, kind and priority sit in one line under the title. */}}
-{{define "head"}}<h1>{{.Title}}</h1>{{end}}
+{{/* A detail: the title in the head, with one meta line under it; the content
+in a main column at the measure and the properties rail beside it
+(layout/detail.css). */}}
+{{define "head"}}<h1 class="detail-title">{{.Title}}</h1>{{template "c-meta" .Meta}}{{end}}
 
 {{define "content"}}
 {{template "glyph-sprite"}}
@@ -9,9 +9,8 @@ detail the state, kind and priority sit in one line under the title. */}}
 <div class="detail-grid">
 <div class="detail-main">
 {{template "page-head" .}}
-<div class="detail-meta">{{range .Meta}}{{template "c-badge" .}}{{end}}</div>
 {{template "c-failed" .Failed}}
-{{range .Main}}{{with .Section}}{{template "c-section" .}}{{end}}{{with .Checklist}}{{template "c-checklist" .}}{{end}}{{with .Timeline}}{{template "c-timeline" .}}{{end}}{{end}}
+{{range .Main}}{{with .Section}}{{template "c-section" .}}{{end}}{{with .Checklist}}{{template "c-checklist" .}}{{end}}{{with .Timeline}}{{template "c-timeline" .}}{{end}}{{with .Records}}{{template "c-records" .}}{{end}}{{end}}
 </div>
 {{template "c-rail" .Rail}}
 </div>

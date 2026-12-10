@@ -1,0 +1,9 @@
+{{/* The one empty state: a muted glyph, a title, at most one sentence and at
+most one action. It serves not-found, nothing in progress, a filter with no
+match and no projects. */}}
+{{define "c-empty"}}<div class="empty-state" data-c="empty">
+<svg class="empty-glyph" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/></svg>
+<p class="empty-title">{{.Title}}</p>
+{{with .Text}}<p class="empty-text">{{.}}</p>{{end}}
+{{with .Action}}<a href="{{.Href}}" class="empty-action">{{.Label}}</a>{{end}}
+</div>{{end}}

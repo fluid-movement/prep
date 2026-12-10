@@ -13,7 +13,7 @@ type entryPage struct {
 	ProjectName, ProjectHref string
 	Title                    string
 	Failed                   string
-	Meta                     []badge
+	Meta                     metaLine
 	Lede                     template.HTML
 	Relations                []knowEntry
 	Body                     template.HTML
@@ -49,7 +49,7 @@ func (s *Server) entryView(w http.ResponseWriter, r *http.Request) {
 		p.Failed = loadErr.Error()
 	}
 	p.Rail = entryRail(t, base, ent)
-	p.Meta = p.Rail.meta()
+	p.Meta = entryMeta(ent)
 	for _, rel := range view.RecordLinks(t, ent) {
 		if re := t.Knowledge[rel.Path]; re != nil {
 			k := knowEntryFor(base, re)
@@ -60,10 +60,26 @@ func (s *Server) entryView(w http.ResponseWriter, r *http.Request) {
 	s.render(w, http.StatusOK, "entry", ent.Title, p)
 }
 
+// entryMetaTags is how many scope tags the line under an entry's title names.
+const entryMetaTags = 2
+
+// entryMeta is the line under an entry's title: its kind, its scope (the rail
+// has all of it) and its date.
+func entryMeta(ent *domain.Entry) metaLine {
+	m := metaLine{Props: []badge{{ent.Type, "kind"}}, Tags: ent.Scope}
+	if len(m.Tags) > entryMetaTags {
+		m.Tags, m.More = m.Tags[:entryMetaTags], len(ent.Scope)-entryMetaTags
+	}
+	if ent.Date != "" {
+		m.Age = entryDate(ent.Date)
+	}
+	return m
+}
+
 // entryRail is the entry's facts: its kind, scope, record ID, notes, and
 // the issues that cite it.
 func entryRail(t *domain.Tree, base string, ent *domain.Entry) rail {
-	r := rail{Facts: []railFact{{Meta: true, Label: "Kind", Badges: []badge{{ent.Type, "kind"}}}}}
+	var r rail
 	if len(ent.Scope) > 0 {
 		r.Facts = append(r.Facts, railFact{Label: "Scope", Tags: ent.Scope})
 	}
@@ -86,7 +102,7 @@ func entryRail(t *domain.Tree, base string, ent *domain.Entry) rail {
 		}
 	}
 	if len(refs) > 0 {
-		r.Groups = append(r.Groups, railGroup{Title: "Referenced by", Links: refs})
+		r.Groups = append(r.Groups, railGroup{ID: "rail-referenced", Title: "Referenced by", Links: refs})
 	}
 	return r
 }

@@ -16,15 +16,15 @@ type detailBlock struct {
 	Section   *section
 	Checklist *checklist
 	Timeline  *timeline
+	Records   *records
 }
 
 type issuePage struct {
 	ProjectName, ProjectHref string
 	Title                    string
 	Failed                   string
-	// Meta is the state, kind and priority the narrow detail shows in one
-	// line under the title.
-	Meta []badge
+	// Meta is the line under the title: state, kind, priority and age.
+	Meta metaLine
 	Main []detailBlock
 	Rail rail
 }
@@ -48,27 +48,59 @@ func (s *Server) issuePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	base := projectHref(e.Key)
-	p := issuePage{ProjectName: e.Name, ProjectHref: base, Title: d.Title, Rail: issueRail(t, base, d)}
-	p.Meta = p.Rail.meta()
+	p := issuePage{ProjectName: e.Name, ProjectHref: base, Title: d.Title, Rail: issueRail(t, base, d), Meta: issueMeta(t, d)}
 	if loadErr != nil {
 		p.Failed = loadErr.Error()
 	}
+	blocks := map[string]detailBlock{}
+	var recs []record
 	for _, sec := range d.Sections {
+		kind, title, isRecord := strings.Cut(sec.Title, ": ")
+		if isRecord && (kind == "decision" || kind == "finding") && sec.Base != "/" {
+			recs = append(recs, record{ID: anchorID(sec.Base), Kind: kind, Title: title, Body: markdown(dropHeading(sec.Body, title), links{base: base, from: sec.Base})})
+			continue
+		}
 		switch {
 		case sec.Title == "Acceptance" && len(t.Issues[id].Criteria) > 0:
-			p.Main = append(p.Main, detailBlock{Checklist: acceptance(t.Issues[id].Criteria, base)})
+			blocks[sec.Title] = detailBlock{Checklist: acceptance(t.Issues[id].Criteria, base)}
 		case sec.Title == "History":
 			if tl := historyTimeline(sec.Body, links{base: base, from: sec.Base}); tl != nil {
-				p.Main = append(p.Main, detailBlock{Timeline: tl})
+				blocks[sec.Title] = detailBlock{Timeline: tl}
 				continue
 			}
-			p.Main = append(p.Main, detailBlock{Section: &section{sec.Title, markdown(sec.Body, links{base: base, from: sec.Base})}})
+			blocks[sec.Title] = detailBlock{Section: &section{sec.Title, markdown(sec.Body, links{base: base, from: sec.Base})}}
 		default:
 			body := markdown(dropHeading(sec.Body, sec.Title), links{base: base, from: sec.Base})
-			p.Main = append(p.Main, detailBlock{Section: &section{sec.Title, body}})
+			blocks[sec.Title] = detailBlock{Section: &section{sec.Title, body}}
 		}
 	}
+	for _, title := range detailOrder {
+		if b, ok := blocks[title]; ok {
+			p.Main = append(p.Main, b)
+		}
+	}
+	if len(recs) > 0 {
+		p.Main = append(p.Main, detailBlock{Records: &records{Items: recs}})
+	}
 	s.render(w, http.StatusOK, "issue", d.Title, p)
+}
+
+// detailOrder is the order of an issue's sections; its records follow as one
+// folded list.
+var detailOrder = []string{"Requirement", "Open questions", "Acceptance", "Context", "History", "Resolution"}
+
+// issueMeta is the line under the title: state, kind and, while the issue is
+// open to work, priority, then the age of its last activity.
+func issueMeta(t *domain.Tree, d *view.Detail) metaLine {
+	i := t.Issues[d.ID]
+	m := metaLine{Props: []badge{{string(d.State), string(d.State)}, {string(d.Kind), "kind"}}}
+	if resolved := d.State == domain.StateDone || d.State == domain.StateDropped; i.Priority != "" && !resolved {
+		m.Props = append(m.Props, badge{string(i.Priority), "priority-" + string(i.Priority)})
+	}
+	if at := lastActivity(i, true); !at.IsZero() {
+		m.Age = &at
+	}
+	return m
 }
 
 // acceptance is the criteria as a checklist with the count checked.
@@ -83,18 +115,12 @@ func acceptance(crit []domain.Criterion, base string) *checklist {
 	return c
 }
 
-// issueRail is the issue's facts: state, kind, priority, tags, ID, claim,
+// issueRail is the issue's facts: tags, ID, claim,
 // notes, then its parent, children and linked knowledge.
 func issueRail(t *domain.Tree, base string, d *view.Detail) rail {
 	id := d.ID
 	i := t.Issues[id]
-	r := rail{Facts: []railFact{
-		{Meta: true, Label: "State", Badges: []badge{{string(d.State), string(d.State)}}},
-		{Meta: true, Label: "Kind", Badges: []badge{{string(d.Kind), "kind"}}},
-	}}
-	if resolved := d.State == domain.StateDone || d.State == domain.StateDropped; i.Priority != "" && !resolved {
-		r.Facts = append(r.Facts, railFact{Meta: true, Label: "Priority", Badges: []badge{{string(i.Priority), "priority-" + string(i.Priority)}}})
-	}
+	var r rail
 	if len(d.Tags) > 0 {
 		r.Facts = append(r.Facts, railFact{Label: "Tags", Tags: d.Tags})
 	}
@@ -113,21 +139,30 @@ func issueRail(t *domain.Tree, base string, d *view.Detail) rail {
 		pr := progressOf(t, par)
 		l := issueLink(t.Issues[par].Title, base+"i/"+url.PathEscape(par), t.State(par))
 		l.Progress = pr
-		r.Groups = append(r.Groups, railGroup{Title: "Parent", Links: []railLink{l}})
+		r.Groups = append(r.Groups, railGroup{ID: "rail-parent", Title: "Parent", Links: []railLink{l}})
 	}
 	if len(t.Children(id)) > 0 {
-		g := railGroup{Title: "Children", Progress: progressOf(t, id)}
+		g := railGroup{ID: "rail-children", Title: "Children", Progress: progressOf(t, id)}
 		for _, c := range t.Children(id) {
 			g.Links = append(g.Links, issueLink(t.Issues[c].Title, base+"i/"+url.PathEscape(c), t.State(c)))
 		}
 		r.Groups = append(r.Groups, g)
 	}
+	recordPaths := map[string]bool{}
+	for _, e := range t.IssueRecords(id) {
+		recordPaths[e.Path] = true
+	}
 	if len(d.Knowledge) > 0 {
-		g := railGroup{Title: "Knowledge"}
+		g := railGroup{ID: "rail-knowledge", Title: "Knowledge"}
 		for _, e := range d.Knowledge {
+			if recordPaths[e.Path] {
+				continue
+			}
 			g.Links = append(g.Links, railLink{Title: e.Title, Href: entryHref(base, e.Path)})
 		}
-		r.Groups = append(r.Groups, g)
+		if len(g.Links) > 0 {
+			r.Groups = append(r.Groups, g)
+		}
 	}
 	return r
 }

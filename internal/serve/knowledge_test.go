@@ -117,12 +117,12 @@ func TestUnknownEntryIsNotFound(t *testing.T) {
 	}
 }
 
-func TestIssueDetailLinksItsKnowledgeEntries(t *testing.T) {
+func TestIssueDetailShowsItsKnowledgeRecordsInline(t *testing.T) {
 	h, _, ids := knowledgeServer(t)
 	body := get(h, "/p/"+fixtureID+"/i/"+ids["alpha"]).Body.String()
-	for _, p := range []string{"/decisions/" + oldDecision + ".md", "/findings/" + finding + ".md"} {
-		if !strings.Contains(body, `href="`+entryURL(p)+`"`) {
-			t.Errorf("the issue detail does not link %s", p)
+	for _, want := range []string{"Old choice", "Found thing", "Finding body."} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the issue detail does not show %q", want)
 		}
 	}
 }

@@ -1,16 +1,17 @@
-{{/* The project table: one row per project, sorted by its last activity. A
-project that cannot be read has its error across the row. */}}
+{{/* The project table: one row per project, sorted by its last activity. The
+bar of each row sits on its text line with the counts after it. A project
+that cannot be read has its error across the row. */}}
 {{define "c-table"}}<div class="table-wrap" data-c="table">
 <table>
-<thead><tr><th scope="col">Project</th><th scope="col">In progress</th><th scope="col">Ready</th><th scope="col">Issues <span class="table-legend"><span class="legend-done">done</span><span class="legend-active">in progress</span><span class="legend-open">open</span></span></th><th scope="col">Last activity</th></tr></thead>
+<thead><tr><th scope="col">Project</th><th scope="col" class="table-num">In progress</th><th scope="col" class="table-num">Ready</th><th scope="col">Issues</th><th scope="col" class="table-num">Last activity</th></tr></thead>
 <tbody>
 {{range .}}<tr{{with .DomID}} id="{{.}}"{{end}}>
 <th scope="row" class="table-name"><a href="{{.Href}}" title="{{.Root}}">{{.Name}}</a> <span class="table-count">{{.Issues}} issues</span>{{template "c-failed" .Failed}}</th>
 {{if .Err}}<td colspan="4">{{template "c-alert" (note .Err "error")}}</td>
-{{else}}<td class="table-running">{{.InProgress}}{{if .Running}}<ul>{{range .Running}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}{{with .More}}<li class="table-more">and {{.}} more</li>{{end}}</ul>{{end}}</td>
-<td>{{.Ready}}</td>
-<td>{{template "c-table-bar" .Bar}}</td>
-<td>{{if .Last.IsZero}}<span class="table-none">none yet</span>{{else}}{{template "c-time" .Last}}{{end}}</td>
+{{else}}<td class="table-num table-running">{{.InProgress}}</td>
+<td class="table-num">{{.Ready}}</td>
+<td class="table-issues">{{template "c-table-bar" .Bar}}{{if .Bar.Total}} <span class="table-tally">{{.Bar.Done}} done · {{.Bar.Open}} open</span>{{end}}</td>
+<td class="table-num">{{if .Last.IsZero}}<span class="table-none">none yet</span>{{else}}{{template "c-time" .Last}}{{end}}</td>
 {{end}}</tr>
 {{end}}</tbody>
 </table>

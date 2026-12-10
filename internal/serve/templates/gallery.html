@@ -25,8 +25,8 @@
 <h3>measure (prose line length: --measure)</h3>
 <p class="prose measure-ruler" data-c="measure">{{$g.Prose}}</p>
 
-<h3>badge</h3>
-<p class="gallery-line">{{range $g.States}}{{template "c-badge" .}} {{end}}{{range $g.Kinds}}{{template "c-badge" .}} {{end}}{{range $g.Priority}}{{template "c-badge" .}} {{end}}</p>
+<h3>prop (a fact as a glyph and a word, never a pill)</h3>
+<p class="gallery-line">{{range $g.States}}{{template "c-prop" .}} {{end}}{{range $g.Kinds}}{{template "c-prop" .}} {{end}}{{range $g.Priority}}{{template "c-prop" .}} {{end}}</p>
 
 <h3>tag</h3>
 <p class="gallery-line">{{range $g.Tags}}{{template "c-tag" .}} {{end}}</p>
@@ -87,6 +87,9 @@
 
 <h3>table bar (done, in progress, open)</h3>
 <p class="gallery-line">{{range $g.Bars}}{{template "c-table-bar" .}} {{end}}</p>
+
+<h3>empty (not found, nothing in progress, no filter match)</h3>
+{{range $g.Empties}}{{template "c-empty" .}}{{end}}
 <h3>rail (the properties beside a detail)</h3>
 <div class="detail"><div class="detail-grid"><div class="detail-main"><p class="lede">The main column holds the text at the measure.</p></div>{{template "c-rail" .Detail.Rail}}</div></div>
 
@@ -95,6 +98,12 @@
 
 <h3>timeline (history, the older events folded)</h3>
 {{template "c-timeline" .Detail.Timeline}}
+
+<h3>meta (the line under a detail's title)</h3>
+{{template "c-meta" .Detail.Meta}}
+
+<h3>records (an issue's decisions and findings, closed until asked for)</h3>
+{{template "c-records" .Detail.Records}}
 
 <h3>entry (glyph, title, at most two tags and the age; the description muted below)</h3>
 <ol class="entries">{{range .Detail.KnowEntries}}{{template "c-entry" .}}{{end}}</ol>

@@ -1,6 +1,7 @@
 package serve
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -15,8 +16,8 @@ func TestDetailHasARailBesideTheContentOnWideScreens(t *testing.T) {
 	for _, want := range []string{
 		`<div class="detail">`, `<div class="detail-grid">`, `<div class="detail-main">`,
 		`<aside class="rail" data-c="rail" aria-label="Properties">`,
-		`<dt>State</dt>`, `<dt>ID</dt>`, `<code class="id">` + ids["parent"] + `</code>`,
-		`<h2>Children`, `href="/p/` + fixtureID + `/i/` + ids["alpha"] + `"`,
+		`<p class="meta" data-c="meta">`, `<dt>ID</dt>`, `<code class="id">` + ids["parent"] + `</code>`,
+		`<h2 class="rail-title">Children`, `href="/p/` + fixtureID + `/i/` + ids["alpha"] + `"`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the issue detail lacks %q", want)
@@ -34,12 +35,15 @@ func TestDetailHasARailBesideTheContentOnWideScreens(t *testing.T) {
 	if strings.Contains(body, ` style="`) {
 		t.Error("the detail has an inline style")
 	}
+	if strings.Contains(body, "<dt>State</dt>") || strings.Contains(body, "<dt>Kind</dt>") {
+		t.Error("the rail repeats the state or kind of the meta line")
+	}
 }
 
 func TestEntryDetailHasARailWithItsIssues(t *testing.T) {
 	h, _, ids := knowledgeServer(t)
 	body := get(h, entryURL("/findings/"+finding+".md")).Body.String()
-	for _, want := range []string{`<aside class="rail"`, `<dt>Kind</dt>`, "<dt>ID</dt>", "Referenced by", `href="/p/` + fixtureID + `/i/` + ids["alpha"] + `"`} {
+	for _, want := range []string{`<aside class="rail"`, `data-c="meta"`, "<dt>ID</dt>", "Referenced by", `href="/p/` + fixtureID + `/i/` + ids["alpha"] + `"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the entry lacks %q", want)
 		}
@@ -198,5 +202,110 @@ func TestDropHeadingNeedsHashesAndASpace(t *testing.T) {
 	}
 	if got := dropHeading("###### Requirement ##\nText.", "Requirement"); got != "Text." {
 		t.Errorf("h6 not dropped: %q", got)
+	}
+}
+
+// metaOf is the markup of the meta line under a title.
+func metaOf(t *testing.T, body string) string {
+	t.Helper()
+	_, rest, ok := strings.Cut(body, `<p class="meta" data-c="meta">`)
+	if !ok {
+		t.Fatal("no meta line")
+	}
+	meta, _, _ := strings.Cut(rest, "</p>")
+	return meta
+}
+
+func TestMetaLineSitsUnderTheTitle(t *testing.T) {
+	h, ids := fixtureServer(t)
+	body := get(h, "/p/"+fixtureID+"/i/"+ids["alpha"]).Body.String()
+	if strings.Index(body, "<h1") > strings.Index(body, `class="meta"`) {
+		t.Error("the meta line is not under the title")
+	}
+	meta := metaOf(t, body)
+	for _, want := range []string{`data-glyph="`, `class="prop-text"`, "<time "} {
+		if !strings.Contains(meta, want) {
+			t.Errorf("the meta line lacks %q: %s", want, meta)
+		}
+	}
+	if strings.Contains(meta, "<p") || strings.Contains(meta, "<div") {
+		t.Errorf("the meta line is not inline: %s", meta)
+	}
+}
+
+func TestNoPillsOnADetailPage(t *testing.T) {
+	h, _, ids := knowledgeServer(t)
+	for _, path := range []string{"/p/" + fixtureID + "/i/" + ids["alpha"], entryURL("/findings/" + finding + ".md")} {
+		body := get(h, path).Body.String()
+		if strings.Contains(body, `class="badge"`) || strings.Contains(body, `data-c="badge"`) {
+			t.Errorf("%s shows a pill", path)
+		}
+	}
+}
+
+func TestRecordsAreOneClosedListAfterTheHistory(t *testing.T) {
+	h, _, ids := knowledgeServer(t)
+	body := get(h, "/p/"+fixtureID+"/i/"+ids["alpha"]).Body.String()
+	rec := strings.Index(body, `data-c="records"`)
+	if rec < 0 {
+		t.Fatal("the issue has no records list")
+	}
+	for _, h := range []string{`id="timeline-title"`, `<h2>History</h2>`, `<h2>Context</h2>`, `<h2>Requirement</h2>`} {
+		if i := strings.Index(body, h); i > rec {
+			t.Errorf("the records come before %s", h)
+		}
+	}
+	if !strings.Contains(body, `Records <span class="section-count">2</span>`) {
+		t.Error("the records heading lacks its count")
+	}
+	list := body[rec:]
+	for _, want := range []string{"Old choice", "Found thing", "Old body with"} {
+		if !strings.Contains(list, want) {
+			t.Errorf("the records lack %q", want)
+		}
+	}
+	if strings.Contains(body[:rec], "decision: Old choice") || strings.Contains(body[:rec], "Old body") {
+		t.Error("a record is shown as a section before the records list")
+	}
+	re := regexp.MustCompile(`<details class="fold record" id="(k-[0-9a-f]{12})"( open)?>`)
+	found := re.FindAllStringSubmatch(list, -1)
+	if len(found) != 2 {
+		t.Fatalf("found %d record folds, want 2", len(found))
+	}
+	for _, m := range found {
+		if m[2] != "" {
+			t.Errorf("record %s is open by default", m[1])
+		}
+	}
+	if strings.Contains(strings.SplitN(body, `data-c="rail"`, 2)[1], "Old choice") {
+		t.Error("the rail lists an inline record under Knowledge")
+	}
+	// An opened record stays open across a live morph: the record has an id
+	// that is the same on every render, and the morph leaves the open
+	// attribute of a details alone.
+	again := get(h, "/p/"+fixtureID+"/i/"+ids["alpha"]).Body.String()
+	if !strings.Contains(again, found[0][0]) || !strings.Contains(again, found[1][0]) {
+		t.Error("the record ids change between renders")
+	}
+	if !strings.Contains(jsSource(t, "prep-live.js"), `!(name === "open" && node.localName === "details")`) {
+		t.Error("a live morph overwrites the open state of a details")
+	}
+}
+
+func TestRailCapsItsLinkLists(t *testing.T) {
+	g := railGroup{ID: "rail-children"}
+	for range railLinkCap + 3 {
+		g.Links = append(g.Links, railLink{Title: "c", Href: "#"})
+	}
+	if len(g.Shown()) != railLinkCap || len(g.More()) != 3 {
+		t.Errorf("a group of %d links shows %d and folds %d", len(g.Links), len(g.Shown()), len(g.More()))
+	}
+	if short := (railGroup{Links: g.Links[:2]}); len(short.Shown()) != 2 || short.More() != nil {
+		t.Error("a short group folds links")
+	}
+	_, h := newServer(t)
+	out := get(h, "/_prep/gallery").Body.String()
+	if !strings.Contains(out, `<details class="fold rail-more" id="rail-children-light-more"><summary>Show 2 more</summary>`) {
+		t.Error("the gallery's links beyond the cap are not folded")
 	}
 }

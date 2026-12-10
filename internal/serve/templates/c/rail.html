@@ -1,13 +1,18 @@
-{{/* The properties rail beside a detail: facts, notes, then linked groups.
-It sticks beside the content on a wide page and follows it on a narrow one,
-where the state, kind and priority (the meta facts) move to the line under the
-title. A linked issue shows its state glyph before its title. */}}
+{{/* The properties rail beside a detail: one tinted panel of labelled facts,
+notes, then link lists. A linked issue shows its state glyph before its
+title; a list shows the first eight links and folds the rest in a closed
+details. The state, kind and priority are in the line under the title
+(c-meta), not here. */}}
 {{define "c-rail"}}<aside class="rail" data-c="rail" aria-label="Properties">
-<dl class="rail-facts">
-{{range .Facts}}<div class="rail-fact"{{if .Meta}} data-meta="true"{{end}}><dt>{{.Label}}</dt><dd>{{range .Badges}}{{template "c-badge" .}}{{end}}{{range .Tags}}{{template "c-tag" .}}{{end}}{{with .Copy}}{{template "c-copy" (copyid .)}}{{end}}{{if or .Text .At}}<span class="rail-text">{{.Text}}{{with .At}} {{template "c-time" .}}{{end}}</span>{{end}}</dd></div>
-{{end}}</dl>
+{{if .Facts}}<dl class="rail-facts">
+{{range .Facts}}<dt>{{.Label}}</dt><dd>{{range .Tags}}{{template "c-tag" .}}{{end}}{{with .Copy}}{{template "c-copy" (copyid .)}}{{end}}{{if or .Text .At}}<span class="rail-text">{{.Text}}{{with .At}} {{template "c-time" .}}{{end}}</span>{{end}}</dd>
+{{end}}</dl>{{end}}
 {{range .Notes}}{{template "c-note" .}}{{end}}
-{{range .Groups}}<section class="rail-group"><h2>{{.Title}}{{with .Progress}} {{template "c-progress" .}}{{end}}</h2>
-<ul class="rail-links">{{range .Links}}<li{{with .State}} data-state="{{.}}"{{end}}>{{with .Glyph}}{{template "c-glyph" .}}{{end}}<a href="{{.Href}}">{{.Title}}</a>{{with .Progress}}{{template "c-progress" .}}{{end}}</li>
-{{end}}</ul></section>
+{{range $g := .Groups}}<section class="rail-group"><h2 class="rail-title">{{.Title}}{{with .Progress}} {{template "c-progress" .}}{{end}}</h2>
+<ul class="rail-links">{{range .Shown}}{{template "rail-link" .}}{{end}}</ul>
+{{with .More}}<details class="fold rail-more" id="{{$g.ID}}-more"><summary>Show {{len .}} more</summary>
+<ul class="rail-links">{{range .}}{{template "rail-link" .}}{{end}}</ul></details>{{end}}</section>
 {{end}}</aside>{{end}}
+
+{{define "rail-link"}}<li{{with .State}} data-state="{{.}}"{{end}}>{{with .Glyph}}{{template "c-glyph" .}}{{end}}<a href="{{.Href}}" title="{{.Title}}">{{.Title}}</a>{{with .Progress}}{{template "c-progress" .}}{{end}}</li>
+{{end}}

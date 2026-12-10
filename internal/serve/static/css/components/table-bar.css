@@ -1,8 +1,10 @@
+/* The bar sits on the text line of its row. */
 .table-bar {
-	display: block;
+	display: inline-block;
+	vertical-align: middle;
 	inline-size: var(--bar-width);
-	block-size: var(--mark-size);
-	border-radius: var(--radius-1);
+	block-size: var(--dot-size);
+	border-radius: var(--radius-full);
 	& rect[data-tone="done"] { fill: var(--tone-done); }
 	& rect[data-tone="active"] { fill: var(--tone-in-progress); }
 	& rect[data-tone="open"] { fill: var(--line-strong); }

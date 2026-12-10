@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"net/http"
-	"net/url"
 	"slices"
 	"time"
 
@@ -19,7 +18,7 @@ type overviewPage struct {
 	// ReadyIssues are the ready issues the empty "Active now" names and
 	// links, newest sign-off first, up to maxReadyShown; ReadyMore counts
 	// the rest.
-	ReadyIssues []titleLink
+	ReadyIssues []rowData
 	ReadyMore   int
 	Projects    []projectRow
 }
@@ -31,8 +30,8 @@ const maxReadyShown = 5
 
 // readyIssue is a ready issue and when it was signed off, for ordering.
 type readyIssue struct {
-	at   time.Time
-	link titleLink
+	at  time.Time
+	row rowData
 }
 
 // activeIssue is an in-progress issue and when it was claimed, for ordering.
@@ -95,27 +94,21 @@ func buildOverview(loads []overviewLoad) overviewPage {
 			}
 			switch st {
 			case domain.StateInProgress:
-				row := rowFor(t, base, id, 0, false)
+				row := boardRow(t, base, id, 0, false)
 				row.Project = l.Name
 				running = append(running, activeIssue{claimed: claimTime(i), project: l.Name, row: row})
 			case domain.StateReady:
 				pr.Ready++
-				ri := readyIssue{link: titleLink{i.Title, base + "i/" + url.PathEscape(id)}}
+				row := boardRow(t, base, id, 0, false)
+				row.Project = l.Name
+				ri := readyIssue{row: row}
 				if i.Ready != nil {
 					ri.at = i.Ready.At
 				}
 				ready = append(ready, ri)
 			}
 		}
-		slices.SortFunc(running, byClaim)
 		pr.InProgress = len(running)
-		for _, a := range running {
-			if len(pr.Running) == 2 {
-				break
-			}
-			pr.Running = append(pr.Running, titleLink{Text: a.row.Title, Href: a.row.Href})
-		}
-		pr.More = len(running) - len(pr.Running)
 		pr.Bar = barFor(counts[domain.StateDone], counts[domain.StateInProgress],
 			counts[domain.StateOpen]+counts[domain.StateDefined]+counts[domain.StateReady])
 		page.Ready += pr.Ready
@@ -126,17 +119,17 @@ func buildOverview(loads []overviewLoad) overviewPage {
 		if c := b.at.Compare(a.at); c != 0 {
 			return c
 		}
-		if c := cmp.Compare(a.link.Text, b.link.Text); c != 0 {
+		if c := cmp.Compare(a.row.Title, b.row.Title); c != 0 {
 			return c
 		}
-		return cmp.Compare(a.link.Href, b.link.Href)
+		return cmp.Compare(a.row.Href, b.row.Href)
 	})
 	for k, r := range ready {
 		if k == maxReadyShown {
 			page.ReadyMore = len(ready) - k
 			break
 		}
-		page.ReadyIssues = append(page.ReadyIssues, r.link)
+		page.ReadyIssues = append(page.ReadyIssues, r.row)
 	}
 	slices.SortFunc(active, byClaim)
 	for _, a := range active {
@@ -174,7 +167,7 @@ func claimTime(i *domain.Issue) time.Time {
 // barFor lays out the done, active and open counts of a project as one
 // segmented bar; dropped issues are not work and are left out.
 func barFor(done, active, open int) tableBar {
-	b := tableBar{Total: done + active + open}
+	b := tableBar{Total: done + active + open, Done: done, Open: open}
 	b.Label = fmt.Sprintf("%d done, %d in progress, %d open", done, active, open)
 	x := 0
 	for _, seg := range []struct {

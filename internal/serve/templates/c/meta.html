@@ -1,0 +1,3 @@
+{{/* The one line under a detail's title: properties, tags and the age, set
+off by dots drawn in CSS. It is one line at every width. */}}
+{{define "c-meta"}}<p class="meta" data-c="meta">{{range .Props}}<span class="meta-item">{{template "c-prop" .}}</span>{{end}}{{range .Tags}}<span class="meta-item">{{template "c-tag" .}}</span>{{end}}{{if .More}}<span class="meta-item">+{{.More}}</span>{{end}}{{with .Age}}<span class="meta-item">{{template "c-time" .}}</span>{{end}}</p>{{end}}

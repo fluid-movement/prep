@@ -1,0 +1,10 @@
+/* A property: the glyph of a state or priority and its word. Facts are never
+   pills; the colour is the glyph's (components/glyph.css) and the word stays
+   quiet, so it holds on any fill. */
+.prop {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	color: var(--text-muted);
+	white-space: nowrap;
+}

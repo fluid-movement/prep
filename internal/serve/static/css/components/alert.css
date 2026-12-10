@@ -2,7 +2,7 @@
 	padding: var(--space-3) var(--space-4);
 	border: var(--stroke) solid var(--alert-color);
 	border-radius: var(--radius-2);
-	background: var(--alert-bg);
+	font-size: var(--text-sm);
 	&[data-tone="warning"] { --alert-color: var(--warning); }
 	&[data-tone="muted"] { --alert-color: var(--text-muted); }
 }

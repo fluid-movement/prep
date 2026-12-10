@@ -62,11 +62,11 @@ func TestOverviewTableSortsByLastActivityAndCountsStates(t *testing.T) {
 		t.Fatalf("projects are not sorted by last activity, newest first, empty last: %v", order)
 	}
 	b := page.Projects[0]
-	if b.InProgress != 3 || len(b.Running) != 2 || b.More != 1 {
-		t.Fatalf("in progress %d, titles %d, more %d; want 3, 2, 1", b.InProgress, len(b.Running), b.More)
+	if b.InProgress != 3 {
+		t.Fatalf("in progress %d, want 3", b.InProgress)
 	}
-	if b.Running[0].Text != "Claimed third" || b.Running[1].Text != "Claimed second" {
-		t.Errorf("running titles are not the newest claims: %+v", b.Running)
+	if len(page.Active) != 3 || page.Active[0].Title != "Claimed third" || page.Active[1].Title != "Claimed second" {
+		t.Errorf("active rows are not the newest claims first: %+v", page.Active)
 	}
 	if b.Ready != 1 || b.Issues != 7 {
 		t.Errorf("ready %d, issues %d; want 1, 7", b.Ready, b.Issues)
@@ -115,8 +115,11 @@ func TestOverviewEmptyStateSaysNothingRunsAndHowManyAreReady(t *testing.T) {
 	s, _ := newServer(t)
 	w := httptest.NewRecorder()
 	s.render(w, 200, "overview", "prep", page)
-	if !strings.Contains(w.Body.String(), "Nothing in progress. 2 ready.") {
-		t.Errorf("empty state lacks the sentence:\n%s", w.Body.String())
+	body := w.Body.String()
+	for _, want := range []string{`data-c="empty"`, `Nothing in progress`, `2 ready.`, `Ready next`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("empty state lacks %q:\n%s", want, body)
+		}
 	}
 }
 
@@ -133,7 +136,8 @@ func TestOverviewRendersOneTableRowPerProjectWithItsPathInATitle(t *testing.T) {
 	for _, want := range []string{
 		`<table>`,
 		`<a href="/p/prep/" title="/work/prep">prep</a>`,
-		`<a href="/p/prep/i/a">Running</a>`,
+		`<a class="row-title" href="/p/prep/i/a">Running</a>`,
+		`<span class="table-tally">`,
 		`<svg class="table-bar" data-c="table-bar"`,
 		`<rect data-tone="active"`,
 		`<p class="alert" data-c="failed" data-tone="warning"`,
