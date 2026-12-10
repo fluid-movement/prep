@@ -1,0 +1,5 @@
+- [ ] In list after-shots (both themes, 1440) rows have no hairlines, group heads are --bg-subtle bands with capitalised state names, kind is plain text, and done/dropped toggles sit at row height
+- [ ] Age and ID columns align across groups on one shared grid (equal pixel x in the shot)
+- [ ] The title row holds the h1, a compact filter with a / hint and segmented controls for view and list/tree; the count line and the tab strip are gone; / still focuses the filter; with JS off the segments are links and Enter submits the filter
+- [ ] Progress shows as a ring; the tree shows guides; knowledge rows show at most two tags and stay at most two lines at 800
+- [ ] The gallery shows the segmented control, the ring at 0, 50 and 100 percent, and an entry row; go test ./... passes

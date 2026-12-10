@@ -1,0 +1,5 @@
+- [ ] On a done issue with records, Requirement, Acceptance, Context and History come first, then a closed Records n disclosure list; an opened record stays open across a live morph (behaviour test)
+- [ ] The rail is one tinted label/value panel with link lists, children capped at 8 with the rest in a closed disclosure, and no pills anywhere on the page
+- [ ] A meta line (state glyph and word, kind, priority, age) sits under the title at 1440 and 800
+- [ ] Met checklist items show a CSS-drawn check; the timeline follows ux-review.md; after-shots of an issue, a done issue and an entry in both themes at 1440 and 800
+- [ ] go test ./... passes
