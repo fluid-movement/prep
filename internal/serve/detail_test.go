@@ -16,7 +16,7 @@ func TestDetailHasARailBesideTheContentOnWideScreens(t *testing.T) {
 	for _, want := range []string{
 		`<div class="detail">`, `<div class="detail-grid">`, `<div class="detail-main">`,
 		`<aside class="rail" data-c="rail" aria-label="Properties">`,
-		`<p class="meta" data-c="meta">`, `<dt>ID</dt>`, `<code class="id">` + ids["parent"] + `</code>`,
+		`<p class="meta" data-c="meta">`, `<dt>ID</dt>`, `<code class="id" title="` + ids["parent"] + `"><span class="id-head">` + ids["parent"][:len(ids["parent"])-shortIDLen] + `</span>`,
 		`<h2 class="rail-title">Children`, `href="/p/` + fixtureID + `/i/` + ids["alpha"] + `"`,
 	} {
 		if !strings.Contains(body, want) {
@@ -99,8 +99,8 @@ func TestDescriptionsRenderInlineCodeOnOneLine(t *testing.T) {
 	if k.Date == nil || !k.Date.Equal(time.Date(2026, 1, 3, 0, 0, 0, 0, time.UTC)) {
 		t.Errorf("date %v", k.Date)
 	}
-	if k.Glyph != "◆" || k.ID != anchorID("/decisions/x.md") {
-		t.Errorf("glyph %q id %q", k.Glyph, k.ID)
+	if k.ID != anchorID("/decisions/x.md") {
+		t.Errorf("id %q", k.ID)
 	}
 	h, _, _ := knowledgeServer(t)
 	body := get(h, "/p/"+fixtureID+"/k/").Body.String()

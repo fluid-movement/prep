@@ -200,8 +200,15 @@ func (r *rowData) decorate() {
 	if r.Priority != nil && r.Priority.Text != string(domain.PriorityMedium) {
 		r.PriorityGlyph = &glyph{"priority-" + r.Priority.Text, r.Priority.Text + " priority"}
 	}
-	cut := max(len(r.ID)-shortIDLen, 0)
-	r.IDHead, r.IDTail = r.ID[:cut], r.ID[cut:]
+	c := shortCopyID(r.ID)
+	r.IDHead, r.IDTail = c.Head, c.Tail
+}
+
+// shortCopyID splits an ID for the copy component: the tail shows, the
+// head is copied but kept out of sight.
+func shortCopyID(id string) *copyID {
+	cut := max(len(id)-shortIDLen, 0)
+	return &copyID{ID: id, Head: id[:cut], Tail: id[cut:]}
 }
 
 // entryHref is the page of the bundle entry at bpath (a bundle path such as

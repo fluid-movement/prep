@@ -169,7 +169,7 @@ func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 	d.Rail = rail{
 		Facts: []railFact{
 			{Label: "Tags", Tags: []string{"web", "design"}},
-			{Label: "ID", Copy: "01GALLERYRAILID00000000000"},
+			{Label: "ID", Copy: shortCopyID("01GALLERYRAILID00000000000")},
 			{Label: "Claimed", Text: "by agent", At: &at},
 		},
 		Notes: []note{{"stale", "error"}},
@@ -202,11 +202,9 @@ func galleryDetailFor(suffix string, at time.Time) (d galleryDetail) {
 	events[1] = timeEvent{At: events[1].At, Block: true, Text: markdown("An event of several lines:\n\n- first\n- second", links{base: "/p/gallery/"})}
 	d.Timeline = timeline{IDSuffix: suffix, Preamble: markdown("Text before the first dated event.", links{base: "/p/gallery/"}), Recent: events[:recentEvents], Older: events[recentEvents:]}
 	d.KnowEntries = []knowEntry{
-		{ID: "k-gallery-decision" + suffix, Href: "#", Title: "A decision", Kind: badge{"decision", "kind"}, Glyph: kindGlyph("decision"),
-			Desc: inlineMarkdown("Why it was made, with `code` in the text.", links{base: "/p/gallery/"}), Tags: []string{"web", "design", "serve"},
+		{ID: "k-gallery-decision" + suffix, Href: "#", Title: "A decision", Kind: badge{"decision", "kind"}, Desc: inlineMarkdown("Why it was made, with `code` in the text.", links{base: "/p/gallery/"}), Tags: []string{"web", "design", "serve"},
 			Note: &note{"superseded", "muted"}, Date: &at},
-		{ID: "k-gallery-finding" + suffix, Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Glyph: kindGlyph("finding"),
-			Desc: inlineMarkdown("What was found.", links{base: "/p/gallery/"})},
+		{ID: "k-gallery-finding" + suffix, Href: "#", Title: "A finding", Label: "Supersedes", Kind: badge{"finding", "kind"}, Desc: inlineMarkdown("What was found.", links{base: "/p/gallery/"})},
 	}
 	d.Meta = metaLine{Props: []badge{{"in-progress", "in-progress"}, {"code", "kind"}, {"high", "priority-high"}}, Age: &at}
 	d.Records = records{IDSuffix: suffix, Items: []record{

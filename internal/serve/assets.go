@@ -89,7 +89,8 @@ func pageSheetCSS(name string) (string, error) {
 }
 
 // primitives generates the palette tier of the tokens: every palette token
-// as --p-<token>: light-dark(<light>, <dark>), and the state colors drawn
+// as --p-<token>: light-dark(<light>, <dark>) (except the subtle and selection
+// tones, which the web stylesheet does not draw), and the state colors drawn
 // from the same tokens as the TUI draws them.
 func primitives() (string, error) {
 	light, err := palette.Resolve(themes.Light)
@@ -103,6 +104,9 @@ func primitives() (string, error) {
 	var b strings.Builder
 	b.WriteString(":root {\n\tcolor-scheme: light dark;\n")
 	for _, t := range palette.Tokens() {
+		if t == "subtle" || t == "selection" {
+			continue // decoration tones the web stylesheet does not draw
+		}
 		fmt.Fprintf(&b, "\t--p-%s: light-dark(%s, %s);\n", t, light.Colors[t].Hex, dark.Colors[t].Hex)
 	}
 	for _, s := range stateNames {

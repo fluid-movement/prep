@@ -203,14 +203,6 @@ func usedTokens(css, js string) (defs map[string][]string, used map[string]bool)
 	return defs, used
 }
 
-// awaitingRound4 are the tokens of the round 4 token block that issues B, C
-// and D start using (lists, detail pages, overview and states), and the
-// palette primitives the web stylesheet does not draw. Issue E removes the
-// round 4 entries when the consistency enforcement lands.
-var awaitingRound4 = map[string]bool{
-	"--p-subtle": true, "--p-selection": true,
-}
-
 func TestNoTokenIsUnused(t *testing.T) {
 	s, _ := newServer(t)
 	css := s.css
@@ -232,7 +224,7 @@ func TestNoTokenIsUnused(t *testing.T) {
 		t.Fatalf("found only %d tokens", len(defs))
 	}
 	for name := range defs {
-		if !used[name] && !awaitingRound4[name] {
+		if !used[name] {
 			t.Errorf("token %s is defined and never used (or only by other unused tokens)", name)
 		}
 	}
@@ -828,5 +820,446 @@ func TestPrepJSImportsEveryCustomElement(t *testing.T) {
 		if !regexp.MustCompile(`(?m)^\s*import\s+(?:[^;]*from\s+)?["']\./` + regexp.QuoteMeta(name) + `["']`).Match(entry) {
 			t.Errorf("prep.js does not import %s, which defines a custom element", name)
 		}
+	}
+}
+
+// The round 4 consistency rules (ux-review.md section 4, rules 1-9). Each is
+// a scan over the embedded stylesheets or templates that fails on a
+// violation, so the design language cannot drift back one declaration at a
+// time. An allowlist names the files that may break a rule and why; a test
+// fails when an allowlisted file no longer needs its entry.
+
+// cssDecl is one declaration with the selectors and at-rules around it
+// (native nesting included), outermost first.
+type cssDecl struct {
+	File, Prop, Val string
+	Ctx             []string
+}
+
+// cssPrelude is one selector or at-rule prelude with its enclosing ones.
+type cssPrelude struct {
+	File, Text string
+	Ctx        []string
+}
+
+// cssWalk reads a stylesheet (comments already removed) into its
+// declarations and preludes, tracking the nesting.
+func cssWalk(f cssFile) (decls []cssDecl, preludes []cssPrelude) {
+	var stack []string
+	var b strings.Builder
+	flush := func(end byte) {
+		text := strings.TrimSpace(b.String())
+		b.Reset()
+		switch {
+		case end == '{':
+			preludes = append(preludes, cssPrelude{f.Name, text, slices.Clone(stack)})
+			stack = append(stack, text)
+		case text != "":
+			if prop, val, ok := strings.Cut(text, ":"); ok {
+				decls = append(decls, cssDecl{f.Name, strings.TrimSpace(prop), strings.TrimSpace(val), slices.Clone(stack)})
+			}
+		}
+	}
+	inString := byte(0)
+	for i := 0; i < len(f.Src); i++ {
+		c := f.Src[i]
+		switch {
+		case inString != 0:
+			b.WriteByte(c)
+			if c == '\\' && i+1 < len(f.Src) {
+				i++
+				b.WriteByte(f.Src[i])
+			} else if c == inString {
+				inString = 0
+			}
+		case c == '"' || c == '\'':
+			inString = c
+			b.WriteByte(c)
+		case c == '{':
+			flush('{')
+		case c == ';':
+			flush(';')
+		case c == '}':
+			flush(';')
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
+		default:
+			b.WriteByte(c)
+		}
+	}
+	flush(';')
+	return decls, preludes
+}
+
+func TestCSSWalkSeesNestingAndStrings(t *testing.T) {
+	d, p := cssWalk(cssFile{"x.css", `a { color: red; &:hover { text-decoration: underline; } b::before { content: "{;}"; } }
+@media (x) { :root { --a: 1 } }`})
+	if len(d) != 4 || d[1].Prop != "text-decoration" || strings.Join(d[1].Ctx, "|") != "a|&:hover" {
+		t.Errorf("declarations %+v", d)
+	}
+	if d[2].Val != `"{;}"` || d[3].Prop != "--a" || strings.Join(d[3].Ctx, "|") != "@media (x)|:root" {
+		t.Errorf("declarations %+v", d)
+	}
+	if len(p) != 5 {
+		t.Errorf("preludes %+v", p)
+	}
+}
+
+// walkAll is every declaration and prelude of every stylesheet.
+func walkAll(t *testing.T) (decls []cssDecl, preludes []cssPrelude) {
+	t.Helper()
+	for _, f := range allCSS(t) {
+		d, p := cssWalk(f)
+		decls, preludes = append(decls, d...), append(preludes, p...)
+	}
+	return decls, preludes
+}
+
+func cssBase(file string) string { return path.Base(file) }
+
+// isBorderLine is a border declaration that draws a line or sets its colour
+// or width: not a radius, not collapse or spacing, and not a reset to nothing.
+func isBorderLine(d cssDecl) bool {
+	if !strings.HasPrefix(d.Prop, "border") || strings.HasSuffix(d.Prop, "radius") ||
+		d.Prop == "border-collapse" || d.Prop == "border-spacing" {
+		return false
+	}
+	return d.Val != "0" && d.Val != "none"
+}
+
+// borderAllowed are the files that may draw a border. Rule 1: fills are the
+// one separation device; a line is drawn only where a fill cannot do it.
+var borderAllowed = map[string]string{
+	"alert.css":     "the alert's frame",
+	"checklist.css": "the checkbox mark and the check drawn from two borders",
+	"empty.css":     "the empty state's action",
+	"filter.css":    "the filter's input and its focus ring",
+	"group.css":     "the chevron, drawn from two borders",
+	"section.css":   "the chevron, drawn from two borders",
+	"records.css":   "the record's disclosure chevron",
+	"timeline.css":  "the timeline's rule",
+	"header.css":    "the header's lower edge",
+	"keyboard.css":  "the key caps of the help dialog",
+	"live.css":      "the live dot's ring",
+	"prose.css":     "markdown quotes and tables",
+	"gallery.css":   "the gallery's own frames",
+}
+
+func TestBorderIsDrawnOnlyWhereAFillCannotDoIt(t *testing.T) {
+	decls, _ := walkAll(t)
+	used := map[string]bool{}
+	for _, d := range decls {
+		if !isBorderLine(d) {
+			continue
+		}
+		used[cssBase(d.File)] = true
+		if _, ok := borderAllowed[cssBase(d.File)]; !ok {
+			t.Errorf("%s: %s: %s draws a border; separate with a fill (--fill*, --bg-subtle) or add the file to borderAllowed with a reason", d.File, d.Prop, d.Val)
+		}
+	}
+	for f := range borderAllowed {
+		if !used[f] {
+			t.Errorf("borderAllowed lists %s, which draws no border; remove it", f)
+		}
+	}
+}
+
+func TestColourMixingLivesInTokens(t *testing.T) {
+	decls, _ := walkAll(t)
+	for _, d := range decls {
+		if !strings.Contains(d.Val, "color-mix(") {
+			continue
+		}
+		// The gallery's swatch tints show the alert tint, mixed as the
+		// tokens mix it; the gallery is not part of the product.
+		if f := cssBase(d.File); f == "tokens.css" || f == "gallery.css" {
+			continue
+		}
+		t.Errorf("%s: %s mixes colours; define a token in tokens.css", d.File, d.Prop)
+	}
+}
+
+var (
+	textSizeValue   = regexp.MustCompile(`^var\(--text-[\w-]+\)$`)
+	weightValue     = regexp.MustCompile(`^var\(--weight-(normal|medium|semibold)\)$`)
+	headingSelector = regexp.MustCompile(`(^|[^\w-])h[1-6]($|[^\w-])`)
+)
+
+// typeViolation names what is wrong with a typography declaration: Rule 3
+// (sizes and weights from the tokens, the font shorthand not at all) and
+// rule 4 (a heading's size and weight come from base.css, except in prose).
+func typeViolation(d cssDecl) string {
+	switch d.Prop {
+	case "font":
+		if d.Val == "inherit" {
+			return ""
+		}
+		return "the font shorthand sets size and weight literally; use font-size and font-weight"
+	case "font-size":
+		// The root size is the one literal: 100% keeps the reader's choice.
+		if cssBase(d.File) == "base.css" && len(d.Ctx) == 1 && d.Ctx[0] == "html" {
+			break
+		}
+		if !textSizeValue.MatchString(d.Val) && d.Val != "inherit" {
+			return "font-size takes a --text-* token"
+		}
+	case "font-weight":
+		if !weightValue.MatchString(d.Val) && d.Val != "inherit" {
+			return "font-weight takes --weight-normal, --weight-medium or --weight-semibold"
+		}
+	default:
+		return ""
+	}
+	if (d.Prop == "font-size" || d.Prop == "font-weight") && headingSelector.MatchString(strings.Join(d.Ctx, " ")) {
+		// Markdown headings are content: prose.css sizes them for reading.
+		if f := cssBase(d.File); f != "base.css" && f != "prose.css" {
+			return "a heading takes its style from base.css (h1, h2, h3); do not set it here"
+		}
+	}
+	return ""
+}
+
+func TestTypeIsThreeWeightsAndTokenSizesAndOneHeadingStyle(t *testing.T) {
+	decls, _ := walkAll(t)
+	for _, d := range decls {
+		if msg := typeViolation(d); msg != "" {
+			t.Errorf("%s: %s: %s (in %s): %s", d.File, d.Prop, d.Val, strings.Join(d.Ctx, " "), msg)
+		}
+	}
+	// The scanner itself.
+	for _, c := range []struct {
+		d    cssDecl
+		bad  bool
+		name string
+	}{
+		{cssDecl{"x/a.css", "font-size", "14px", []string{".a"}}, true, "literal size"},
+		{cssDecl{"x/a.css", "font-weight", "700", []string{".a"}}, true, "literal weight"},
+		{cssDecl{"x/a.css", "font-weight", "var(--weight-bold)", []string{".a"}}, true, "bold"},
+		{cssDecl{"x/a.css", "font", "14px sans-serif", []string{".a"}}, true, "shorthand"},
+		{cssDecl{"x/a.css", "font", "inherit", []string{"button"}}, false, "font reset"},
+		{cssDecl{"x/a.css", "font-size", "var(--text-md)", []string{".a h2"}}, true, "heading size"},
+		{cssDecl{"x/a.css", "font-size", "var(--text-md)", []string{".a[data-h2]"}}, false, "attribute named like a heading"},
+		{cssDecl{"x/a.css", "font-size", "var(--text-md)", []string{".a"}}, false, "token size"},
+		{cssDecl{"x/prose.css", "font-size", "var(--text-md)", []string{".prose :is(h1, h2)"}}, false, "prose headings"},
+	} {
+		if got := typeViolation(c.d) != ""; got != c.bad {
+			t.Errorf("%s: violation %v, want %v", c.name, got, c.bad)
+		}
+	}
+}
+
+var (
+	radiusValue = regexp.MustCompile(`^(var\(--radius-[\w-]+\)|0)$`)
+	ringShadow  = regexp.MustCompile(`^0 0 0 var\(--stroke\) var\(--[\w-]+\)$`)
+	barShadow   = regexp.MustCompile(`^inset var\(--stroke-thick\) 0 0 var\(--accent\)$`)
+)
+
+// shapeViolation is rule 5: radii by token; one floating shadow, a hairline
+// ring and the selected row's accent bar are the only shadows.
+func shapeViolation(d cssDecl) string {
+	switch {
+	case strings.HasPrefix(d.Prop, "border") && strings.HasSuffix(d.Prop, "radius"):
+		if !radiusValue.MatchString(d.Val) {
+			return "a radius takes a --radius-* token"
+		}
+	case d.Prop == "box-shadow":
+		switch {
+		case d.Val == "none", ringShadow.MatchString(d.Val), barShadow.MatchString(d.Val):
+		case d.Val == "var(--shadow-float)":
+			if f := cssBase(d.File); f != "keyboard.css" && f != "live.css" {
+				return "--shadow-float floats only the dialog and the live panel"
+			}
+		default:
+			return "a shadow is --shadow-float, a 0 0 0 var(--stroke) ring or the accent bar"
+		}
+	}
+	return ""
+}
+
+func TestRadiiAndShadowsComeFromTokens(t *testing.T) {
+	decls, _ := walkAll(t)
+	for _, d := range decls {
+		if msg := shapeViolation(d); msg != "" {
+			t.Errorf("%s: %s: %s: %s", d.File, d.Prop, d.Val, msg)
+		}
+	}
+	for val, bad := range map[string]bool{
+		"6px": true, "calc(var(--radius-2) - 1px)": true, "var(--radius-2)": false, "50%": true, "0": false,
+	} {
+		if got := shapeViolation(cssDecl{"a.css", "border-radius", val, nil}) != ""; got != bad {
+			t.Errorf("radius %q: violation %v, want %v", val, got, bad)
+		}
+	}
+	for val, bad := range map[string]bool{
+		"0 1px 3px #000": true, "var(--shadow-float)": true, "0 0 0 var(--stroke) var(--line)": false, "none": false,
+	} {
+		if got := shapeViolation(cssDecl{"row.css", "box-shadow", val, nil}) != ""; got != bad {
+			t.Errorf("shadow %q: violation %v, want %v", val, got, bad)
+		}
+	}
+}
+
+var (
+	cssString    = regexp.MustCompile(`"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'`)
+	templateText = regexp.MustCompile(`(?s)\{\{.*?\}\}`)
+)
+
+// chromeIn lists the unicode chrome in a string: any non-ASCII character
+// except the middle dot, and the marks drawn as text.
+func chromeIn(s string, withBar bool) []rune {
+	var out []rune
+	for _, r := range s {
+		if r > 127 && r != '·' || strings.ContainsRune("▸▾◆◇", r) || withBar && r == '|' {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// templateChrome is the chrome in a template's text. Template actions are
+// code (a pipe is not a mark), so only the text around them is checked.
+func templateChrome(src string) []rune {
+	return chromeIn(templateText.ReplaceAllString(src, ""), true)
+}
+
+func TestNoUnicodeChrome(t *testing.T) {
+	decls, _ := walkAll(t)
+	for _, d := range decls {
+		if d.Prop != "content" {
+			continue
+		}
+		for _, m := range cssString.FindAllStringSubmatch(d.Val, -1) {
+			if bad := chromeIn(m[1]+m[2], false); len(bad) > 0 {
+				t.Errorf("%s: content %s has %q; draw marks in CSS", d.File, d.Val, string(bad))
+			}
+		}
+	}
+	err := fs.WalkDir(assets, "templates", func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		src, err := assets.ReadFile(p)
+		if bad := templateChrome(string(src)); len(bad) > 0 {
+			t.Errorf("%s: has %q as text; draw marks in CSS", p, string(bad))
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := templateChrome("a · b {{x | y}} ▸ ◇ é |"); string(got) != "▸◇é|" {
+		t.Errorf("chrome scanner found %q", string(got))
+	}
+}
+
+// toneAllowed are the files that select on data-tone: the property, the
+// glyph, the alert, the note and the table's bar. Rule 7: a tone colours text,
+// a glyph or a frame; it never fills a pill.
+var toneAllowed = map[string]bool{"prop.css": true, "glyph.css": true, "alert.css": true, "note.css": true, "table-bar.css": true}
+
+func TestToneAppliesOnlyToTheComponentsThatShowIt(t *testing.T) {
+	_, preludes := walkAll(t)
+	for _, p := range preludes {
+		if strings.Contains(p.Text, "data-tone") && !toneAllowed[cssBase(p.File)] {
+			t.Errorf("%s: %q selects on data-tone; only %v may", p.File, p.Text, slices.Sorted(maps.Keys(toneAllowed)))
+		}
+	}
+}
+
+// underlineViolation is rule 8: a link is quiet text; it underlines only
+// under :hover, and in prose, where links sit inside running text.
+func underlineViolation(d cssDecl) bool {
+	if d.Prop != "text-decoration" && d.Prop != "text-decoration-line" {
+		return false
+	}
+	if !strings.Contains(d.Val, "underline") || cssBase(d.File) == "prose.css" {
+		return false
+	}
+	return !strings.Contains(strings.Join(d.Ctx, " "), ":hover")
+}
+
+func TestLinksUnderlineOnlyOnHoverOrInProse(t *testing.T) {
+	decls, _ := walkAll(t)
+	for _, d := range decls {
+		if underlineViolation(d) {
+			t.Errorf("%s: %s: %s (in %s) underlines without :hover", d.File, d.Prop, d.Val, strings.Join(d.Ctx, " "))
+		}
+	}
+	if !underlineViolation(cssDecl{"a.css", "text-decoration", "underline", []string{"a"}}) ||
+		underlineViolation(cssDecl{"a.css", "text-decoration", "underline", []string{"a", "&:hover"}}) ||
+		underlineViolation(cssDecl{"a.css", "text-decoration", "line-through", []string{"a"}}) {
+		t.Error("underline scanner")
+	}
+}
+
+var (
+	timeLiteral   = regexp.MustCompile(`(^|[^\w.-])[0-9.]+m?s\b`)
+	durationUse   = regexp.MustCompile(`var\(--duration-[\w-]+\)`)
+	reducedMotion = "@media (prefers-reduced-motion: reduce)"
+)
+
+// motionViolation is rule 9, first half: a time is a --duration-* token.
+func motionViolation(d cssDecl) string {
+	switch d.Prop {
+	case "transition", "transition-duration", "transition-delay", "animation", "animation-duration", "animation-delay":
+	default:
+		return ""
+	}
+	if timeLiteral.MatchString(d.Val) {
+		return "a literal time; use a --duration-* token"
+	}
+	if d.Val != "none" && !durationUse.MatchString(d.Val) && !strings.HasSuffix(d.Prop, "delay") {
+		return "no --duration-* token"
+	}
+	return ""
+}
+
+func inReducedMotion(d cssDecl) bool {
+	return slices.Contains(d.Ctx, reducedMotion)
+}
+
+func TestMotionTakesDurationTokensAndHonoursReducedMotion(t *testing.T) {
+	decls, _ := walkAll(t)
+	zeroed := map[string]bool{}
+	defined := map[string]bool{}
+	animatedIn := map[string]bool{}
+	stoppedIn := map[string]bool{}
+	for _, d := range decls {
+		if msg := motionViolation(d); msg != "" {
+			t.Errorf("%s: %s: %s: %s", d.File, d.Prop, d.Val, msg)
+		}
+		if strings.HasPrefix(d.Prop, "--duration-") {
+			if inReducedMotion(d) {
+				zeroed[d.Prop] = d.Val == "0ms"
+			} else {
+				defined[d.Prop] = true
+			}
+		}
+		if d.Prop == "animation" {
+			if inReducedMotion(d) {
+				stoppedIn[d.File] = stoppedIn[d.File] || d.Val == "none"
+			} else if d.Val != "none" {
+				animatedIn[d.File] = true
+			}
+		}
+	}
+	if len(defined) == 0 {
+		t.Fatal("no --duration-* tokens")
+	}
+	for name := range defined {
+		if !zeroed[name] {
+			t.Errorf("%s has no 0ms override under %s", name, reducedMotion)
+		}
+	}
+	for f := range animatedIn {
+		if !stoppedIn[f] {
+			t.Errorf("%s animates but does not set animation: none under %s", f, reducedMotion)
+		}
+	}
+	if motionViolation(cssDecl{"a.css", "transition", "color 120ms", nil}) == "" ||
+		motionViolation(cssDecl{"a.css", "animation", "x 1.5s ease", nil}) == "" ||
+		motionViolation(cssDecl{"a.css", "transition", "color var(--duration-1) var(--ease)", nil}) != "" {
+		t.Error("motion scanner")
 	}
 }

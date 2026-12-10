@@ -42,8 +42,8 @@
 			inset-block-start: 45%;
 			inline-size: calc(var(--mark-size) / 2);
 			block-size: var(--mark-size);
-			border-inline-end: var(--stroke-thick) solid var(--page-bg);
-			border-block-end: var(--stroke-thick) solid var(--page-bg);
+			border-inline-end: var(--stroke-thick) solid var(--on-success);
+			border-block-end: var(--stroke-thick) solid var(--on-success);
 			transform: translate(-50%, -50%) rotate(45deg);
 		}
 		& .check-text { color: var(--text-muted); }

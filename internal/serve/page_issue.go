@@ -124,7 +124,7 @@ func issueRail(t *domain.Tree, base string, d *view.Detail) rail {
 	if len(d.Tags) > 0 {
 		r.Facts = append(r.Facts, railFact{Label: "Tags", Tags: d.Tags})
 	}
-	r.Facts = append(r.Facts, railFact{Label: "ID", Copy: id})
+	r.Facts = append(r.Facts, railFact{Label: "ID", Copy: shortCopyID(id)})
 	if c := i.Claim; c != nil {
 		at := c.At
 		r.Facts = append(r.Facts, railFact{Label: "Claimed", Text: "by " + c.By, At: &at})

@@ -27,6 +27,8 @@
 		color: var(--text);
 		overflow-wrap: anywhere;
 	}
+	/* An ID shows its tail, as in a row; the whole ID is copied. */
+	& .id-head { display: none; }
 	& .rail-text { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 	& .rail-group { min-inline-size: 0; }
 	/* A group is named in the label style, with its ring and count after. */

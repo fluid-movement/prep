@@ -68,6 +68,7 @@
 	--text-subtle: var(--p-muted);  /* quiet text meets 4.5:1; p-subtle is decoration only */
 	--accent: var(--p-accent);
 	--success: var(--p-success);
+	--on-success: #fff;  /* the check on a success fill, white on both themes */
 	--warning: var(--p-warning);
 	--danger: var(--p-error);
 	--focus: var(--p-accent);

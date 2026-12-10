@@ -36,7 +36,7 @@ func issueLink(title, href string, st domain.State) railLink {
 type railFact struct {
 	Label string
 	Tags  []string
-	Copy  string
+	Copy  *copyID
 	Text  string
 	At    *time.Time
 }
@@ -144,7 +144,6 @@ type knowEntry struct {
 	// Label is a relation's label ("Supersedes"); empty in lists.
 	Label string
 	Kind  badge
-	Glyph string
 	Desc  template.HTML
 	Tags  []string
 	Note  *note
@@ -215,17 +214,6 @@ func dropHeading(src, title string) string {
 func anchorID(bpath string) string {
 	sum := sha256.Sum256([]byte(bpath))
 	return "k-" + hex.EncodeToString(sum[:6])
-}
-
-// kindGlyph is the one-character mark of an entry's kind.
-func kindGlyph(kind string) string {
-	switch kind {
-	case "decision":
-		return "◆"
-	case "finding":
-		return "◇"
-	}
-	return "•"
 }
 
 // entryDate reads an entry's date, a day or a full timestamp.

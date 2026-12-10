@@ -422,7 +422,16 @@ func TestPrimitivesCarryEveryPaletteTokenForBothThemes(t *testing.T) {
 	}
 	light, _ := palette.Resolve(palette.Light)
 	dark, _ := palette.Resolve(palette.Default)
+	// The palette's decoration tones (subtle borders, the TUI's selection)
+	// are not drawn by the web stylesheet, so it does not carry them.
+	undrawn := map[string]bool{"subtle": true, "selection": true}
 	for _, tok := range palette.Tokens() {
+		if undrawn[tok] {
+			if strings.Contains(prim, "--p-"+tok+":") {
+				t.Errorf("primitives emit %s, which the web stylesheet does not draw", tok)
+			}
+			continue
+		}
 		want := "--p-" + tok + ": light-dark(" + light.Colors[tok].Hex + ", " + dark.Colors[tok].Hex + ");"
 		if !strings.Contains(prim, want) {
 			t.Errorf("primitives lack %q", want)
@@ -431,7 +440,7 @@ func TestPrimitivesCarryEveryPaletteTokenForBothThemes(t *testing.T) {
 	s, _ := newServer(t)
 	css := get(s.Handler(testPort), "/_prep/static/prep.css?v=testbuild")
 	for _, tok := range palette.Tokens() {
-		if !strings.Contains(css.Body.String(), "--p-"+tok+":") {
+		if !undrawn[tok] && !strings.Contains(css.Body.String(), "--p-"+tok+":") {
 			t.Errorf("the stylesheet lacks token %s", tok)
 		}
 	}
@@ -543,7 +552,7 @@ func TestEveryIssueRowAndDetailHaveACopyElement(t *testing.T) {
 		}
 	}
 	detail := get(h, "/p/"+fixtureID+"/i/"+ids["alpha"]).Body.String()
-	if !strings.Contains(detail, "<code class=\"id\">"+ids["alpha"]+"</code>") {
+	if !strings.Contains(detail, `<code class="id" title="`+ids["alpha"]+`"><span class="id-head">`+ids["alpha"][:len(ids["alpha"])-shortIDLen]+`</span>`) {
 		t.Error("the detail page has no copy element for its issue")
 	}
 }

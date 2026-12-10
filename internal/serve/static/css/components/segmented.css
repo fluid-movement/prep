@@ -12,7 +12,7 @@
 		gap: var(--space-1);
 		block-size: var(--control-height);
 		padding-inline: var(--space-3);
-		border-radius: calc(var(--radius-2) - var(--space-px));
+		border-radius: var(--radius-1);
 		color: var(--text-muted);
 		font-size: var(--text-sm);
 		font-weight: var(--weight-medium);

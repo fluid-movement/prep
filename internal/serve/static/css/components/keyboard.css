@@ -14,7 +14,7 @@
 	background: var(--page-bg);
 	color: var(--text);
 	&::backdrop { background: var(--backdrop); }
-	& h2 { margin-block: 0 var(--space-4); font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+	& h2 { margin-block: 0 var(--space-4); }
 	& dl {
 		display: grid;
 		grid-template-columns: auto 1fr;

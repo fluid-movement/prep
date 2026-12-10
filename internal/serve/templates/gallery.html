@@ -25,11 +25,23 @@
 <h3>measure (prose line length: --measure)</h3>
 <p class="prose measure-ruler" data-c="measure">{{$g.Prose}}</p>
 
+<h3>glyph (the state glyphs, blocked and the priority glyphs; medium has none)</h3>
+<p class="gallery-line">{{range $g.Glyphs}}{{template "c-glyph" .}} {{end}}</p>
+
 <h3>prop (a fact as a glyph and a word, never a pill)</h3>
 <p class="gallery-line">{{range $g.States}}{{template "c-prop" .}} {{end}}{{range $g.Kinds}}{{template "c-prop" .}} {{end}}{{range $g.Priority}}{{template "c-prop" .}} {{end}}</p>
 
 <h3>tag</h3>
 <p class="gallery-line">{{range $g.Tags}}{{template "c-tag" .}} {{end}}</p>
+
+<h3>progress (a ring at 0, 50 and 100 percent)</h3>
+<p class="gallery-line">{{range $g.Progress}}{{template "c-progress" .}} {{end}}</p>
+
+<h3>time (the browser shows it relative)</h3>
+<p class="gallery-line">{{template "c-time" $g.Time}}</p>
+
+<h3>copy</h3>
+<p class="gallery-line">{{template "c-copy" (copyid "01GALLERYCOPY0000000000000")}} {{template "c-copy" $g.CopyShort}}</p>
 
 <h3>note</h3>
 <p class="gallery-line">{{range $g.Notes}}{{template "c-note" .}} {{end}}</p>
@@ -37,29 +49,14 @@
 <h3>alert</h3>
 {{range $g.Alerts}}{{template "c-alert" .}}{{end}}
 
-<h3>failed (last update failed)</h3>
-{{template "c-failed" "not found at /work/gone"}}
-
-<h3>time (the browser shows it relative)</h3>
-<p class="gallery-line">{{template "c-time" $g.Time}}</p>
-
-<h3>live status (shown while the stream is disconnected)</h3>
-<p class="live-status" role="status">disconnected</p>
-
-<h3>live notice (shown when the daemon runs another build)</h3>
-<p class="live-notice" role="status">prep was updated; run prep serve start</p>
-
-<h3>progress (a ring at 0, 50 and 100 percent)</h3>
-<p class="gallery-line">{{range $g.Progress}}{{template "c-progress" .}} {{end}}</p>
-
-<h3>copy</h3>
-<p class="gallery-line">{{template "c-copy" (copyid "01GALLERYCOPY0000000000000")}} {{template "c-copy" $g.CopyShort}}</p>
-
 <h3>row</h3>
 <ol class="rows">{{range .Rows}}{{template "c-row" .}}{{end}}</ol>
 
-<h3>crumbs</h3>
-{{template "c-crumbs" $g.Crumbs}}
+<h3>group (header with glyph, name and count; the resolved groups collapse)</h3>
+{{range .Groups}}{{template "c-group" .}}{{end}}
+
+<h3>entry (kind, title, at most two tags and the age; the description muted below)</h3>
+<ol class="entries">{{range .Detail.KnowEntries}}{{template "c-entry" .}}{{end}}</ol>
 
 <h3>segmented (views of one page, as links; the current one is raised, counts are quiet)</h3>
 {{template "c-segmented" $g.Segmented}}
@@ -67,31 +64,41 @@
 <h3>filter</h3>
 {{template "c-filter" $g.Filter}}
 
-<h3>section</h3>
-{{template "c-section" $g.Section}}
-
-<h3>glyph (the state glyphs, blocked and the priority glyphs; medium has none)</h3>
-<p class="gallery-line">{{range $g.Glyphs}}{{template "c-glyph" .}} {{end}}</p>
-
-<h3>group (header with glyph, name and count; the resolved groups collapse)</h3>
-{{range .Groups}}{{template "c-group" .}}{{end}}
-
-<h3>site header (the crumbs, the project switch and the live indicator)</h3>
-{{template "site-header" $g.Header}}
-
-<h3>switch (the sections of a project)</h3>
-{{template "c-switch" $g.Switch}}
-
 <h3>table (one row per project, sorted by last activity)</h3>
 {{template "c-table" $g.Projects}}
 
 <h3>table bar (done, in progress, open)</h3>
 <p class="gallery-line">{{range $g.Bars}}{{template "c-table-bar" .}} {{end}}</p>
 
+<h3>site header (the crumbs, the project switch and the live indicator)</h3>
+{{template "site-header" $g.Header}}
+
+<h3>crumbs</h3>
+{{template "c-crumbs" $g.Crumbs}}
+
+<h3>switch (the sections of a project)</h3>
+{{template "c-switch" $g.Switch}}
+
+<h3>live status (shown while the stream is disconnected)</h3>
+<p class="live-status" role="status">disconnected</p>
+
+<h3>live notice (shown when the daemon runs another build)</h3>
+<p class="live-notice" role="status">prep was updated; run prep serve start</p>
+
+<h3>failed (last update failed)</h3>
+{{template "c-failed" "not found at /work/gone"}}
+
 <h3>empty (not found, nothing in progress, no filter match)</h3>
 {{range $g.Empties}}{{template "c-empty" .}}{{end}}
+
+<h3>meta (the line under a detail's title)</h3>
+{{template "c-meta" .Detail.Meta}}
+
 <h3>rail (the properties beside a detail)</h3>
 <div class="detail"><div class="detail-grid"><div class="detail-main"><p class="lede">The main column holds the text at the measure.</p></div>{{template "c-rail" .Detail.Rail}}</div></div>
+
+<h3>section</h3>
+{{template "c-section" $g.Section}}
 
 <h3>checklist (acceptance, with the n/m count)</h3>
 {{template "c-checklist" .Detail.Checklist}}
@@ -99,14 +106,9 @@
 <h3>timeline (history, the older events folded)</h3>
 {{template "c-timeline" .Detail.Timeline}}
 
-<h3>meta (the line under a detail's title)</h3>
-{{template "c-meta" .Detail.Meta}}
-
 <h3>records (an issue's decisions and findings, closed until asked for)</h3>
 {{template "c-records" .Detail.Records}}
 
-<h3>entry (glyph, title, at most two tags and the age; the description muted below)</h3>
-<ol class="entries">{{range .Detail.KnowEntries}}{{template "c-entry" .}}{{end}}</ol>
 </section>
 {{end}}
 {{end}}

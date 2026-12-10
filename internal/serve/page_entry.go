@@ -84,7 +84,7 @@ func entryRail(t *domain.Tree, base string, ent *domain.Entry) rail {
 		r.Facts = append(r.Facts, railFact{Label: "Scope", Tags: ent.Scope})
 	}
 	if ent.ID != "" {
-		r.Facts = append(r.Facts, railFact{Label: "ID", Copy: ent.ID})
+		r.Facts = append(r.Facts, railFact{Label: "ID", Copy: &copyID{ID: ent.ID}})
 	}
 	if ent.Status != "" {
 		r.Notes = append(r.Notes, note{ent.Status, "muted"})
@@ -111,7 +111,7 @@ func entryRail(t *domain.Tree, base string, ent *domain.Entry) rail {
 func knowEntryFor(base string, e *domain.Entry) knowEntry {
 	k := knowEntry{
 		ID: anchorID(e.Path), Href: entryHref(base, e.Path), Title: e.Title,
-		Kind: badge{e.Type, "kind"}, Glyph: kindGlyph(e.Type), Tags: e.Scope,
+		Kind: badge{e.Type, "kind"}, Tags: e.Scope,
 		Desc: flattenInline(e.Description, links{base: base, from: e.Path}),
 	}
 	if e.Superseded {

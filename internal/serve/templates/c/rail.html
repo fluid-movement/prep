@@ -5,7 +5,7 @@ details. The state, kind and priority are in the line under the title
 (c-meta), not here. */}}
 {{define "c-rail"}}<aside class="rail" data-c="rail" aria-label="Properties">
 {{if .Facts}}<dl class="rail-facts">
-{{range .Facts}}<dt>{{.Label}}</dt><dd>{{range .Tags}}{{template "c-tag" .}}{{end}}{{with .Copy}}{{template "c-copy" (copyid .)}}{{end}}{{if or .Text .At}}<span class="rail-text">{{.Text}}{{with .At}} {{template "c-time" .}}{{end}}</span>{{end}}</dd>
+{{range .Facts}}<dt>{{.Label}}</dt><dd>{{range .Tags}}{{template "c-tag" .}}{{end}}{{with .Copy}}{{template "c-copy" .}}{{end}}{{if or .Text .At}}<span class="rail-text">{{.Text}}{{with .At}} {{template "c-time" .}}{{end}}</span>{{end}}</dd>
 {{end}}</dl>{{end}}
 {{range .Notes}}{{template "c-note" .}}{{end}}
 {{range $g := .Groups}}<section class="rail-group"><h2 class="rail-title">{{.Title}}{{with .Progress}} {{template "c-progress" .}}{{end}}</h2>
