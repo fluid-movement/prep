@@ -1,0 +1,2 @@
+- [x] All child issues are done
+- [x] A ready issue can be handed to a cloud session with one command, the result returns through the records, and the setup is documented (verified by the user)

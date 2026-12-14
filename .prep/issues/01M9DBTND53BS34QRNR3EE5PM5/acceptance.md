@@ -1,2 +1,2 @@
-- [ ] All child issues are done
-- [ ] The user has run prep serve against their registered projects, watched an agent's changes appear live, and accepted the result
+- [x] All child issues are done
+- [x] The user has run prep serve against their registered projects, watched an agent's changes appear live, and accepted the result

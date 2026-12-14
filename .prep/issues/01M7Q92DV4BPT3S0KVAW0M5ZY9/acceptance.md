@@ -1,0 +1,2 @@
+- [x] v0.4.0 is tagged and pushed with its release archives
+- [x] The cloud environment pin was moved to v0.4.0 and a cloud session confirmed (confirmed by the user)
