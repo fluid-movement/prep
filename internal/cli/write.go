@@ -18,15 +18,17 @@ import (
 
 // writeResult is the JSON answer of every write command.
 type writeResult struct {
-	OK      bool         `json:"ok"`
-	Op      string       `json:"op"`
-	ID      string       `json:"id,omitempty"`
-	State   domain.State `json:"state,omitempty"`
-	Stale   bool         `json:"stale,omitempty"`
-	Entry   string       `json:"entry,omitempty"` // knowledge entry path
-	Files   []string     `json:"files"`
-	Next    string       `json:"next,omitempty"`           // the command to run next
-	Similar []summary    `json:"similar_issues,omitempty"` // bounded candidates, not a duplicate verdict
+	OK    bool         `json:"ok"`
+	Op    string       `json:"op"`
+	ID    string       `json:"id,omitempty"`
+	State domain.State `json:"state,omitempty"`
+	Stale bool         `json:"stale,omitempty"`
+	Entry string       `json:"entry,omitempty"` // knowledge entry path
+	Files []string     `json:"files"`
+	// NotCompleted lists why a handed-back check did not complete the issue.
+	NotCompleted []string  `json:"not_completed,omitempty"`
+	Next         string    `json:"next,omitempty"`           // the command to run next
+	Similar      []summary `json:"similar_issues,omitempty"` // bounded candidates, not a duplicate verdict
 	// Project names the project written when --project chose it.
 	Project *projectRef `json:"project,omitempty"`
 }

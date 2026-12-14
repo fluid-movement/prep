@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -304,4 +305,46 @@ func TestHandbackStdinAndMissingDefault(t *testing.T) {
 		t.Fatalf("stdin: %s %s", &stdout, &stderr)
 	}
 	h.expectState(id, "in-progress", false)
+}
+
+func TestHandbackStdinArchived(t *testing.T) {
+	for _, check := range []bool{false, true} {
+		h, id := handbackIssue(t, "code")
+		text := "## Summary\nBuilt it.\n"
+		args := []string{"handback", id, "--report", "-"}
+		name := mdstore.HandoffReport
+		if check {
+			h.ok("criterion", id, "--check", "1")
+			text = "## Summary\nChecked.\n## Criteria\n1. met — ok\n"
+			args = append(args, "--check")
+			name = mdstore.HandoffCheckReport
+		}
+		if code, out := h.runStdin(text, args...); code != 0 {
+			t.Fatalf("handback failed: %s", out)
+		}
+		path := mdstore.Open(h.dir).HandoffPath(id, name)
+		ext := filepath.Ext(path)
+		got, err := os.ReadFile(strings.TrimSuffix(path, ext) + ".done" + ext)
+		if err != nil || string(got) != text {
+			t.Fatalf("stdin report not archived (check=%v): %v %q", check, err, got)
+		}
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			t.Fatal("undone report file exists")
+		}
+	}
+}
+
+func TestHandbackSaysWhyNotCompleted(t *testing.T) {
+	h, id := handbackIssue(t, "code")
+	h.ok("criterion", id, "--check", "1")
+	_, out := h.runStdin("## Summary\nChecked.\n## Criteria\n1. met — ok\n## Problems\nNone found with the change.", "handback", id, "--check", "--report", "-")
+	if !strings.Contains(out, "not completed: Problems is not empty: None found with the change.") {
+		t.Fatalf("no reason in output: %s", out)
+	}
+	h2, id2 := handbackIssue(t, "code")
+	var result writeResult
+	code, js := h2.runStdin("## Summary\nChecked.\n## Criteria\n1. not met — missing\n", "handback", id2, "--check", "--report", "-", "--json")
+	if code != 0 || json.Unmarshal([]byte(js), &result) != nil || len(result.NotCompleted) != 1 || !strings.Contains(result.NotCompleted[0], "criterion 1 is not met: missing") {
+		t.Fatalf("json reasons: %d %s", code, js)
+	}
 }

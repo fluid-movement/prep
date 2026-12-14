@@ -346,7 +346,7 @@ func (b *Brief) Text() string {
 	section("Definition of Done", list(b.DoD))
 	section("Rules", list(b.Rules))
 	section("Report", "````markdown\n"+strings.TrimSpace(b.ReportFormat)+"\n````")
-	s.WriteString("\nWrite the report to this file: " + b.ReportPath + "\nThen answer with one line saying the report is written. Do not repeat the report in your answer.\n")
+	s.WriteString("\nWrite the report to this file: " + b.ReportPath + "\nIf you can write the file, do so, then answer with one line saying the report is written. If the write is refused, return the report in the same format as your final answer.\n")
 	return s.String()
 }
 
@@ -387,6 +387,7 @@ func checkerRules(kind Kind) []string {
 		"The orchestrator checks knowledge-entry updates and other tracker-only Definition of Done items; do not report those as unverifiable problems.",
 		verdict,
 		"Change nothing: do not fix what you find, report it as a problem. Never run git commit or git push.",
+		"Leave Problems out, or empty, when you found none; any text there keeps the issue from completing.",
 		"Do not read or change anything in the `.prep` directory, except to write your report to the file named below.",
 	}
 }

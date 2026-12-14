@@ -89,7 +89,7 @@ func TestBriefImplementer(t *testing.T) {
 			}
 			at += k
 		}
-		if !strings.HasSuffix(out, "Then answer with one line saying the report is written. Do not repeat the report in your answer.\n") {
+		if !strings.HasSuffix(out, "If you can write the file, do so, then answer with one line saying the report is written. If the write is refused, return the report in the same format as your final answer.\n") {
 			t.Fatalf("%s: brief does not end with the one-line answer:\n%s", state, out)
 		}
 		for _, not := range []string{"## Criteria", "Comma delimiter", "TUI colors", "prep check passes", "PARENT-BODY", "SCOPED-BODY", "Open questions", "Last failed check", f.child + " "} {

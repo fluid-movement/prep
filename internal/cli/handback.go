@@ -37,9 +37,9 @@ func cmdHandback(a *app, args []string) error {
 	if err != nil {
 		return err
 	}
+	_, reportName := mdstore.HandoffFiles(*check)
 	if *report == "" {
-		_, name := mdstore.HandoffFiles(*check)
-		*report = a.handoffPath(id, name)
+		*report = a.handoffPath(id, reportName)
 	}
 	text, err := a.readBody("", *report)
 	if err != nil {
@@ -96,7 +96,7 @@ func cmdHandback(a *app, args []string) error {
 			}
 		}
 	}
-	var failed []string
+	var failed, notDone []string
 	resolves := *check || t.Issues[id].Kind == domain.KindResearch
 	if resolves {
 		for _, c := range r.Criteria {
@@ -104,6 +104,7 @@ func cmdHandback(a *app, args []string) error {
 			if !c.Met {
 				op = "uncheck"
 				failed = append(failed, fmt.Sprintf("criterion %d not met: %s", c.Number, c.Evidence))
+				notDone = append(notDone, fmt.Sprintf("criterion %d is not met: %s", c.Number, c.Evidence))
 			}
 			if err := add(planned.PlanRecord(id, domain.OpCriterion, domain.RecordInput{
 				Actor: a.actor, Now: a.now(), Acceptance: []domain.AcceptanceOp{{Op: op, Index: c.Number}},
@@ -113,6 +114,7 @@ func cmdHandback(a *app, args []string) error {
 		}
 		if r.Problems != "" {
 			failed = append(failed, r.Problems)
+			notDone = append(notDone, "Problems is not empty: "+r.Problems+" (leave Problems out or empty when there are none)")
 		}
 		if len(failed) > 0 {
 			if err := log("Check failed: " + strings.Join(failed, "; ")); err != nil {
@@ -144,7 +146,18 @@ func cmdHandback(a *app, args []string) error {
 	if err != nil {
 		return err
 	}
-	if *report != "-" {
+	if *report == "-" {
+		// Archive a stdin report like a file report, so a resume sees the handback.
+		path := a.handoffPath(id, reportName)
+		ext := filepath.Ext(path)
+		done := strings.TrimSuffix(path, ext) + ".done" + ext
+		if err := os.MkdirAll(filepath.Dir(done), 0o755); err != nil {
+			return fmt.Errorf("records written, but cannot archive report: %w", err)
+		}
+		if err := os.WriteFile(done, []byte(text), 0o644); err != nil {
+			return fmt.Errorf("records written, but cannot archive report: %w", err)
+		}
+	} else {
 		ext := filepath.Ext(*report)
 		done := strings.TrimSuffix(*report, ext) + ".done" + ext
 		if err := os.Rename(*report, done); err != nil {
@@ -153,10 +166,13 @@ func cmdHandback(a *app, args []string) error {
 	}
 	a.note(issueEvent(planned, "handback", id, "handed back the report"))
 	if a.json {
-		a.reportWrite(writeResult{OK: true, Op: "handback", ID: id, State: planned.State(id), Files: files})
+		a.reportWrite(writeResult{OK: true, Op: "handback", ID: id, State: planned.State(id), Files: files, NotCompleted: notDone})
 	} else {
 		for _, line := range lines {
 			a.printf("%s\n", line)
+		}
+		if len(notDone) > 0 {
+			a.printf("not completed: %s\n", strings.Join(notDone, "; "))
 		}
 	}
 	return nil

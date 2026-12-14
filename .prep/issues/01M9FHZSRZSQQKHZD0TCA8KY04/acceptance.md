@@ -1,0 +1,5 @@
+- [ ] Brief and check brief tell the agent: write the report file if allowed, otherwise return the report in the same format as the final answer (replacing 'do not repeat the report in your answer' in internal/domain/brief.go)
+- [ ] prep handback --report - (stdin) archives the report as <report>.done.md in the issue's hand-off directory, like a file report, so a resume sees the handback happened
+- [ ] The prep workflow rules (internal/cli/rules.md, internal/domain/guide.go hand-off text, skill.md via just sync-skill) tell the orchestrator to pipe a returned report verbatim into prep handback <id> [--check] --report - and never to ask the agent to work around a refusal or to write the report itself
+- [ ] The check brief says Problems must be omitted or empty when there are none; handback --check says in its output why it did not complete (which criteria are unmet or that Problems is not empty)
+- [ ] Tests cover stdin archiving and the not-completed message; go test ./... and prep check pass; the handback command help line is updated and docs regenerated (just docs-commands)
