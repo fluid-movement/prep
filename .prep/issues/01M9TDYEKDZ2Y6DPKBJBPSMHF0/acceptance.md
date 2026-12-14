@@ -1,0 +1,7 @@
+- [ ] prep uninstall stops a running prep serve daemon, then removes the Claude Code and Codex integrations, then deletes the running binary
+- [ ] Claude Code removal covers user and project scope installs and does not uninstall sibling plugins of the prep marketplace (marketplace removed only when no other plugin from it remains)
+- [ ] --purge also deletes ~/.local/state/prep and ~/.config/prep; without it they are kept
+- [ ] Project .prep directories are never touched; the output says so
+- [ ] Each step reports done, skipped or failed; a failed step does not stop later steps and the exit code is non-zero; a second run is a harmless no-op
+- [ ] just uninstall runs prep uninstall; README documents uninstalling; tests isolate HOME and XDG dirs
+- [ ] prep help and the prep skill (just sync-skill) mention prep uninstall

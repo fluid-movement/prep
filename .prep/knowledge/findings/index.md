@@ -105,3 +105,5 @@
 * [The ring renders in the rail only](/findings/01M9FDBMY9MMA8052ATZEA04FD.md) - C dropped the checklist bar; the ring shows in rail Children and link rows; rail.css keeps progress flex: none.
 * [Each new rule test catches a temporary mutation](/findings/01M9FE1G3TE5R035YNG53S1PRS.md) - Rule 1: border-block-end in row.css caught.
 * [Final shots match the mockup and target.md](/findings/01M9FE1G3YPGTVACTBEB8KZWW8.md) - Bands, row grid, rail, checklist and records, header and nav pills, done and dropped toggles at row height, selected-row bar, CSS checks and chevrons.
+* [userconfig.Save replaces a symlinked config.yaml with a regular file](/findings/01M9TEEJRBZSNPF0BQ660DBRZH.md) - Save writes a temp file and renames it over the path, so a symlink into a dotfiles repo becomes a plain file (target untouched).
+* [Claude Code project-scope listing format unverified](/findings/01M9TEEJRFF4HEARHJZHEGP2XV.md) - The projectPath field name is an assumption; no project-scope entry was available to inspect.

@@ -20,6 +20,15 @@ go install github.com/fluid-movement/prep/cmd/prep@latest
 just install
 ```
 
+## Uninstalling
+
+```sh
+prep uninstall           # stop prep serve, remove the Claude Code and Codex integrations, delete the binary
+prep uninstall --purge   # also delete ~/.local/state/prep and ~/.config/prep
+```
+
+Each step reports done, skipped or failed; a failed step does not stop the others, and running it again is harmless. Sibling plugins from the prep marketplace (such as token-ledger) are kept. The `.prep/` directories in your projects are never touched: delete them by hand if you no longer want them. From a checkout, `just uninstall` runs the same.
+
 ## Quick start
 
 Working alone, follow `prep guide <id>` through implementation and a separate check pass. To delegate, run `prep brief <id> --out` and give the implementer only this one-line prompt: "Read .prep/local/handoff/<id>/brief.md and follow it exactly. It tells you where to write your report." Run `prep handback <id>` to import its report. To delegate to Claude Code cloud sessions instead, run `prep handoff start <id>...`, then `prep handoff fetch --merge`; see [cloud sessions](docs/cloud-sessions.md). Then run `prep brief <id> --check --out` for a separate checker, pointing the same prompt at `check-brief.md`. Check knowledge updates and other tracker-only Definition of Done items yourself before `prep handback <id> --check`. Implementers and checkers follow their brief, not the workflow rules, and make no prep calls; the orchestrator keeps the records. To read the state of several issues at once, `prep list --under <parent>` prints one line each (state, kind, title); `prep show` prints a whole issue.

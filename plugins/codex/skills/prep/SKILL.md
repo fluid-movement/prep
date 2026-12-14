@@ -5,7 +5,7 @@ description: Work on issues tracked by prep (.prep/ in the repository). Use when
 
 # prep
 
-This repository tracks its work with prep: issues and knowledge live in `.prep/`. If no session hook did, run `prep prime` at session start. Run `prep guide <id>` for the issue you work on, and `prep --help` for commands.
+This repository tracks its work with prep: issues and knowledge live in `.prep/`. If no session hook did, run `prep prime` at session start. Run `prep guide <id>` for the issue you work on, and `prep --help` for commands; `prep uninstall` only when asked.
 
 Workflow rules:
 - Settle the requirement with the user before you define an issue.

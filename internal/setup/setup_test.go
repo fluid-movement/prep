@@ -27,10 +27,11 @@ func (f *fake) Install(v string) ([]string, error) {
 	f.version = v
 	return nil, nil
 }
-func (f *fake) Remove() error {
+func (f *fake) Remove() (bool, error) {
 	f.calls = append(f.calls, "remove")
+	removed := f.version != ""
 	f.version = ""
-	return nil
+	return removed, nil
 }
 
 func register(t *testing.T, fs ...*fake) {

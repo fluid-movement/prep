@@ -77,15 +77,18 @@ func TestCodexRefreshAndRemovePreserveOtherPlugins(t *testing.T) {
 	if !strings.Contains(strings.Join(f.calls, "\n"), "--ref v0.3.0 --sparse .agents/plugins --sparse plugins/codex") {
 		t.Fatal("release source not pinned")
 	}
-	if err := h.Remove(); err != nil {
-		t.Fatal(err)
+	if removed, err := h.Remove(); err != nil || !removed {
+		t.Fatal(removed, err)
 	}
 	if _, ok := f.plugins[pluginID]; ok || !f.marketplace || f.plugins[remote.ID] != remote || f.plugins[sibling.ID].ID != sibling.ID {
 		t.Fatal("remove disturbed another plugin or marketplace")
 	}
 	delete(f.plugins, sibling.ID)
-	if err := h.Remove(); err != nil || f.marketplace || f.plugins[remote.ID] != remote {
+	if removed, err := h.Remove(); err != nil || !removed || f.marketplace || f.plugins[remote.ID] != remote {
 		t.Fatalf("unused marketplace cleanup: %v", err)
+	}
+	if removed, err := h.Remove(); err != nil || removed {
+		t.Fatalf("removing twice: %v %v", removed, err)
 	}
 }
 

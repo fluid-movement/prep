@@ -11,6 +11,7 @@ import (
 type fakeClaude struct {
 	marketplace string            // source, empty when not added
 	installed   string            // version, empty when not installed
+	scopes      map[string]bool   // other scopes prep@prep is installed in
 	others      map[string]string // other plugins from the marketplace: id to scope
 	missing     map[string]bool   // plugins the marketplace no longer has
 	calls       []string
@@ -26,6 +27,9 @@ func (f *fakeClaude) run(args ...string) (string, error) {
 		ps := []map[string]any{}
 		if f.installed != "" {
 			ps = append(ps, map[string]any{"id": "prep@prep", "version": f.installed, "scope": "user"})
+		}
+		for scope := range f.scopes {
+			ps = append(ps, map[string]any{"id": "prep@prep", "version": "0.1.0", "scope": scope, "projectPath": "/work/app"})
 		}
 		for id, scope := range f.others {
 			ps = append(ps, map[string]any{"id": id, "version": "0.1.0", "scope": scope})
@@ -47,7 +51,7 @@ func (f *fakeClaude) run(args ...string) (string, error) {
 		f.marketplace = strings.TrimPrefix(cmd, "plugin marketplace add ")
 		return "✔ Successfully added marketplace: prep", nil
 	case cmd == "plugin marketplace remove prep":
-		f.marketplace, f.installed, f.others = "", "", nil
+		f.marketplace, f.installed, f.others, f.scopes = "", "", nil, nil
 		return "removed", nil
 	case cmd == "plugin install prep@prep --scope user --json":
 		if f.failInstall {
@@ -67,6 +71,9 @@ func (f *fakeClaude) run(args ...string) (string, error) {
 		return `{"outcome":"ok"}`, nil
 	case cmd == "plugin uninstall prep@prep --scope user --json":
 		f.installed = ""
+		return `{"outcome":"ok"}`, nil
+	case strings.HasPrefix(cmd, "plugin uninstall prep@prep --scope "):
+		delete(f.scopes, strings.Fields(cmd)[4])
 		return `{"outcome":"ok"}`, nil
 	}
 	return "", nil
@@ -100,14 +107,50 @@ func TestInstallUpdateRemove(t *testing.T) {
 		t.Fatalf("update calls %v, pin %q", f.calls, f.marketplace)
 	}
 
-	if err := h.Remove(); err != nil {
-		t.Fatal(err)
+	if removed, err := h.Remove(); err != nil || !removed {
+		t.Fatal(removed, err)
 	}
 	if f.installed != "" || f.marketplace != "" {
 		t.Fatalf("after remove: %+v", f)
 	}
-	if err := h.Remove(); err != nil {
-		t.Fatalf("removing twice: %v", err)
+	if removed, err := h.Remove(); err != nil || removed {
+		t.Fatalf("removing twice: %v %v", removed, err)
+	}
+}
+
+// TestRemoveCoversEveryScopeAndKeepsSiblings checks that Remove uninstalls
+// prep@prep from every scope, and keeps the marketplace while another
+// plugin from it is installed.
+func TestRemoveCoversEveryScopeAndKeepsSiblings(t *testing.T) {
+	f := &fakeClaude{marketplace: "fluid-movement/prep#v0.2.0", installed: "0.2.0",
+		scopes: map[string]bool{"project": true, "local": true},
+		others: map[string]string{"token-ledger@prep": "user", "other@elsewhere": "user"}}
+	h := &Harness{Run: f.run}
+	if removed, err := h.Remove(); err != nil || !removed {
+		t.Fatal(removed, err)
+	}
+	if f.installed != "" || len(f.scopes) != 0 {
+		t.Fatalf("prep left installed: %+v", f)
+	}
+	if f.marketplace == "" || f.others["token-ledger@prep"] != "user" {
+		t.Fatalf("sibling plugin or marketplace removed: %+v %v", f, f.calls)
+	}
+	// Once the sibling is gone, the marketplace goes too.
+	delete(f.others, "token-ledger@prep")
+	if removed, err := h.Remove(); err != nil || !removed || f.marketplace != "" {
+		t.Fatalf("unused marketplace kept: %v %v %+v", removed, err, f)
+	}
+}
+
+func TestRemoveKeepsTheMarketplaceWhenAnUninstallFails(t *testing.T) {
+	f := &fakeClaude{marketplace: "fluid-movement/prep#v0.2.0", installed: "0.2.0", scopes: map[string]bool{"managed": true}}
+	h := &Harness{Run: f.run}
+	removed, err := h.Remove()
+	if err == nil || !strings.Contains(err.Error(), "managed scope") || !removed {
+		t.Fatalf("removed %v err %v", removed, err)
+	}
+	if f.marketplace == "" || f.installed != "" {
+		t.Fatalf("after failed remove: %+v", f)
 	}
 }
 

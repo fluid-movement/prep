@@ -133,6 +133,7 @@ func init() {
 		{"setup", true, "setup [--harness h,...|--remove h|--refresh]  install harness integrations (skill, hooks, commands)", cmdSetup},
 		{"cloud", false, "cloud script              print the cloud environment setup script for this version (paste it into the environment dialog)", cmdCloud},
 		{"update", true, "update [--check]           replace this binary with the latest release (verifies its checksum)", cmdUpdate},
+		{"uninstall", true, "uninstall [--purge]        remove prep from this machine: stop prep serve, remove the harness integrations, delete this binary (--purge: also ~/.local/state/prep and ~/.config/prep); project .prep directories are left alone", cmdUninstall},
 		{"eval", false, evalUsage, cmdEval},
 		{"skill", false, "skill                      print the agent skill (static copy for environments without the binary)", cmdSkill},
 		{"version", false, "version                    print the version", cmdVersion},
@@ -169,6 +170,14 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	// works in any directory.
 	if len(rest) > 0 && rest[0] == "serve" {
 		if err := cmdServe(a, rest[1:]); err != nil {
+			return a.fail(err)
+		}
+		return exitOK
+	}
+	// Uninstall works in any directory and never reads or writes a
+	// project's .prep, not even its activity stream.
+	if len(rest) > 0 && rest[0] == "uninstall" {
+		if err := cmdUninstall(a, rest[1:]); err != nil {
 			return a.fail(err)
 		}
 		return exitOK

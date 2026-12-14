@@ -193,10 +193,12 @@ func (h *Harness) Install(version string) ([]string, error) {
 	return warnings, nil
 }
 
-func (h *Harness) Remove() error {
+// Remove removes the plugin, and the marketplace when no other plugin from
+// it remains. It reports whether it removed anything.
+func (h *Harness) Remove() (bool, error) {
 	plugins, err := h.plugins()
 	if err != nil {
-		return err
+		return false, err
 	}
 	installed := false
 	others := false
@@ -209,18 +211,20 @@ func (h *Harness) Remove() error {
 	}
 	if installed {
 		if _, err := h.run("plugin", "remove", pluginID, "--json"); err != nil {
-			return err
+			return false, err
 		}
 	}
 	if others {
-		return nil
+		return installed, nil
 	}
 	present, err := h.marketplacePresent()
 	if err != nil || !present {
-		return err
+		return installed, err
 	}
-	_, err = h.run("plugin", "marketplace", "remove", marketplace, "--json")
-	return err
+	if _, err := h.run("plugin", "marketplace", "remove", marketplace, "--json"); err != nil {
+		return installed, err
+	}
+	return true, nil
 }
 
 func jsonPart(s string) string {

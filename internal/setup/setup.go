@@ -25,7 +25,7 @@ type Harness interface {
 	// Warnings report what went wrong around it without failing it.
 	Install(version string) (warnings []string, err error)
 	// Remove removes the integration.
-	Remove() error
+	Remove() (removed bool, err error)
 }
 
 var (
@@ -143,7 +143,7 @@ func Apply(selected []string, version string) []Result {
 			out = append(out, install(h, v, installed, err, version))
 		case err == nil && installed:
 			r := Result{Name: h.Name(), Action: "removed"}
-			if err := h.Remove(); err != nil {
+			if _, err := h.Remove(); err != nil {
 				r.Action, r.Err = "failed", err.Error()
 			}
 			out = append(out, r)

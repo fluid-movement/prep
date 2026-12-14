@@ -52,6 +52,7 @@ Write commands:
   fix                        safe auto-fixes from check
   setup [--harness h,...|--remove h|--refresh]  install harness integrations (skill, hooks, commands)
   update [--check]           replace this binary with the latest release (verifies its checksum)
+  uninstall [--purge]        remove prep from this machine: stop prep serve, remove the harness integrations, delete this binary (--purge: also ~/.local/state/prep and ~/.config/prep); project .prep directories are left alone
 
 --project (or PREP_PROJECT) runs a command in another prep project on this machine: a name, ID, remote or path from prep projects.
 

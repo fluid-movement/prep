@@ -28,9 +28,10 @@ install: build
     @# A running prep serve daemon runs the new build; none running is a no-op.
     @'{{bindir}}/prep' serve restart --if-running || echo "note: the running prep serve was not restarted; run prep serve start"
 
-# Remove the installed binary
+# Remove prep from this machine with the installed binary's prep uninstall
+# (daemon, harness integrations, binary); without one, remove the file
 uninstall:
-    rm -f '{{bindir}}/prep'
+    if [ -x '{{bindir}}/prep' ]; then '{{bindir}}/prep' uninstall; else rm -f '{{bindir}}/prep'; fi
 
 # Run all tests
 test:

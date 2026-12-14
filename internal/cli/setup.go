@@ -121,7 +121,7 @@ func cmdSetup(a *app, args []string) error {
 		for _, n := range names {
 			h, _ := setup.Get(n)
 			r := setup.Result{Name: n, Action: "removed"}
-			if err := h.Remove(); err != nil {
+			if _, err := h.Remove(); err != nil {
 				r.Action, r.Err = "failed", err.Error()
 			}
 			results = append(results, r)

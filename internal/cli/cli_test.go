@@ -886,6 +886,7 @@ func TestUpdateRefusesDevelopmentBuilds(t *testing.T) {
 type fakeHarness struct {
 	name, version string
 	detected      bool
+	failRemove    string
 	log           *[]string
 }
 
@@ -900,10 +901,14 @@ func (f *fakeHarness) Install(v string) ([]string, error) {
 	f.version = v
 	return nil, nil
 }
-func (f *fakeHarness) Remove() error {
+func (f *fakeHarness) Remove() (bool, error) {
 	*f.log = append(*f.log, f.name+" remove")
+	if f.failRemove != "" {
+		return false, errors.New(f.failRemove)
+	}
+	removed := f.version != ""
 	f.version = ""
-	return nil
+	return removed, nil
 }
 
 func TestSetup(t *testing.T) {
