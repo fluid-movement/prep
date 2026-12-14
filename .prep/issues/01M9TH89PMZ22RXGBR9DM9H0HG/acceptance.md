@@ -1,0 +1,3 @@
+- [ ] ci.yml and release.yml run go vet and go test with HOME, XDG_STATE_HOME and XDG_CONFIG_HOME set to temp dirs (for example under RUNNER_TEMP)
+- [ ] internal/serve/lifecycle_test.go gets the session ID in a way that builds and passes on both Linux and darwin (golang.org/x/sys/unix.Getsid; x/sys is already in go.mod, make it a direct requirement)
+- [ ] GOOS=linux go vet ./... and GOOS=linux go test -c for every package compile; go test ./... passes locally with temp HOME/XDG; the CI steps are verified by reading the workflow, not run

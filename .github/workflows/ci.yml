@@ -14,6 +14,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Isolate HOME and XDG for tests
+        run: |
+          echo "GOMODCACHE=$(go env GOMODCACHE)" >> "$GITHUB_ENV"
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          t=$(mktemp -d)
+          mkdir -p "$t/home" "$t/state" "$t/config"
+          echo "HOME=$t/home" >> "$GITHUB_ENV"
+          echo "XDG_STATE_HOME=$t/state" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$t/config" >> "$GITHUB_ENV"
       - name: gofmt
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - run: go vet ./...

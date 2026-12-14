@@ -107,3 +107,4 @@
 * [Final shots match the mockup and target.md](/findings/01M9FE1G3YPGTVACTBEB8KZWW8.md) - Bands, row grid, rail, checklist and records, header and nav pills, done and dropped toggles at row height, selected-row bar, CSS checks and chevrons.
 * [userconfig.Save replaces a symlinked config.yaml with a regular file](/findings/01M9TEEJRBZSNPF0BQ660DBRZH.md) - Save writes a temp file and renames it over the path, so a symlink into a dotfiles repo becomes a plain file (target untouched).
 * [Claude Code project-scope listing format unverified](/findings/01M9TEEJRFF4HEARHJZHEGP2XV.md) - The projectPath field name is an assumption; no project-scope entry was available to inspect.
+* [No other Linux build breaks](/findings/01M9THBFK8Z5PJZJHJW7DN2WB5.md) - `GOOS=linux go vet ./...` is clean, and `GOOS=linux go test -c` compiles for every package.

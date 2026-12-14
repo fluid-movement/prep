@@ -24,6 +24,7 @@ import (
 	"github.com/fluid-movement/prep/internal/domain"
 	"github.com/fluid-movement/prep/internal/flock"
 	"github.com/fluid-movement/prep/internal/projects"
+	"golang.org/x/sys/unix"
 )
 
 // The lifecycle tests run daemons as child processes of the test binary: it
@@ -47,7 +48,7 @@ func helperMain() bool {
 		port, _ := strconv.Atoi(os.Args[2])
 		appendLine(dir, "children.txt", strconv.Itoa(os.Getpid()))
 		wd, _ := os.Getwd()
-		sid, _ := syscall.Getsid(0)
+		sid, _ := unix.Getsid(0)
 		var env []string
 		for _, kv := range os.Environ() {
 			if strings.HasPrefix(kv, "PREP_") || strings.HasPrefix(kv, "KEEP_") {
@@ -333,7 +334,7 @@ func TestStartSpawnsADetachedDaemon(t *testing.T) {
 	}
 	data, _ := os.ReadFile(filepath.Join(dir, "child-env.txt"))
 	line := strings.TrimSpace(string(data))
-	sid, _ := syscall.Getsid(0)
+	sid, _ := unix.Getsid(0)
 	if !strings.Contains(line, "cwd=/ ") || strings.Contains(line, "sid="+strconv.Itoa(sid)+" ") {
 		t.Fatalf("the daemon is not detached into its own session in /: %s", line)
 	}
