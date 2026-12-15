@@ -30,4 +30,4 @@ prep is a workflow engine and memory for coding agents, with a human supervising
 - Work on this repository is tracked with prep itself. Start an issue with `prep guide <id>`; `prep prime` gives the project briefing.
 - Change prep records only through prep commands, never by editing their files.
 - Decisions and findings live in the knowledge base. Find them with `prep knowledge find <words>` and read them with `prep knowledge show <entry>`; record new decisions there, not in code comments or docs files.
-- Commit straight to `main` unless told otherwise.
+- Commit straight to `main` unless told otherwise. After pushing, check `gh run list` and fix a red main before other work.

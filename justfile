@@ -62,6 +62,8 @@ docs-check:
 
 # Everything CI runs
 ci: lint test check docs-check
+    GOOS=linux go vet ./...
+    for p in $(go list ./...); do GOOS=linux go test -c -o /dev/null "$p" || exit 1; done
 
 # One-time login for the agent behavior tests: runs `claude setup-token` (opens a browser), then keeps the token it prints in ~/.config/prep/eval-token (mode 600)
 eval-login:
@@ -97,6 +99,16 @@ release version:
     set -eu
     case "{{version}}" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "version must look like v1.2.3" >&2; exit 1 ;; esac
     if [ -n "$(git status --porcelain)" ]; then echo "commit or stash your changes first" >&2; exit 1; fi
+    git fetch -q origin
+    head=$(git rev-parse HEAD)
+    if ! git merge-base --is-ancestor "$head" origin/main; then echo "HEAD $head is not pushed to origin/main; push it and wait for ci to pass" >&2; exit 1; fi
+    run=$(gh run list --workflow ci --commit "$head" --limit 1 --json status,conclusion --jq 'if length==0 then "" else .[0] | "\(.status) \(.conclusion)" end')
+    case "$run" in
+        "completed success") ;;
+        "") echo "no ci run found for $head; wait for it to start and pass" >&2; exit 1 ;;
+        "completed "*) echo "ci for $head did not succeed ($run); fix main first" >&2; exit 1 ;;
+        *) echo "ci for $head is not finished ($run); wait for it to pass" >&2; exit 1 ;;
+    esac
     v="{{version}}"; v="${v#v}"
     for f in plugins/claude-code/.claude-plugin/plugin.json .claude-plugin/marketplace.json plugins/codex/.codex-plugin/plugin.json .agents/plugins/marketplace.json; do
         sed -i.bak "s/\"version\": \"[^\"]*\"/\"version\": \"$v\"/" "$f" && rm "$f.bak"

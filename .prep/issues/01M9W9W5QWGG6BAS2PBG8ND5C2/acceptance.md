@@ -1,0 +1,4 @@
+- [x] just release refuses unless HEAD is pushed and the latest ci run on its SHA succeeded; in-progress, failed and missing runs refuse with a message
+- [x] just ci also runs GOOS=linux go vet and compiles all test packages for linux, and passes
+- [x] AGENTS.md states the post-push gh run list check
+- [x] just ci and prep check pass

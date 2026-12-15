@@ -10,13 +10,11 @@ priority: high
 
 v0.5.0 was tagged and pushed with a red CI: main had been failing on Linux since at least 19d26c9 (the test guard needs temp HOME/XDG, and a darwin-only syscall in a serve test) and nobody noticed, because work is committed straight to main (AGENTS.md) and only run locally on macOS. The release workflow failed at its test step, so the tag has no release (fixed forward as v0.5.1, issue 01M9TH89PMZ22RXGBR9DM9H0HG).
 
-Decide how to prevent this. The user said the flow is open: git flow, GitHub flow (short branches, PRs, required checks), or something lighter.
+Decision (settled with the user): stay on main and add guards; no PRs, no git flow. GitHub tag rulesets cannot require status checks, so the gates are:
 
-Options to weigh:
-1. GitHub flow: work on branches, merge by PR with CI required; main is always green and releasable. Cost: PR overhead for a solo project with agents, worktrees already in use by orchestrate.
-2. Stay on main, add guards: `just release` refuses unless the latest CI run on HEAD succeeded (gh run list); a push hook or the orchestrator's finish step checks `gh run list` after each push; a Linux build in the local gate (GOOS=linux go vet ./... and test -c) in `just ci`.
-3. Git flow (develop and release branches): heavier than the project needs.
-
-To settle with the user, then record the decision and open issues for what it requires (workflow rules text, justfile, AGENTS.md "Commit straight to main").
+1. `just release <version>` refuses unless HEAD is pushed and the latest `ci` run on HEAD's SHA succeeded (`gh run list --commit`); no override flag; a run still in progress is reported and refused.
+2. `just ci` also vets and compiles tests for Linux (`GOOS=linux go vet ./...` and `GOOS=linux go test -c` per package).
+3. release.yml fails early with a clear message when the `ci` run on the tagged SHA is not green, before publishing; its test step stays as the last backstop.
+4. After every push, check `gh run list`; a red main is fixed before other work. Written in AGENTS.md (alongside "commit straight to main") and made a hard step in the orchestrate finish.
 
 ## Open questions

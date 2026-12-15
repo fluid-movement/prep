@@ -1,0 +1,5 @@
+- 2026-12-15T07:33:28Z claude-code: Scope: no release.yml change; the CI gate lives only in just release (user decision)
+
+- 2026-12-15T07:35:50Z claude-code: Implemented, ready for check: Added the CI gate to `just release`, Linux vet and Linux test-compile to `just ci` (justfile), and the post-push `gh run list` rule to AGENTS.md. Changes are in the working tree, uncommitted.
+
+- 2026-12-15T07:35:50Z claude-code: Problems: ### release.yml change dropped Per the coordinator's scope change, `.github/workflows/release.yml` is not modified (an earlier edit was reverted; git shows it clean). The release.yml acceptance criterion is therefore not implemented. ### just ci fails at lint for an unrelated reason `just lint` (gofmt -l .) fails on unformatted Go files under `.prep/local/design/serve/...`, which I did not touch. I ran the remaining steps by hand with temp HOME/XDG: `GOOS=linux go vet ./...`, the per-package linux test compile, `go vet ./...`, `go test ./...` and `prep check` all passed (0 errors, 0 warnings). I did not run the release gate against real GitHub (`just -n release` shows the script only).

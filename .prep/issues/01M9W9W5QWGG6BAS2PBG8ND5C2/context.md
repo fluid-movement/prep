@@ -1,0 +1,5 @@
+- `just release` (justfile ~line 95) makes a release commit (plugin versions only) and tags it; main and the tag are then pushed together. So the gate at `just release` time checks HEAD before the release commit: `git fetch origin`, `git branch -r --contains HEAD` / compare with origin/main, then `gh run list --workflow ci --commit $(git rev-parse HEAD) --limit 1 --json status,conclusion`.
+- In release.yml the tagged commit is the release commit whose own ci run starts at the same moment, so check the tag commit's PARENT (`git rev-parse "$GITHUB_SHA^"`) via `gh run list --commit` (GH_TOKEN: ${{ github.token }}, permissions add `actions: read`). Poll up to ~10 minutes if in progress.
+- Linux check: add to `ci` recipe; per-package test compile e.g. `for p in $(go list ./...); do GOOS=linux go test -c -o /dev/null $p 2>&1 | grep -v 'no test files'; done` (go test -c on a package without tests prints/ does nothing; handle that). GOOS=linux with CGO off is fine for vet.
+- Tests must not touch real HOME/XDG; this change adds no Go tests.
+- Decision: 01M9W9W26ERFYF06AT9J55Y9DF.
