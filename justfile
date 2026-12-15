@@ -61,9 +61,13 @@ docs-check:
     go test ./internal/docgen
 
 # Everything CI runs
-ci: lint test check docs-check
+ci: lint test check docs-check hooks-test
     GOOS=linux go vet ./...
     for p in $(go list ./...); do GOOS=linux go test -c -o /dev/null "$p" || exit 1; done
+
+# Test the repository's PreToolUse hooks
+hooks-test:
+    sh .claude/hooks/no-manual-tag-test.sh
 
 # One-time login for the agent behavior tests: runs `claude setup-token` (opens a browser), then keeps the token it prints in ~/.config/prep/eval-token (mode 600)
 eval-login:

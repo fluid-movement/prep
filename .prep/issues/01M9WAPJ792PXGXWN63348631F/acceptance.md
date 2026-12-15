@@ -1,0 +1,6 @@
+- [x] .claude/settings.json registers a PreToolUse Bash hook running .claude/hooks/no-manual-tag.sh
+- [x] the script denies git tag v<digit>, git push naming a v<digit> tag, and push --tags/--follow-tags, with a message naming just release
+- [x] the script allows git tag -l/-d, git push origin main, just release, and unparseable input (fails open)
+- [x] a hooks-test recipe covers allowed and denied commands and runs from just ci
+- [x] AGENTS.md says releases go only through just release
+- [x] just ci (apart from the ignored .prep/local lint noise), go test and prep check pass

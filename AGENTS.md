@@ -31,3 +31,4 @@ prep is a workflow engine and memory for coding agents, with a human supervising
 - Change prep records only through prep commands, never by editing their files.
 - Decisions and findings live in the knowledge base. Find them with `prep knowledge find <words>` and read them with `prep knowledge show <entry>`; record new decisions there, not in code comments or docs files.
 - Commit straight to `main` unless told otherwise. After pushing, check `gh run list` and fix a red main before other work.
+- Releases go only through `just release <version>`, never `git tag v*` by hand; a repository hook blocks manual version tags.

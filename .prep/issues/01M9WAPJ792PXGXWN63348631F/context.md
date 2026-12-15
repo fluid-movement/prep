@@ -1,0 +1,4 @@
+- No .claude/settings.json exists yet; .claude/skills and .claude/worktrees do (check git check-ignore before adding files; settings.json and hooks/ must be tracked).
+- Claude Code PreToolUse hook input is JSON on stdin with tool_input.command; blocking is exit code 2 with the reason on stderr.
+- justfile `ci` recipe (line ~64) already has extra lines after its dependencies; add the hooks test there. just release runs git tag inside the recipe, so it is not an agent Bash call and is not matched.
+- Decisions: 01M9W9W26ERFYF06AT9J55Y9DF (release gate), 01M75E72G0RXQGVJMYR74QF4T9 (prep's before-tool hook stays context-only).
